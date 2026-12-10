@@ -74,8 +74,11 @@ $("connect").addEventListener("click", async () => {
     const provider = new BlockfrostProvider(projectId);
     contract = new RiftContract({ provider, network: "preprod", wallet });
     const address = await wallet.getChangeAddress();
-    $("wallet-info").textContent = `Connected: ${address}`;
+    const keyHash = await contract.getWalletKeyHash();
+    $("wallet-info").textContent = `Connected: ${address}\nYour key hash: ${keyHash}`;
     setStatus(`Connected as ${address}`, "ok");
+    const membersField = $<HTMLInputElement>("quorumMembers");
+    if (!membersField.value.trim()) membersField.value = keyHash;
   } catch (e) {
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
