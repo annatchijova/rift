@@ -1,22 +1,29 @@
 import {
   applyParamsToScript,
-  builtinByteString,
   BuiltinByteString,
   BuiltTx,
+  Data,
   deserializeDatum,
   Integer,
   IFetcher,
   ISubmitter,
   List,
+  mBool,
+  mConStr,
   mConStr0,
   mConStr1,
-  mint,
+  mConStr2,
+  byteString,
+  integer,
+  list,
+  outputReference,
   NetworkInput,
   output,
-  outputReference,
   resolveScriptHash,
   spend,
+  mint,
   stringToHex,
+  hexToString,
   TxBuilder,
   TxWallet,
   UTxO,
@@ -24,13 +31,19 @@ import {
 
 import { bundledBlueprint } from "./blueprint.generated.js";
 
-// Core, framework-agnostic bindings for the GiftCard contract. This module has
-// no Node-only dependencies (no `fs`), so it is safe to import in a browser
-// frontend as well as a backend. The on-chain blueprint is bundled in at build
-// time from ../blueprint/plutus.json (see scripts/bundle-blueprint.mjs), so the
-// contract always knows its validators — consumers never supply them.
+// Core, framework-agnostic bindings for the RIFT asset state machine. This
+// module has no Node-only dependencies (no `fs`), so it is safe to import in a
+// browser frontend as well as a backend. The on-chain blueprint is bundled in
+// at build time from ../blueprint/plutus.json (see
+// scripts/bundle-blueprint.mjs), so the contract always knows its validator —
+// consumers never supply it.
+//
+// `rift_asset` is a single Aiken multivalidator: `mint` and `spend` compile to
+// the SAME script (verified against the built blueprint — identical hash and
+// compiledCode for every purpose), so one applied script serves as both the
+// minting policy and the spending script address.
 
-/** Plutus language version the on-chain validators are compiled to. */
+/** Plutus language version the on-chain validator is compiled to. */
 export const LANGUAGE_VERSION = "V3" as const;
 
 /**
@@ -43,36 +56,14 @@ export type Blueprint = {
   [key: string]: unknown;
 };
 
-/** The two compiled validators the GiftCard flow needs. */
-export type GiftCardValidators = {
-  /** Compiled code of the `gift_card` minting policy. */
-  giftCard: string;
-  /** Compiled code of the `redeem` spending validator. */
-  redeem: string;
-};
-
-/** A reference to the seed UTxO that parameterises a gift card. */
-export type SeedUtxo = {
-  txHash: string;
-  outputIndex: number;
-};
-
-/**
- * The parameterised scripts and derived identifiers for a single gift card.
- * Useful on a frontend to display the policy id / script address without
- * building a transaction.
- */
-export type GiftCardScripts = {
-  giftCardScript: string;
-  policyId: string;
-  redeemScript: string;
-  redeemAddress: string;
-  /** The full asset unit (policy id + hex token name) of the gift-card token. */
-  unit: string;
+/** The one compiled validator the RIFT flow needs (mint and spend share it). */
+export type RiftValidators = {
+  /** Compiled code of the `rift_asset` multivalidator. */
+  riftAsset: string;
 };
 
 // Aiken prefixes validator titles with their module name, e.g.
-// "giftcard.gift_card.mint". We match on the "<validator>.<purpose>" suffix so
+// "rift.rift_asset.mint". We match on the "<validator>.<purpose>" suffix so
 // the lookup is independent of the module (file) name.
 export function findValidator(blueprint: Blueprint, suffix: string): string {
   const validator = blueprint.validators.find(
@@ -87,12 +78,10 @@ export function findValidator(blueprint: Blueprint, suffix: string): string {
   return validator.compiledCode;
 }
 
-/** Pull the gift_card (mint) and redeem (spend) validators out of a blueprint. */
-export function getGiftCardValidators(blueprint: Blueprint): GiftCardValidators {
-  return {
-    giftCard: findValidator(blueprint, "gift_card.mint"),
-    redeem: findValidator(blueprint, "redeem.spend"),
-  };
+/** Pull the `rift_asset` multivalidator out of a blueprint. */
+export function getRiftValidators(blueprint: Blueprint): RiftValidators {
+  // Any purpose works -- mint, spend and else all compile to the same script.
+  return { riftAsset: findValidator(blueprint, "rift_asset.mint") };
 }
 
 /** The blueprint inlined at build time, or null if none was bundled. */
@@ -104,40 +93,165 @@ export function hasBundledBlueprint(): boolean {
 }
 
 /**
- * The GiftCard validators bundled at build time. Throws if none was bundled —
+ * The RIFT validator bundled at build time. Throws if none was bundled —
  * build the on-chain component and run the off-chain `just build`, or pass
  * `validators` to the contract explicitly.
  */
-export function getBundledValidators(): GiftCardValidators {
+export function getBundledValidators(): RiftValidators {
   if (bundledBlueprint === null) {
     throw new Error(
       "No blueprint was bundled into this build. Build the on-chain component " +
         "(its `just build` writes ../blueprint/plutus.json), then run the " +
-        "off-chain `just build`; or pass `validators` to GiftCardContract.",
+        "off-chain `just build`; or pass `validators` to RiftContract.",
     );
   }
-  return getGiftCardValidators(bundledBlueprint);
+  return getRiftValidators(bundledBlueprint);
 }
 
 /**
  * Where the contract reads the chain and sends transactions. Every Mesh
  * provider (BlockfrostProvider, YaciProvider, ...) is both.
  */
-export type GiftCardProvider = IFetcher & ISubmitter;
+export type RiftProvider = IFetcher & ISubmitter;
+
+/** A reference to the seed UTxO that parameterises an asset's registration. */
+export type SeedUtxo = {
+  txHash: string;
+  outputIndex: number;
+};
+
+/** The three material states this hackathon slice models. See on-chain/validators/rift.ak. */
+export type AssetState = "Active" | "UnderReview" | "Impaired";
+
+/** The quorum parameters a `rift_asset` instance is deployed with. */
+export type Quorum = {
+  /** Hex-encoded verification-key hashes of the authorized attesters. */
+  members: string[];
+  /** How many of `members` must sign to confirm, dispute, or (implicitly) propose. */
+  threshold: number;
+  /** Challenge window, in milliseconds, added to the confirm transaction's validity upper bound. */
+  challengeWindowMs: number;
+};
+
+export type RiftAssetParams = {
+  seedUtxo: SeedUtxo;
+  /** Plain-text asset identifier, e.g. "RIFT-HOUSE-001". */
+  assetId: string;
+  /** Plain-text token name for the identity NFT. */
+  tokenName: string;
+  quorum: Quorum;
+};
+
+export type RiftScripts = {
+  script: string;
+  /** Equal to the script's hash: this multivalidator's policy id AND its spend-script hash. */
+  policyId: string;
+  address: string;
+  /** The full asset unit (policy id + hex token name) of the identity NFT. */
+  unit: string;
+};
 
 /**
- * The lovelace and assets to lock in a gift card, by unit (policy id + hex
- * asset name); amounts are bigint, e.g. `{ lovelace: 5_000_000n }`.
+ * The on-chain `RiftDatum` record, decoded to plain JS values. `evidenceHash`,
+ * `requestedState` and `challengeDeadline` use a sentinel for "unset"
+ * (`""`, `"Active"`, `0`) rather than `null`/`Option`: see the long comment
+ * at the top of `on-chain/validators/rift.ak` for why `Option` is avoided
+ * entirely in `RiftDatum` (a reproducible Aiken v1.1.24 `expect`-cast crash
+ * on `None`, confirmed against a live devnet's Ogmios, not an evaluator
+ * artifact). `Active` is never itself requested in this slice, so it is
+ * never ambiguous with a real `requestedState`.
  */
-export type GiftValue = { lovelace?: bigint } & Record<string, bigint>;
+export type RiftDatumValue = {
+  assetId: string;
+  state: AssetState;
+  evidenceHash: string;
+  requestedState: AssetState;
+  confirmed: boolean;
+  challengeDeadline: number;
+};
 
-export type GiftCardContractInput = {
+const STATE_TAGS: Record<AssetState, number> = {
+  Active: 0,
+  UnderReview: 1,
+  Impaired: 2,
+};
+
+const STATE_BY_TAG: AssetState[] = ["Active", "UnderReview", "Impaired"];
+
+function encodeAssetState(state: AssetState) {
+  const tag = STATE_TAGS[state];
+  if (tag === 0) return mConStr0([]);
+  if (tag === 1) return mConStr1([]);
+  return mConStr2([]);
+}
+
+/** Build the inline-datum JSON for a `RiftDatum` record (Constr 0, 6 fields, in declaration order). */
+export function encodeRiftDatum(datum: RiftDatumValue): Data {
+  return mConStr(0, [
+    stringToHex(datum.assetId),
+    encodeAssetState(datum.state),
+    datum.evidenceHash,
+    encodeAssetState(datum.requestedState),
+    mBool(datum.confirmed),
+    datum.challengeDeadline,
+  ]);
+}
+
+/** Decode a `RiftDatum` read back from an on-chain UTxO's inline datum. */
+export function decodeRiftDatum(plutusData: string): RiftDatumValue {
+  const decoded = deserializeDatum<List>(plutusData);
+  const fields = (decoded as unknown as { fields: unknown[] }).fields;
+  const [assetIdField, stateField, evidenceField, requestedField, confirmedField, deadlineField] =
+    fields as [BuiltinByteString, { constructor: number }, BuiltinByteString, { constructor: number }, { constructor: number }, Integer];
+
+  const stateOf = (f: { constructor: number }): AssetState => {
+    const tag = (f as unknown as { constructor?: number }).constructor ??
+      (f as unknown as { alternative?: number }).alternative;
+    return STATE_BY_TAG[tag as number]!;
+  };
+  const tagOf = (f: unknown) =>
+    (f as { constructor?: number }).constructor ?? (f as { alternative?: number }).alternative;
+
+  return {
+    assetId: hexToString((assetIdField as BuiltinByteString).bytes),
+    state: stateOf(stateField as { constructor: number }),
+    evidenceHash: (evidenceField as BuiltinByteString).bytes,
+    requestedState: stateOf(requestedField as { constructor: number }),
+    confirmed: tagOf(confirmedField) === 1,
+    challengeDeadline: Number((deadlineField as Integer).int),
+  };
+}
+
+/** The five spend redeemers `rift_asset.spend` accepts. See on-chain/validators/rift.ak. */
+export type RiftAction =
+  | { tag: "ProposeAttestation"; evidenceHash: string; requestedState: AssetState }
+  | { tag: "QuorumConfirm" }
+  | { tag: "Dispute" }
+  | { tag: "FinalizeTransition" }
+  | { tag: "RequestFinancialOperation" };
+
+function encodeRiftAction(action: RiftAction): Data {
+  switch (action.tag) {
+    case "ProposeAttestation":
+      return mConStr(0, [action.evidenceHash, encodeAssetState(action.requestedState)]);
+    case "QuorumConfirm":
+      return mConStr(1, []);
+    case "Dispute":
+      return mConStr(2, []);
+    case "FinalizeTransition":
+      return mConStr(3, []);
+    case "RequestFinancialOperation":
+      return mConStr(4, []);
+  }
+}
+
+export type RiftContractInput = {
   /**
    * Reads chain state (UTxOs, protocol parameters, cost models) and submits.
    * Give a MeshWallet the same provider object: its UTxO reads are cached for
    * 10 s, and a submit through this provider clears that cache.
    */
-  provider: GiftCardProvider;
+  provider: RiftProvider;
   /**
    * The network transactions are built for: "preview", "preprod", "mainnet",
    * or a devnet's `customNetwork(...)`. Every address is checked against it.
@@ -150,104 +264,102 @@ export type GiftCardContractInput = {
   wallet: TxWallet;
 };
 
-export class GiftCardContract {
-  private readonly provider: GiftCardProvider;
+export class RiftContract {
+  private readonly provider: RiftProvider;
   private readonly wallet: TxWallet;
   private readonly builder: TxBuilder;
-  private readonly giftCardCompiledCode: string;
-  private readonly redeemCompiledCode: string;
+  private readonly riftAssetCompiledCode: string;
 
-  constructor(input: GiftCardContractInput) {
+  constructor(input: RiftContractInput) {
     this.provider = input.provider;
     this.wallet = input.wallet;
-    // One builder builds every transaction. It reads protocol parameters and
-    // cost models from the provider, and works out the scripts' execution
-    // units with Mesh's local evaluator: no provider evaluation endpoint needed.
-    this.builder = new TxBuilder({ network: input.network, provider: input.provider });
-    const validators = getBundledValidators();
-    this.giftCardCompiledCode = validators.giftCard;
-    this.redeemCompiledCode = validators.redeem;
+    // Prefer the provider's own remote evaluation (e.g. a Yaci devnet's node)
+    // over Mesh's bundled local evaluator when the provider offers one: it is
+    // the same evaluator the chain itself uses, rather than a third-party
+    // reimplementation of the Plutus VM running off-chain.
+    const evaluator =
+      input.provider != null && "evaluateTx" in input.provider
+        ? (input.provider as unknown as import("@meshsdk/core").IEvaluator)
+        : undefined;
+    this.builder = new TxBuilder({
+      network: input.network,
+      provider: input.provider,
+      ...(evaluator ? { evaluator } : {}),
+    });
+    this.riftAssetCompiledCode = getBundledValidators().riftAsset;
   }
 
-  /** Apply the (token name, seed UTxO) parameters to the one-shot mint policy. */
-  private giftCardCbor(
-    tokenNameHex: string,
-    utxoTxHash: string,
-    utxoTxId: number,
-  ): string {
+  /** Apply the six validator parameters, in the blueprint's declared order. */
+  private riftAssetCbor(params: RiftAssetParams): string {
     return applyParamsToScript(
-      this.giftCardCompiledCode,
-      [builtinByteString(tokenNameHex), outputReference(utxoTxHash, utxoTxId)],
+      this.riftAssetCompiledCode,
+      [
+        outputReference(params.seedUtxo.txHash, params.seedUtxo.outputIndex),
+        byteString(stringToHex(params.assetId)),
+        byteString(stringToHex(params.tokenName)),
+        list(params.quorum.members.map((m) => byteString(m))),
+        integer(params.quorum.threshold),
+        integer(params.quorum.challengeWindowMs),
+      ],
       "JSON",
     );
   }
 
-  /** Apply the (token name, policy id) parameters to the redeem spend script. */
-  private redeemCbor(tokenNameHex: string, policyId: string): string {
-    return applyParamsToScript(this.redeemCompiledCode, [tokenNameHex, policyId]);
-  }
-
   /**
-   * Derive the parameterised scripts, policy id, and redeem address for a gift
-   * card seeded by `seedUtxo`. Pure: no wallet or network access, so it is safe
-   * to call from a frontend to preview an address.
+   * Derive the parameterised script, policy id, and script address for one
+   * asset instance. Pure: no wallet or network access, so it is safe to call
+   * from a frontend to preview an address.
    */
-  getScripts(tokenName: string, seedUtxo: SeedUtxo): GiftCardScripts {
-    const tokenNameHex = stringToHex(tokenName);
-    const giftCardScript = this.giftCardCbor(
-      tokenNameHex,
-      seedUtxo.txHash,
-      seedUtxo.outputIndex,
-    );
-    const policyId = resolveScriptHash(giftCardScript, LANGUAGE_VERSION);
-    const redeemScript = this.redeemCbor(tokenNameHex, policyId);
+  getScripts(params: RiftAssetParams): RiftScripts {
+    const script = this.riftAssetCbor(params);
+    const policyId = resolveScriptHash(script, LANGUAGE_VERSION);
+    const tokenNameHex = stringToHex(params.tokenName);
     return {
-      giftCardScript,
+      script,
       policyId,
-      redeemScript,
-      redeemAddress: this.builder.scriptAddress({
-        code: redeemScript,
-        version: LANGUAGE_VERSION,
-      }),
+      address: this.builder.scriptAddress({ code: script, version: LANGUAGE_VERSION }),
       unit: policyId + tokenNameHex,
     };
   }
 
   /**
-   * Build a transaction that mints a unique gift-card token and locks
-   * `giftValue` at the redeem script address. Returns the built, UNSIGNED
-   * transaction: `await built.sign()` then `await built.submit()` (the wallet
-   * signs), or hand `built.tx` to your own signer.
+   * Register a new asset: mints its identity NFT and locks it at the
+   * script address in `Active` state. Returns the built, UNSIGNED
+   * transaction: `await built.sign()` then `await built.submit()`.
    */
-  createGiftCard = async (
-    tokenName: string,
-    giftValue: GiftValue,
-  ): Promise<BuiltTx> => {
-    // The one-shot policy is parameterised by a UTxO the transaction spends,
-    // so the token can never be minted again: take one of the wallet's.
+  registerAsset = async (params: RiftAssetParams): Promise<BuiltTx> => {
+    const { script, address, unit } = this.getScripts(params);
     const { utxos } = await this.builder.readPayer(this.wallet);
-    const seed = utxos[0];
-    if (seed === undefined) throw new Error("No UTxOs found in wallet");
-    const tokenNameHex = stringToHex(tokenName);
-    const { giftCardScript, redeemAddress, unit } = this.getScripts(tokenName, seed);
+    const seed = utxos.find(
+      (u) =>
+        u.txHash === params.seedUtxo.txHash &&
+        u.outputIndex === params.seedUtxo.outputIndex,
+    );
+    if (seed === undefined) {
+      throw new Error("The seed UTxO is not in the payer wallet's UTxO set.");
+    }
+    const datum = encodeRiftDatum({
+      assetId: params.assetId,
+      state: "Active",
+      evidenceHash: "",
+      requestedState: "Active",
+      confirmed: false,
+      challengeDeadline: 0,
+    });
 
     return this.builder.build(
       [
         spend.pubKey({ utxo: seed, label: "seed" }),
         mint.plutus({
-          script: { code: giftCardScript, version: LANGUAGE_VERSION },
+          script: { code: script, version: LANGUAGE_VERSION },
           redeemer: { data: mConStr0([]) },
-          assets: { [tokenNameHex]: 1n },
+          assets: { [stringToHex(params.tokenName)]: 1n },
         }),
         output({
-          address: redeemAddress,
-          value: { ...giftValue, [unit]: 1n },
-          // The redeem side re-derives the scripts from this datum.
-          datum: {
-            type: "inline",
-            data: [seed.txHash, seed.outputIndex, tokenNameHex],
-          },
-          label: "giftCard",
+          address,
+          value: { lovelace: 2_000_000n, [unit]: 1n },
+          datum: { type: "inline", data: datum },
+          label: "riftAsset",
         }),
       ],
       { payer: this.wallet },
@@ -255,47 +367,127 @@ export class GiftCardContract {
   };
 
   /**
-   * Build a transaction that burns a gift-card token and releases the locked
-   * assets to the wallet. `giftCardUtxo` is the UTxO sitting at the redeem
-   * script address (see `getGiftCardUtxo`). Returns the built, UNSIGNED
-   * transaction, as `createGiftCard` does.
+   * Spend the asset UTxO with `action`, replacing its datum with
+   * `nextDatum`. Shared by every state-transition method below: each one is
+   * "the same UTxO, the same value, a new datum, a specific redeemer".
    */
-  redeemGiftCard = async (giftCardUtxo: UTxO): Promise<BuiltTx> => {
-    const inlineDatum = deserializeDatum<List>(
-      giftCardUtxo.output.plutusData!,
-    ).list;
-    const paramTxHash = (inlineDatum[0] as BuiltinByteString).bytes;
-    const paramTxId = Number((inlineDatum[1] as Integer).int);
-    const tokenNameHex = (inlineDatum[2] as BuiltinByteString).bytes;
-
-    const giftCardScript = this.giftCardCbor(tokenNameHex, paramTxHash, paramTxId);
-    const policyId = resolveScriptHash(giftCardScript, LANGUAGE_VERSION);
-    const redeemScript = this.redeemCbor(tokenNameHex, policyId);
-
+  private transition = async (
+    params: RiftAssetParams,
+    assetUtxo: UTxO,
+    action: RiftAction,
+    nextDatum: RiftDatumValue,
+  ): Promise<BuiltTx> => {
+    const { script, address } = this.getScripts(params);
     return this.builder.build(
       [
         spend.plutus({
-          utxo: giftCardUtxo,
-          script: { code: redeemScript, version: LANGUAGE_VERSION },
-          redeemer: { data: "" },
-          label: "giftCard",
+          utxo: assetUtxo,
+          script: { code: script, version: LANGUAGE_VERSION },
+          redeemer: { data: encodeRiftAction(action) },
+          label: "riftAsset",
         }),
-        mint.plutus({
-          script: { code: giftCardScript, version: LANGUAGE_VERSION },
-          redeemer: { data: mConStr1([]) },
-          assets: { [tokenNameHex]: -1n },
+        output({
+          address,
+          value: assetUtxo.output.amount,
+          datum: { type: "inline", data: encodeRiftDatum(nextDatum) },
+          label: "riftAsset",
         }),
       ],
       { payer: this.wallet },
     );
   };
 
+  /** A single attester claims `requestedState`, with the hash of the evidence they rely on. */
+  proposeAttestation = async (
+    params: RiftAssetParams,
+    assetUtxo: UTxO,
+    evidenceHash: string,
+    requestedState: AssetState,
+  ): Promise<BuiltTx> => {
+    const current = this.readDatum(assetUtxo);
+    return this.transition(
+      params,
+      assetUtxo,
+      { tag: "ProposeAttestation", evidenceHash, requestedState },
+      {
+        ...current,
+        state: "UnderReview",
+        evidenceHash,
+        requestedState,
+        confirmed: false,
+        challengeDeadline: 0,
+      },
+    );
+  };
+
+  /** The quorum confirms the pending claim; the challenge deadline is set on-chain by the validator. */
+  quorumConfirm = async (
+    params: RiftAssetParams,
+    assetUtxo: UTxO,
+    challengeDeadline: number,
+  ): Promise<BuiltTx> => {
+    const current = this.readDatum(assetUtxo);
+    return this.transition(params, assetUtxo, { tag: "QuorumConfirm" }, {
+      ...current,
+      confirmed: true,
+      challengeDeadline,
+    });
+  };
+
+  /** The quorum reverts a confirmed-but-not-final claim while the challenge window is open. */
+  dispute = async (params: RiftAssetParams, assetUtxo: UTxO): Promise<BuiltTx> => {
+    const current = this.readDatum(assetUtxo);
+    return this.transition(params, assetUtxo, { tag: "Dispute" }, {
+      ...current,
+      state: "Active",
+      evidenceHash: "",
+      requestedState: "Active",
+      confirmed: false,
+      challengeDeadline: 0,
+    });
+  };
+
+  /** Permissionless once the challenge window has elapsed: the claimed transition becomes final. */
+  finalizeTransition = async (params: RiftAssetParams, assetUtxo: UTxO): Promise<BuiltTx> => {
+    const current = this.readDatum(assetUtxo);
+    if (current.requestedState === "Active") {
+      throw new Error("No requested_state on this UTxO's datum -- nothing to finalize.");
+    }
+    return this.transition(params, assetUtxo, { tag: "FinalizeTransition" }, {
+      ...current,
+      state: current.requestedState,
+      evidenceHash: "",
+      requestedState: "Active",
+      confirmed: false,
+      challengeDeadline: 0,
+    });
+  };
+
   /**
-   * Find the gift-card UTxO produced by a `createGiftCard` transaction: the
-   * output carrying an inline datum (the one locked at the redeem address).
+   * Model a financial operation gated on the asset's current state. Admitted
+   * only when `state == Active`; the UTxO is otherwise left unchanged. No
+   * lending/collateral contract exists in this slice (see docs/TOOLS.md) --
+   * this only proves the precondition.
    */
-  getGiftCardUtxo = async (txHash: string): Promise<UTxO | undefined> => {
-    const utxos = await this.provider.fetchUTxOs(txHash);
-    return utxos.find((u) => u.output.plutusData !== undefined);
+  requestFinancialOperation = async (
+    params: RiftAssetParams,
+    assetUtxo: UTxO,
+  ): Promise<BuiltTx> => {
+    const current = this.readDatum(assetUtxo);
+    return this.transition(params, assetUtxo, { tag: "RequestFinancialOperation" }, current);
+  };
+
+  /** Decode the `RiftDatum` carried by an asset UTxO's inline datum. */
+  readDatum = (assetUtxo: UTxO): RiftDatumValue => {
+    if (assetUtxo.output.plutusData === undefined) {
+      throw new Error("The asset UTxO has no inline datum.");
+    }
+    return decodeRiftDatum(assetUtxo.output.plutusData);
+  };
+
+  /** Find the asset UTxO at `address` (the one carrying `unit`). */
+  getAssetUtxo = async (address: string, unit: string): Promise<UTxO | undefined> => {
+    const utxos = await this.provider.fetchAddressUTxOs(address);
+    return utxos.find((u) => u.output.amount.some((a) => a.unit === unit));
   };
 }

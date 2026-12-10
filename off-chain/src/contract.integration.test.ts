@@ -4,20 +4,33 @@ import { config as loadDotenv } from "dotenv";
 import { MeshWallet, YaciProvider } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
-import { GiftCardContract, hasBundledBlueprint } from "./contract.js";
+import { decodeRiftDatum, hasBundledBlueprint, RiftContract } from "./contract.js";
 import { resolveNetwork } from "./node.js";
 
-// End-to-end integration test: a full mint→lock→redeem round-trip against a
-// real local devnet (Yaci DevKit). It is gated so it runs ONLY when a devnet is
-// available and the on-chain blueprint has been built:
+// End-to-end integration test against a real local devnet (Yaci DevKit):
+// register an asset (mint its identity NFT, lock it Active), read its datum
+// back from the chain, then request a financial operation while it is still
+// Active (no quorum signatures needed for either step).
 //
-//   • INDEXER_URL — written to ../.env by `just -f test/Justfile dev`, or
+// NOT covered here: proposeAttestation / quorumConfirm / dispute /
+// finalizeTransition. Each of those requires the spending transaction to
+// carry a required-signer-hash for the quorum members whose signature
+// `members_signed` checks via `extra_signatories` -- MeshJS's low-level
+// `requiredSignerHash` is not exposed on the high-level `TxBuilder` this
+// module uses (confirmed by inspecting its prototype chain). Wiring that in
+// is follow-up work, not silently assumed to work. The on-chain validator
+// itself DOES test every one of those paths directly (see
+// on-chain/validators/rift.ak's test suite) -- what's missing here is only
+// the off-chain transaction-building side.
+//
+// Gated so it runs ONLY when a devnet is available and the on-chain
+// blueprint has been built:
+//
+//   • INDEXER_URL — written to ../.env by `just -f devnet/Justfile dev`, or
 //     exported by the testing component's ephemeral `just test`.
 //   • a bundled blueprint — produced by the on-chain `just build`.
 //
-// Otherwise it skips, so `just test` stays green with no devnet. This file ends
-// in `.test.ts`, so it is excluded from the library build (tsconfig) and never
-// reaches the importable package — only the unit-tested `contract.ts` does.
+// Otherwise it skips, so `just test` stays green with no devnet.
 
 for (const path of ["../.env", ".env.local", ".env"]) {
   if (existsSync(path)) loadDotenv({ path, override: false });
@@ -27,16 +40,10 @@ const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
 const adminUrl = (process.env.YACI_ADMIN_URL ?? "http://localhost:10000").trim();
 const canRun = indexerUrl !== "" && hasBundledBlueprint();
 
-// When set (by the end-to-end CI smoke test), a skip is a failure — but only
-// once a devnet is actually live (INDEXER_URL set). The top-level `just test`
-// also runs this suite standalone with no devnet (blank INDEXER_URL) before the
-// devnet phase; that skip is expected and must stay green. So strict mode fails
-// only when the devnet is up yet the round-trip still can't run (e.g. the
-// on-chain blueprint wasn't bundled) — a real, actionable breakage.
 const requireDevnet = (process.env.CARDANO_INIT_REQUIRE_DEVNET ?? "").trim() !== "";
 
 if (requireDevnet && indexerUrl !== "" && !hasBundledBlueprint()) {
-  describe("GiftCard round-trip on a Yaci devnet", () => {
+  describe("RIFT asset lifecycle on a Yaci devnet", () => {
     it("must run under CARDANO_INIT_REQUIRE_DEVNET (devnet is live)", () => {
       throw new Error(
         "Devnet is live but no bundled blueprint — build the on-chain component first.",
@@ -47,7 +54,6 @@ if (requireDevnet && indexerUrl !== "" && !hasBundledBlueprint()) {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Poll `fn` until `ok(result)` or we run out of tries. */
 async function poll<T>(
   fn: () => Promise<T>,
   ok: (v: T) => boolean,
@@ -63,10 +69,6 @@ async function poll<T>(
   throw new Error("timed out waiting for the devnet to reach the expected state");
 }
 
-/**
- * Wait until a submitted tx is on-chain (its outputs are queryable). The
- * indexer returns 404 for a not-yet-included tx, so tolerate errors and retry.
- */
 async function confirmed(
   provider: YaciProvider,
   txHash: string,
@@ -85,12 +87,10 @@ async function confirmed(
   throw new Error(`tx ${txHash} was not confirmed on the devnet in time`);
 }
 
-(canRun ? describe : describe.skip)("GiftCard round-trip on a Yaci devnet", () => {
-  it("mints + locks a gift card, then redeems it", async () => {
+(canRun ? describe : describe.skip)("RIFT asset lifecycle on a Yaci devnet", () => {
+  it("registers an asset Active, then admits a financial operation while it stays Active", async () => {
     const provider = new YaciProvider(indexerUrl, adminUrl);
 
-    // A fresh throwaway wallet — no seed phrase needed, the devnet faucet funds
-    // it. (brew() returns the mnemonic words; tolerate string or string[].)
     const brewed = MeshWallet.brew();
     const words = Array.isArray(brewed) ? brewed : String(brewed).split(" ");
     const wallet = new MeshWallet({
@@ -102,11 +102,8 @@ async function confirmed(
     await wallet.init();
     const address = await wallet.getChangeAddress();
 
-    // Fund from the faucet: a small UTxO usable as collateral + a large one to
-    // spend. NOTE: Yaci's topup amount is in ADA, not lovelace. Wait until both
-    // UTxOs are indexed before building a transaction.
-    await provider.addressTopup(address, "10"); // 10 ADA (collateral)
-    await provider.addressTopup(address, "10000"); // 10,000 ADA (funds)
+    await provider.addressTopup(address, "10");
+    await provider.addressTopup(address, "10000");
     await poll(
       () => provider.fetchAddressUTxOs(address),
       (utxos) => utxos.length >= 2,
@@ -121,24 +118,33 @@ async function confirmed(
       },
       provider,
     );
-    const contract = new GiftCardContract({ provider, network, wallet });
+    const contract = new RiftContract({ provider, network, wallet });
 
-    // Create: mint a unique token and lock 5 ADA at the redeem script address.
-    const create = await contract.createGiftCard("IntegrationGift", {
-      lovelace: 5_000_000n,
-    });
-    await create.sign();
-    await create.submit();
-    await confirmed(provider, create.txHash);
+    const utxos = await wallet.getUtxos();
+    const seed = utxos[0];
+    expect(seed, "the fresh wallet should have a seed UTxO to register with").toBeDefined();
 
-    const giftUtxo = await contract.getGiftCardUtxo(create.txHash);
-    expect(giftUtxo, "the create tx should produce a gift-card UTxO").toBeDefined();
+    const params = {
+      seedUtxo: { txHash: seed!.input.txHash, outputIndex: seed!.input.outputIndex },
+      assetId: "RIFT-HOUSE-001",
+      tokenName: "IntegrationHouse",
+      quorum: { members: [], threshold: 1, challengeWindowMs: 3_600_000 },
+    };
 
-    // Redeem: burn the token and release the locked assets back to the wallet.
-    const redeem = await contract.redeemGiftCard(giftUtxo!);
-    await redeem.sign();
-    await redeem.submit();
-    await confirmed(provider, redeem.txHash);
-    expect(redeem.txHash).toMatch(/^[0-9a-f]{64}$/);
+    const register = await contract.registerAsset(params);
+    await register.sign();
+    await register.submit();
+    await confirmed(provider, register.txHash);
+
+    const { address: scriptAddress, unit } = contract.getScripts(params);
+    const assetUtxo = await contract.getAssetUtxo(scriptAddress, unit);
+    expect(assetUtxo, "the register tx should produce an asset UTxO").toBeDefined();
+    expect(decodeRiftDatum(assetUtxo!.output.plutusData!).state).toBe("Active");
+
+    const financialOp = await contract.requestFinancialOperation(params, assetUtxo!);
+    await financialOp.sign();
+    await financialOp.submit();
+    await confirmed(provider, financialOp.txHash);
+    expect(financialOp.txHash).toMatch(/^[0-9a-f]{64}$/);
   }, 180_000);
 });
