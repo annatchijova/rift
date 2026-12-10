@@ -37,8 +37,8 @@ register assetId tokenName seedTxHash seedIndex: _install
 propose assetId tokenName seedTxHash seedIndex evidenceHash: _install
     npx tsx src/cli.ts propose {{assetId}} {{tokenName}} {{seedTxHash}} {{seedIndex}} {{evidenceHash}}
 
-confirm assetId tokenName seedTxHash seedIndex challengeDeadlineMs: _install
-    npx tsx src/cli.ts confirm {{assetId}} {{tokenName}} {{seedTxHash}} {{seedIndex}} {{challengeDeadlineMs}}
+confirm assetId tokenName seedTxHash seedIndex: _install
+    npx tsx src/cli.ts confirm {{assetId}} {{tokenName}} {{seedTxHash}} {{seedIndex}}
 
 dispute assetId tokenName seedTxHash seedIndex: _install
     npx tsx src/cli.ts dispute {{assetId}} {{tokenName}} {{seedTxHash}} {{seedIndex}}

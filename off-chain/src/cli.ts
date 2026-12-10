@@ -17,7 +17,7 @@ import { createRiftContractFromEnv, loadEnv, topupOnDevnet } from "./node.js";
 //   npm start                                 # status: blueprint + env readiness
 //   npx tsx src/cli.ts register <assetId> <tokenName> <seedTxHash> <seedIndex>
 //   npx tsx src/cli.ts propose <assetId> <tokenName> <seedTxHash> <seedIndex> <evidenceHash>
-//   npx tsx src/cli.ts confirm  <assetId> <tokenName> <seedTxHash> <seedIndex> <challengeDeadlineMs>
+//   npx tsx src/cli.ts confirm  <assetId> <tokenName> <seedTxHash> <seedIndex>
 //   npx tsx src/cli.ts dispute  <assetId> <tokenName> <seedTxHash> <seedIndex>
 //   npx tsx src/cli.ts finalize <assetId> <tokenName> <seedTxHash> <seedIndex>
 //
@@ -44,7 +44,7 @@ function printStatus(): void {
     console.log("Environment ready. Commands:");
     console.log("  npx tsx src/cli.ts register <assetId> <tokenName> <seedTxHash> <seedIndex>");
     console.log("  npx tsx src/cli.ts propose <assetId> <tokenName> <seedTxHash> <seedIndex> <evidenceHash>");
-    console.log("  npx tsx src/cli.ts confirm <assetId> <tokenName> <seedTxHash> <seedIndex> <challengeDeadlineMs>");
+    console.log("  npx tsx src/cli.ts confirm <assetId> <tokenName> <seedTxHash> <seedIndex>");
     console.log("  npx tsx src/cli.ts dispute <assetId> <tokenName> <seedTxHash> <seedIndex>");
     console.log("  npx tsx src/cli.ts finalize <assetId> <tokenName> <seedTxHash> <seedIndex>");
   } else {
@@ -137,9 +137,13 @@ async function withAssetUtxo(
   await run({ contract, params, assetUtxo });
 }
 
+// A single CLI mnemonic can only ever co-sign as one key, so it stands in
+// here as "the attester" / "the quorum" for the whole demo -- a true
+// multi-party quorum needs each member's own wallet to sign in turn.
 async function propose(assetId: string, tokenName: string, seedTxHash: string, seedIndex: string, evidenceHash: string): Promise<void> {
   await withAssetUtxo(assetId, tokenName, seedTxHash, seedIndex, async ({ contract, params, assetUtxo }) => {
-    const built = await contract.proposeAttestation(params, assetUtxo, evidenceHash, "Impaired");
+    const attesterKeyHash = await contract.getWalletKeyHash();
+    const built = await contract.proposeAttestation(params, assetUtxo, evidenceHash, "Impaired", attesterKeyHash);
     await built.sign();
     await built.submit();
     console.log(`Attestation proposed for "${assetId}" (requesting Impaired).`);
@@ -147,9 +151,10 @@ async function propose(assetId: string, tokenName: string, seedTxHash: string, s
   });
 }
 
-async function confirm(assetId: string, tokenName: string, seedTxHash: string, seedIndex: string, challengeDeadlineMs: string): Promise<void> {
+async function confirm(assetId: string, tokenName: string, seedTxHash: string, seedIndex: string): Promise<void> {
   await withAssetUtxo(assetId, tokenName, seedTxHash, seedIndex, async ({ contract, params, assetUtxo }) => {
-    const built = await contract.quorumConfirm(params, assetUtxo, Number(challengeDeadlineMs));
+    const signerKeyHash = await contract.getWalletKeyHash();
+    const built = await contract.quorumConfirm(params, assetUtxo, [signerKeyHash]);
     await built.sign();
     await built.submit();
     console.log(`Quorum confirmed the claim for "${assetId}".`);
@@ -159,7 +164,8 @@ async function confirm(assetId: string, tokenName: string, seedTxHash: string, s
 
 async function dispute(assetId: string, tokenName: string, seedTxHash: string, seedIndex: string): Promise<void> {
   await withAssetUtxo(assetId, tokenName, seedTxHash, seedIndex, async ({ contract, params, assetUtxo }) => {
-    const built = await contract.dispute(params, assetUtxo);
+    const signerKeyHash = await contract.getWalletKeyHash();
+    const built = await contract.dispute(params, assetUtxo, [signerKeyHash]);
     await built.sign();
     await built.submit();
     console.log(`Dispute filed for "${assetId}" -- reverted to Active.`);
@@ -194,8 +200,8 @@ async function main(): Promise<void> {
       await propose(args[0]!, args[1]!, args[2]!, args[3]!, args[4]!);
       break;
     case "confirm":
-      if (args.length < 5) throw new Error("usage: confirm <assetId> <tokenName> <seedTxHash> <seedIndex> <challengeDeadlineMs>");
-      await confirm(args[0]!, args[1]!, args[2]!, args[3]!, args[4]!);
+      if (args.length < 4) throw new Error("usage: confirm <assetId> <tokenName> <seedTxHash> <seedIndex>");
+      await confirm(args[0]!, args[1]!, args[2]!, args[3]!);
       break;
     case "dispute":
       if (args.length < 4) throw new Error("usage: dispute <assetId> <tokenName> <seedTxHash> <seedIndex>");

@@ -1,27 +1,25 @@
 import { existsSync } from "node:fs";
 
 import { config as loadDotenv } from "dotenv";
-import { MeshWallet, YaciProvider } from "@meshsdk/core";
+import { MeshWallet, resolvePaymentKeyHash, type UTxO, YaciProvider } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
 import { decodeRiftDatum, hasBundledBlueprint, RiftContract } from "./contract.js";
 import { resolveNetwork } from "./node.js";
 
-// End-to-end integration test against a real local devnet (Yaci DevKit):
-// register an asset (mint its identity NFT, lock it Active), read its datum
-// back from the chain, then request a financial operation while it is still
-// Active (no quorum signatures needed for either step).
+// End-to-end integration test against a real local devnet (Yaci DevKit): the
+// complete vertical flow this hackathon slice commits to (see docs/TOOLS.md),
+// built and submitted for real, not just unit-tested at the Aiken level.
+// register (mint, Active) -> admit a financial operation while Active ->
+// propose an attestation -> quorum confirm (pins a short challenge window)
+// -> wait for it to elapse -> finalize (-> Impaired) -> a financial
+// operation is now rejected on-chain.
 //
-// NOT covered here: proposeAttestation / quorumConfirm / dispute /
-// finalizeTransition. Each of those requires the spending transaction to
-// carry a required-signer-hash for the quorum members whose signature
-// `members_signed` checks via `extra_signatories` -- MeshJS's low-level
-// `requiredSignerHash` is not exposed on the high-level `TxBuilder` this
-// module uses (confirmed by inspecting its prototype chain). Wiring that in
-// is follow-up work, not silently assumed to work. The on-chain validator
-// itself DOES test every one of those paths directly (see
-// on-chain/validators/rift.ak's test suite) -- what's missing here is only
-// the off-chain transaction-building side.
+// One wallet plays funder, attester and sole quorum member (threshold 1):
+// a single mnemonic can only ever co-sign as one key, so a true multi-party
+// quorum (each member's own wallet signing in turn) is out of scope for this
+// test -- the on-chain validator's own test suite (rift.ak) already covers
+// every multi-signer threshold case directly, with fabricated signatories.
 //
 // Gated so it runs ONLY when a devnet is available and the on-chain
 // blueprint has been built:
@@ -87,8 +85,45 @@ async function confirmed(
   throw new Error(`tx ${txHash} was not confirmed on the devnet in time`);
 }
 
+/**
+ * Poll the asset UTxO until it comes from `producedByTxHash` specifically
+ * AND (when `expectDatum` is given) its decoded datum satisfies it.
+ * `confirmed()` only checks that a transaction's own hash is indexed;
+ * `fetchAddressUTxOs` (which `getAssetUtxo` reads) is a separate,
+ * independently-caught-up view in Yaci Store and can briefly still return
+ * the UTxO a transaction just spent, or the right UTxO with its *datum*
+ * attached a beat later -- confirmed live, three times: a stale datum from
+ * the previous transaction; the stale UTxO itself reused in the next build
+ * (Ogmios rejected it as an "extraneous redeemer"); and the right UTxO (by
+ * tx hash) decoding fields that don't yet match what that same transaction
+ * demonstrably wrote on-chain (the ledger accepted it, so the mismatch was
+ * this read, not the chain). `expectDatum` guards against the third case the
+ * same way the tx-hash check guards against the first two.
+ */
+async function pollAssetUtxo(
+  contract: RiftContract,
+  scriptAddress: string,
+  unit: string,
+  producedByTxHash: string,
+  expectDatum?: (datum: ReturnType<typeof decodeRiftDatum>) => boolean,
+  tries = 30,
+  ms = 1000,
+): Promise<{ utxo: UTxO; datum: ReturnType<typeof decodeRiftDatum> }> {
+  for (let i = 0; i < tries; i++) {
+    const utxo = await contract.getAssetUtxo(scriptAddress, unit);
+    if (utxo?.input.txHash === producedByTxHash && utxo.output.plutusData !== undefined) {
+      const datum = decodeRiftDatum(utxo.output.plutusData);
+      if (expectDatum === undefined || expectDatum(datum)) return { utxo, datum };
+    }
+    await wait(ms);
+  }
+  throw new Error(
+    `timed out waiting for the asset UTxO to come from tx ${producedByTxHash} with the expected datum`,
+  );
+}
+
 (canRun ? describe : describe.skip)("RIFT asset lifecycle on a Yaci devnet", () => {
-  it("registers an asset Active, then admits a financial operation while it stays Active", async () => {
+  it("runs the full vertical flow: Active -> financial op admitted -> propose -> confirm -> finalize -> Impaired -> financial op rejected", async () => {
     const provider = new YaciProvider(indexerUrl, adminUrl);
 
     const brewed = MeshWallet.brew();
@@ -101,6 +136,7 @@ async function confirmed(
     });
     await wallet.init();
     const address = await wallet.getChangeAddress();
+    const walletKeyHash = resolvePaymentKeyHash(address);
 
     await provider.addressTopup(address, "10");
     await provider.addressTopup(address, "10000");
@@ -124,27 +160,123 @@ async function confirmed(
     const seed = utxos[0];
     expect(seed, "the fresh wallet should have a seed UTxO to register with").toBeDefined();
 
+    // A short challenge window (5s) so the test can wait it out on a 1s-block
+    // devnet without running long; the single wallet is also the sole quorum
+    // member (threshold 1).
     const params = {
       seedUtxo: { txHash: seed!.input.txHash, outputIndex: seed!.input.outputIndex },
       assetId: "RIFT-HOUSE-001",
       tokenName: "IntegrationHouse",
-      quorum: { members: [], threshold: 1, challengeWindowMs: 3_600_000 },
+      quorum: { members: [walletKeyHash], threshold: 1, challengeWindowMs: 5_000 },
     };
+    const { address: scriptAddress, unit } = contract.getScripts(params);
 
+    console.log("[test] registering...");
     const register = await contract.registerAsset(params);
     await register.sign();
     await register.submit();
     await confirmed(provider, register.txHash);
+    console.log("[test] register confirmed:", register.txHash);
 
-    const { address: scriptAddress, unit } = contract.getScripts(params);
-    const assetUtxo = await contract.getAssetUtxo(scriptAddress, unit);
-    expect(assetUtxo, "the register tx should produce an asset UTxO").toBeDefined();
-    expect(decodeRiftDatum(assetUtxo!.output.plutusData!).state).toBe("Active");
+    let { utxo: assetUtxo, datum } = await pollAssetUtxo(
+      contract,
+      scriptAddress,
+      unit,
+      register.txHash,
+      (d) => d.state === "Active",
+    );
+    expect(datum.state).toBe("Active");
 
-    const financialOp = await contract.requestFinancialOperation(params, assetUtxo!);
+    console.log("[test] financial op (Active)...");
+    const financialOp = await contract.requestFinancialOperation(params, assetUtxo);
     await financialOp.sign();
     await financialOp.submit();
     await confirmed(provider, financialOp.txHash);
     expect(financialOp.txHash).toMatch(/^[0-9a-f]{64}$/);
-  }, 180_000);
+    console.log("[test] financial op confirmed:", financialOp.txHash);
+
+    ({ utxo: assetUtxo } = await pollAssetUtxo(
+      contract,
+      scriptAddress,
+      unit,
+      financialOp.txHash,
+      (d) => d.state === "Active",
+    ));
+
+    // Propose: the wallet, as the sole attester, claims Impaired.
+    console.log("[test] propose attestation...");
+    const propose = await contract.proposeAttestation(
+      params,
+      assetUtxo,
+      "ipfs://devnet-evidence",
+      "Impaired",
+      walletKeyHash,
+    );
+    await propose.sign();
+    await propose.submit();
+    await confirmed(provider, propose.txHash);
+    console.log("[test] propose confirmed:", propose.txHash);
+
+    ({ utxo: assetUtxo, datum } = await pollAssetUtxo(
+      contract,
+      scriptAddress,
+      unit,
+      propose.txHash,
+      (d) => d.state === "UnderReview" && !d.confirmed,
+    ));
+    expect(datum.state).toBe("UnderReview");
+    expect(datum.confirmed).toBe(false);
+
+    // Confirm: the wallet, as the sole quorum member, confirms.
+    const confirm = await contract.quorumConfirm(params, assetUtxo, [walletKeyHash]);
+    await confirm.sign();
+    await confirm.submit();
+    await confirmed(provider, confirm.txHash);
+    console.log("[test] quorum confirm confirmed:", confirm.txHash);
+
+    const { utxo: confirmedUtxo, datum: confirmedDatum } = await pollAssetUtxo(
+      contract,
+      scriptAddress,
+      unit,
+      confirm.txHash,
+      (d) => d.confirmed,
+    );
+    expect(confirmedDatum.confirmed).toBe(true);
+    assetUtxo = confirmedUtxo;
+
+    // Wait out the challenge window (devnet time, not wall-clock: poll the
+    // tip until its own timestamp has passed the deadline).
+    console.log("[test] waiting out the challenge window...");
+    await poll(
+      async () => {
+        const block = await provider.get("blocks/latest");
+        return Number(block?.time) * 1000;
+      },
+      (latestBlockTimeMs) => latestBlockTimeMs >= confirmedDatum.challengeDeadline,
+      180,
+      1000,
+    );
+
+    console.log("[test] finalize transition...");
+    const finalize = await contract.finalizeTransition(params, assetUtxo);
+    await finalize.sign();
+    await finalize.submit();
+    await confirmed(provider, finalize.txHash);
+    console.log("[test] finalize confirmed:", finalize.txHash);
+
+    ({ utxo: assetUtxo, datum } = await pollAssetUtxo(
+      contract,
+      scriptAddress,
+      unit,
+      finalize.txHash,
+      (d) => d.state === "Impaired",
+    ));
+    expect(datum.state).toBe("Impaired");
+
+    // The financial operation is now rejected: the validator's
+    // `old_datum.state == Active` check fails.
+    await expect(
+      contract.requestFinancialOperation(params, assetUtxo),
+    ).rejects.toThrow();
+  }, 360_000);
 });

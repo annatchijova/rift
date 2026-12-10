@@ -140,8 +140,12 @@ $("propose").addEventListener("click", async () => {
   if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
   const evidenceHash = $<HTMLInputElement>("evidenceHash").value.trim();
   const requestedState: AssetState = "Impaired";
+  // The connected wallet signs as the attester -- fine for this
+  // single-wallet demo; a true multi-party quorum needs each member's own
+  // wallet to co-sign (see on-chain/validators/rift.ak and docs/TOOLS.md).
+  const attesterKeyHash = await c.getWalletKeyHash();
   void submit(
-    () => c.proposeAttestation(params, utxo, evidenceHash, requestedState),
+    () => c.proposeAttestation(params, utxo, evidenceHash, requestedState, attesterKeyHash),
     "propose attestation",
   );
 });
@@ -152,10 +156,10 @@ $("confirm").addEventListener("click", async () => {
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
   if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
-  // The validator pins the real deadline from the tx's own validity upper
-  // bound; this value is only Mesh's default validity-range hint.
-  const challengeDeadline = Date.now() + Number($<HTMLInputElement>("challengeWindow").value || 0);
-  void submit(() => c.quorumConfirm(params, utxo, challengeDeadline), "quorum confirm");
+  // The contract sets the transaction's own validity upper bound and
+  // computes the resulting challenge_deadline to match -- no guessing here.
+  const signerKeyHash = await c.getWalletKeyHash();
+  void submit(() => c.quorumConfirm(params, utxo, [signerKeyHash]), "quorum confirm");
 });
 
 $("dispute").addEventListener("click", async () => {
@@ -164,7 +168,8 @@ $("dispute").addEventListener("click", async () => {
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
   if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
-  void submit(() => c.dispute(params, utxo), "dispute");
+  const signerKeyHash = await c.getWalletKeyHash();
+  void submit(() => c.dispute(params, utxo, [signerKeyHash]), "dispute");
 });
 
 $("finalize").addEventListener("click", async () => {

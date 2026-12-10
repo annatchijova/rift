@@ -18,7 +18,11 @@ import {
   list,
   outputReference,
   NetworkInput,
+  guard,
   output,
+  type PartEntry,
+  validity,
+  resolvePaymentKeyHash,
   resolveScriptHash,
   spend,
   mint,
@@ -204,13 +208,18 @@ export function decodeRiftDatum(plutusData: string): RiftDatumValue {
   const [assetIdField, stateField, evidenceField, requestedField, confirmedField, deadlineField] =
     fields as [BuiltinByteString, { constructor: number }, BuiltinByteString, { constructor: number }, { constructor: number }, Integer];
 
-  const stateOf = (f: { constructor: number }): AssetState => {
-    const tag = (f as unknown as { constructor?: number }).constructor ??
-      (f as unknown as { alternative?: number }).alternative;
-    return STATE_BY_TAG[tag as number]!;
-  };
-  const tagOf = (f: unknown) =>
-    (f as { constructor?: number }).constructor ?? (f as { alternative?: number }).alternative;
+  // Mesh's deserializer gives the constructor tag as a bigint (confirmed
+  // live: `1n === 1` is `false` in JS -- strict equality never coerces
+  // between bigint and number). `Number(...)` first makes every downstream
+  // comparison safe; `stateOf`'s old array-indexing (`arr[tag]`) happened to
+  // coerce a bigint key to its string form and so never showed this, but
+  // `confirmed`'s direct `=== 1` always silently read as `false`.
+  const tagOf = (f: unknown): number =>
+    Number(
+      (f as { constructor?: number }).constructor ??
+        (f as { alternative?: number }).alternative,
+    );
+  const stateOf = (f: { constructor: number }): AssetState => STATE_BY_TAG[tagOf(f)]!;
 
   return {
     assetId: hexToString((assetIdField as BuiltinByteString).bytes),
@@ -370,32 +379,61 @@ export class RiftContract {
    * Spend the asset UTxO with `action`, replacing its datum with
    * `nextDatum`. Shared by every state-transition method below: each one is
    * "the same UTxO, the same value, a new datum, a specific redeemer".
+   *
+   * `requiredSigners` declares each hex verification-key hash that must
+   * co-sign THIS transaction (Conway's `required_signers` field -- the
+   * validator's `members_signed` reads it via `extra_signatories`) via
+   * `guard.pubKey`. It is the caller's job to make sure a wallet actually
+   * holding each of those keys signs afterward (`built.sign()` covers the
+   * payer's own key; a true multi-party quorum needs each member's wallet to
+   * sign the same built transaction in turn -- out of scope for this
+   * single-connected-wallet demo frontend, see docs/TOOLS.md).
    */
   private transition = async (
     params: RiftAssetParams,
     assetUtxo: UTxO,
     action: RiftAction,
     nextDatum: RiftDatumValue,
+    requiredSigners: string[] = [],
+    validityRange: { from?: number; until?: number } = {},
   ): Promise<BuiltTx> => {
     const { script, address } = this.getScripts(params);
-    return this.builder.build(
-      [
-        spend.plutus({
-          utxo: assetUtxo,
-          script: { code: script, version: LANGUAGE_VERSION },
-          redeemer: { data: encodeRiftAction(action) },
-          label: "riftAsset",
-        }),
-        output({
-          address,
-          value: assetUtxo.output.amount,
-          datum: { type: "inline", data: encodeRiftDatum(nextDatum) },
-          label: "riftAsset",
-        }),
-      ],
-      { payer: this.wallet },
-    );
+    const steps: PartEntry[] = [
+      spend.plutus({
+        utxo: assetUtxo,
+        script: { code: script, version: LANGUAGE_VERSION },
+        redeemer: { data: encodeRiftAction(action) },
+        label: "riftAsset",
+      }),
+      output({
+        address,
+        value: assetUtxo.output.amount,
+        datum: { type: "inline", data: encodeRiftDatum(nextDatum) },
+        label: "riftAsset",
+      }),
+      ...requiredSigners.map((keyHash) => guard.pubKey({ keyHash })),
+    ];
+    if (validityRange.from !== undefined || validityRange.until !== undefined) {
+      steps.push(validity(validityRange));
+    }
+    return this.builder.build(steps, { payer: this.wallet });
   };
+
+  /**
+   * Round down to the nearest second, in POSIX milliseconds. Mesh converts a
+   * validity bound to a slot when building (this devnet's slots are 1s), so
+   * picking a value already on a slot boundary means the on-chain
+   * `Finite(now)` the validator reads back matches exactly what this module
+   * computed here -- no off-by-rounding mismatch with the datum it expects.
+   */
+  private static floorToSecond(ms: number): number {
+    return Math.floor(ms / 1000) * 1000;
+  }
+
+  /** Round up to the nearest second, in POSIX milliseconds. See `floorToSecond`. */
+  private static ceilToSecond(ms: number): number {
+    return Math.ceil(ms / 1000) * 1000;
+  }
 
   /** A single attester claims `requestedState`, with the hash of the evidence they rely on. */
   proposeAttestation = async (
@@ -403,6 +441,7 @@ export class RiftContract {
     assetUtxo: UTxO,
     evidenceHash: string,
     requestedState: AssetState,
+    attesterKeyHash: string,
   ): Promise<BuiltTx> => {
     const current = this.readDatum(assetUtxo);
     return this.transition(
@@ -417,50 +456,101 @@ export class RiftContract {
         confirmed: false,
         challengeDeadline: 0,
       },
+      [attesterKeyHash],
     );
   };
 
-  /** The quorum confirms the pending claim; the challenge deadline is set on-chain by the validator. */
+  /**
+   * How far into the future `quorumConfirm`'s validity upper bound is set,
+   * past "now" as this method computes it. The ledger only accepts a
+   * transaction while the current slot is still within its validity
+   * interval, so a bound set to exactly "now" is already in the past by the
+   * time building, signing and submission finish -- confirmed live against a
+   * devnet: a bound of plain `now` was refused at submission
+   * ("OutsideValidityIntervalUTxO"-class rejection; the ledger just reports
+   * "refused the transaction", with the specific reason in the node's own
+   * log). This buffer is slack for that latency, not a security boundary.
+   */
+  private static readonly VALIDITY_SUBMIT_BUFFER_MS = 120_000;
+
+  /**
+   * The quorum confirms the pending claim. The validator pins
+   * `challenge_deadline` to this transaction's own validity upper bound plus
+   * the baked `challenge_window` -- this method sets that upper bound itself
+   * (`now` plus `VALIDITY_SUBMIT_BUFFER_MS`, floored to a slot boundary) so
+   * the continuation datum it builds names the exact value the validator
+   * will compute, not a guess.
+   */
   quorumConfirm = async (
     params: RiftAssetParams,
     assetUtxo: UTxO,
-    challengeDeadline: number,
+    signerKeyHashes: string[],
   ): Promise<BuiltTx> => {
     const current = this.readDatum(assetUtxo);
-    return this.transition(params, assetUtxo, { tag: "QuorumConfirm" }, {
-      ...current,
-      confirmed: true,
-      challengeDeadline,
-    });
+    const until = RiftContract.floorToSecond(
+      Date.now() + RiftContract.VALIDITY_SUBMIT_BUFFER_MS,
+    );
+    const challengeDeadline = until + params.quorum.challengeWindowMs;
+    return this.transition(
+      params,
+      assetUtxo,
+      { tag: "QuorumConfirm" },
+      { ...current, confirmed: true, challengeDeadline },
+      signerKeyHashes,
+      { until },
+    );
   };
 
   /** The quorum reverts a confirmed-but-not-final claim while the challenge window is open. */
-  dispute = async (params: RiftAssetParams, assetUtxo: UTxO): Promise<BuiltTx> => {
+  dispute = async (
+    params: RiftAssetParams,
+    assetUtxo: UTxO,
+    signerKeyHashes: string[],
+  ): Promise<BuiltTx> => {
     const current = this.readDatum(assetUtxo);
-    return this.transition(params, assetUtxo, { tag: "Dispute" }, {
-      ...current,
-      state: "Active",
-      evidenceHash: "",
-      requestedState: "Active",
-      confirmed: false,
-      challengeDeadline: 0,
-    });
+    return this.transition(
+      params,
+      assetUtxo,
+      { tag: "Dispute" },
+      {
+        ...current,
+        state: "Active",
+        evidenceHash: "",
+        requestedState: "Active",
+        confirmed: false,
+        challengeDeadline: 0,
+      },
+      signerKeyHashes,
+    );
   };
 
-  /** Permissionless once the challenge window has elapsed: the claimed transition becomes final. */
+  /**
+   * Permissionless once the challenge window has elapsed: the claimed
+   * transition becomes final. The validator requires this transaction's own
+   * validity lower bound to be `>= challenge_deadline`; this method sets it
+   * (ceiled to a slot boundary, so it never rounds to just *before* the
+   * deadline).
+   */
   finalizeTransition = async (params: RiftAssetParams, assetUtxo: UTxO): Promise<BuiltTx> => {
     const current = this.readDatum(assetUtxo);
     if (current.requestedState === "Active") {
       throw new Error("No requested_state on this UTxO's datum -- nothing to finalize.");
     }
-    return this.transition(params, assetUtxo, { tag: "FinalizeTransition" }, {
-      ...current,
-      state: current.requestedState,
-      evidenceHash: "",
-      requestedState: "Active",
-      confirmed: false,
-      challengeDeadline: 0,
-    });
+    return this.transition(
+      params,
+      assetUtxo,
+      { tag: "FinalizeTransition" },
+      {
+        ...current,
+        state: current.requestedState,
+        evidenceHash: "",
+        requestedState: "Active",
+        confirmed: false,
+        challengeDeadline: 0,
+      },
+      [],
+      { from: RiftContract.ceilToSecond(current.challengeDeadline) },
+    );
   };
 
   /**
@@ -475,6 +565,17 @@ export class RiftContract {
   ): Promise<BuiltTx> => {
     const current = this.readDatum(assetUtxo);
     return this.transition(params, assetUtxo, { tag: "RequestFinancialOperation" }, current);
+  };
+
+  /**
+   * The connected wallet's own payment-key hash, in hex -- the natural
+   * "required signer" when this same wallet is acting as an attester or
+   * quorum member. A true multi-party quorum needs each member's own
+   * wallet to supply its own hash the same way.
+   */
+  getWalletKeyHash = async (): Promise<string> => {
+    const address = await this.wallet.getChangeAddress();
+    return resolvePaymentKeyHash(address);
   };
 
   /** Decode the `RiftDatum` carried by an asset UTxO's inline datum. */
