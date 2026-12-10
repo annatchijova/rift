@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RIFT</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      h1 { margin-bottom: 0; }
+      .tagline { opacity: 0.7; margin-top: 0.25rem; }
+      fieldset { margin-bottom: 1.25rem; border-radius: 8px; }
+      label { display: block; margin-top: 0.5rem; font-size: 0.85rem; }
+      input { width: 100%; box-sizing: border-box; padding: 0.35rem; font-family: inherit; }
+      button {
+        margin: 0.25rem 0.5rem 0.25rem 0;
+        padding: 0.5rem 0.9rem;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      #status { white-space: pre-wrap; border: 1px solid currentColor; border-radius: 8px; padding: 0.75rem; min-height: 3rem; }
+      .ok { color: #1a7f37; }
+      .err { color: #c92a2a; }
+    </style>
+  </head>
+  <body>
+    <h1>RIFT</h1>
+    <p class="tagline">Real-world Integrity &amp; Financial Transitions -- Cardano DevX Hackathon 2026</p>
+
+    <fieldset>
+      <legend>1. Connect wallet (Lace)</legend>
+      <button id="connect">Connect Lace</button>
+      <div id="wallet-info"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Asset instance</legend>
+      <label>Blockfrost project id (preprod)
+        <input id="blockfrostProjectId" placeholder="preprod..." />
+      </label>
+      <label>Asset id
+        <input id="assetId" value="RIFT-HOUSE-001" />
+      </label>
+      <label>Token name
+        <input id="tokenName" value="RiftHouse001" />
+      </label>
+      <label>Quorum members (comma-separated hex verification-key hashes)
+        <input id="quorumMembers" />
+      </label>
+      <label>Quorum threshold
+        <input id="quorumThreshold" value="1" />
+      </label>
+      <label>Challenge window (ms)
+        <input id="challengeWindow" value="3600000" />
+      </label>
+      <label>Seed UTxO tx hash (only needed to Register)
+        <input id="seedTxHash" />
+      </label>
+      <label>Seed UTxO index
+        <input id="seedIndex" value="0" />
+      </label>
+      <button id="refresh">Load script + current state</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Actions</legend>
+      <button id="register">Register (mint, Active)</button>
+      <button id="financialOp">Request financial operation</button>
+      <br />
+      <label>Evidence hash (for Propose)
+        <input id="evidenceHash" value="ipfs://evidence" />
+      </label>
+      <button id="propose">Propose attestation (-&gt; Impaired)</button>
+      <button id="confirm">Quorum confirm</button>
+      <button id="dispute">Dispute (-&gt; Active)</button>
+      <button id="finalize">Finalize transition</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Status</legend>
+      <div id="status">Not connected.</div>
+    </fieldset>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

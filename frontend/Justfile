@@ -1,0 +1,25 @@
+# Frontend component (Vite + vanilla TS) — connects a CIP-30 wallet (Lace)
+# Part of rift
+#
+# Imports rift-off-chain as a local file: dependency (../off-chain), so that
+# component's own `npm run build` must have run at least once first (the
+# top-level `just build` already does this in role order).
+
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+build: _install
+    @npm run --silent build
+
+test: _install
+    @echo "No automated tests for the frontend; see off-chain's test suite for the logic this page calls."
+
+# Runs the demo against preprod with a single command, per the hackathon
+# rules: enter a Blockfrost preprod project id in the page (or pre-fill it via
+# .env.local, see .env.example), connect Lace, and drive the asset state
+# machine from the browser.
+frontend: _install
+    npm run dev
+
+clean:
+    @rm -rf node_modules dist

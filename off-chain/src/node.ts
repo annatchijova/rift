@@ -30,13 +30,17 @@ const demeterUrl = (network: Network, apiKey: string) =>
 //   • INDEXER_URL set → a local devnet is up (e.g. Yaci DevKit). Use a
 //     YaciProvider against its Blockfrost-compatible API; no API key is
 //     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
-//   • INDEXER_URL absent → Demeter's Blockfrost-compatible API, which needs
+//   • INDEXER_URL absent, BLOCKFROST_PROJECT_ID set → Blockfrost directly,
+//     the project id's own prefix (preprod.../preview.../mainnet...)
+//     selects the network on Blockfrost's side.
+//   • Neither set → Demeter's Blockfrost-compatible API, which needs
 //     DEMETER_API_KEY.
 export type ChainProvider = BlockfrostProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; url: string };
+  | { kind: "blockfrost"; url: string }
+  | { kind: "blockfrost-project"; projectId: string };
 
 export type RiftEnv = {
   network: Network;
@@ -75,14 +79,22 @@ export function loadEnv(
   if (!(network in NETWORK_IDS))
     missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
 
-  // The connection seam: a local devnet (INDEXER_URL) wins over Demeter.
+  // The connection seam: a local devnet (INDEXER_URL) wins, then a direct
+  // Blockfrost project id, then Demeter as the last fallback.
+  const blockfrostProjectId = (process.env.BLOCKFROST_PROJECT_ID ?? "").trim();
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
+  } else if (blockfrostProjectId) {
+    provider = { kind: "blockfrost-project", projectId: blockfrostProjectId };
   } else {
     const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
+    if (!apiKey) {
+      missing.push(
+        "BLOCKFROST_PROJECT_ID, or DEMETER_API_KEY, or start a local devnet (INDEXER_URL)",
+      );
+    }
     provider = {
       kind: "blockfrost",
       url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
@@ -111,6 +123,9 @@ export function createProvider(config: ProviderConfig): ChainProvider {
     return config.adminUrl
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
+  }
+  if (config.kind === "blockfrost-project") {
+    return new BlockfrostProvider(config.projectId);
   }
   // A URL (not a project id) selects Mesh's custom-endpoint mode.
   return new BlockfrostProvider(config.url);
