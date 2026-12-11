@@ -35,9 +35,13 @@ el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md).*
 Una casa se registra en Cardano como un token único que tiene un estado.
 
 1. La casa está **`ACTIVE`**. Una operación financiera sobre ella se acepta.
-2. Un incendio la daña. Un attestador autorizado presenta un reclamo con el
-   **hash de la evidencia** (informe de inspección, fotos). La casa pasa a
-   **`UNDER_REVIEW`**, y la operación financiera ya se rechaza.
+2. Le pasa algo — un incendio, un terremoto, una ocupación ilegal, un daño
+   por conflicto bélico, o cualquier otro evento físico. El contrato no
+   codifica *qué tipo* de evento es: solo lleva un **hash de la evidencia**
+   (informe de inspección, fotos, un expediente judicial o catastral, lo que
+   corresponda al caso) y un estado reclamado. Un attestador autorizado
+   presenta ese reclamo. La casa pasa a **`UNDER_REVIEW`**, y la operación
+   financiera ya se rechaza.
 3. No alcanza con un attestador, ni con una IA que diga "la casa parece
    destruida". Un **quorum** de attestadores tiene que confirmar el reclamo, y
    después se abre una **ventana de disputa**. Durante esa ventana el quorum
@@ -50,7 +54,7 @@ Una casa se registra en Cardano como un token único que tiene un estado.
 stateDiagram-v2
     direction LR
     [*] --> ACTIVE: se registra la casa
-    ACTIVE --> UNDER_REVIEW: un attestador reporta daño + hash de evidencia
+    ACTIVE --> UNDER_REVIEW: un attestador reporta cualquier evento (incendio,<br/>sismo, ocupación, daño bélico...) + hash de evidencia
     UNDER_REVIEW --> UNDER_REVIEW: el quorum confirma, se abre la ventana
     UNDER_REVIEW --> ACTIVE: el quorum disputa
     UNDER_REVIEW --> IMPAIRED: la ventana se cierra sin disputa
@@ -62,7 +66,7 @@ stateDiagram-v2
 
 | Pregunta | Quién la responde |
 |---|---|
-| ¿Hubo un incendio? | Attestadores humanos, fuera de la cadena |
+| ¿Ocurrió el evento (incendio, sismo, ocupación, daño bélico, ...)? | Attestadores humanos, fuera de la cadena |
 | ¿Cuántos tienen que estar de acuerdo y cuánto tiempo se puede disputar? | Reglas fijadas en el contrato |
 | Una vez resuelto, ¿qué deja de estar permitido? | El validador de Cardano, de forma determinística |
 
@@ -110,7 +114,10 @@ desplegados.
 
 ## Equipo y créditos
 
-Anna Tchijova (participación individual), con asistencia de LLMs (Claude, Junie y Codex).
+Anna Tchijova (participación individual), con asistencia de LLMs (Claude,
+Codex, Junie, ChatGPT y Gemini) — ver
+[`docs/AI_ASSISTANCE.es.md`](docs/AI_ASSISTANCE.es.md) para qué hizo cada
+una.
 
 Construido con [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) y el chequeo de firmas Smart Wallet/Multisig de

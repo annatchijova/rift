@@ -34,9 +34,13 @@ Details, risks and the path from demo to product are in the
 A house is registered on Cardano as a unique token with a state.
 
 1. The house is **`ACTIVE`**. A financial operation on it is accepted.
-2. A fire damages it. An authorized attester submits a claim with the **hash of
-   the evidence** (inspection report, photos). The house goes to
-   **`UNDER_REVIEW`**, and the financial operation is now refused.
+2. Something happens to it — a fire, an earthquake, illegal occupation,
+   damage from armed conflict, or any other physical event. The contract
+   does not encode *which* kind of event: it only carries a **hash of the
+   evidence** (inspection report, photos, a court or cadastral record,
+   whatever fits the case) and a claimed new state. An authorized attester
+   submits that claim. The house goes to **`UNDER_REVIEW`**, and the
+   financial operation is now refused.
 3. One attester is not enough, and neither is an AI saying "the house looks
    destroyed". A **quorum** of attesters must confirm the claim, and then a
    **challenge window** opens. During that window the quorum can dispute the
@@ -49,7 +53,7 @@ A house is registered on Cardano as a unique token with a state.
 stateDiagram-v2
     direction LR
     [*] --> ACTIVE: register the house
-    ACTIVE --> UNDER_REVIEW: an attester reports damage + evidence hash
+    ACTIVE --> UNDER_REVIEW: an attester reports any event (fire, quake,<br/>occupation, war damage...) + evidence hash
     UNDER_REVIEW --> UNDER_REVIEW: quorum confirms, challenge window opens
     UNDER_REVIEW --> ACTIVE: quorum disputes
     UNDER_REVIEW --> IMPAIRED: window closes with no dispute
@@ -61,7 +65,7 @@ stateDiagram-v2
 
 | Question | Who answers it |
 |---|---|
-| Did the fire happen? | Human attesters, off-chain |
+| Did the event happen (fire, quake, occupation, war damage, ...)? | Human attesters, off-chain |
 | How many must agree, and how long can it be disputed? | Rules fixed in the contract |
 | Once it's settled, what is no longer allowed? | The Cardano validator, deterministically |
 
@@ -108,7 +112,9 @@ Script addresses and policy IDs will be listed here once deployed.
 
 ## Team and credits
 
-Anna Tchijova (solo entry), with assistance from LLMs (Claude, Junie, and Codex).
+Anna Tchijova (solo entry), with assistance from LLMs (Claude, Codex, Junie,
+ChatGPT, and Gemini) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
+for which did what.
 
 Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) and the Smart Wallet/Multisig signature check from
