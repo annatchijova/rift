@@ -143,21 +143,22 @@ bound for finalization means it can never be finalized early.
 
 ## 5. State machine
 
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE: Register
+    ACTIVE --> ACTIVE: RequestFinancialOperation
+    ACTIVE --> PROPOSED: ProposeAttestation<br/>1 member, evidence_hash
+    state UNDER_REVIEW {
+        PROPOSED --> CONFIRMED: QuorumConfirm<br/>threshold members
+    }
+    CONFIRMED --> ACTIVE: Dispute<br/>threshold members
+    CONFIRMED --> IMPAIRED: FinalizeTransition<br/>anyone, after deadline
+    IMPAIRED --> [*]
 ```
-                 ProposeAttestation (1 member, evidence_hash)
-     ACTIVE ─────────────────────────────────────────────► UNDER_REVIEW
-       ▲                                                   (confirmed = False)
-       │                                                          │
-       │                                       QuorumConfirm (threshold members)
-       │                                                          ▼
-       │            Dispute (threshold members)              UNDER_REVIEW
-       └──────────────────────────────────────────────────── (confirmed = True,
-                                                              deadline set)
-                                                                  │
-                                       FinalizeTransition (anyone, after deadline)
-                                                                  ▼
-                                                              IMPAIRED  (terminal)
-```
+
+`PROPOSED` and `CONFIRMED` are both `state = UnderReview`; they differ only
+in `confirmed`. Note that `PROPOSED` has no outgoing edge except
+`QuorumConfirm` (finding F1, §8).
 
 - `IMPAIRED` is terminal in this version: no spend branch accepts it as a
   starting state. `RECOVERED`, `RESOLVED` and
