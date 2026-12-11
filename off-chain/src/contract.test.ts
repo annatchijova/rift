@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { BlockfrostProvider, type UTxO } from "@meshsdk/core";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   encodeRiftDatum,
@@ -54,6 +55,44 @@ describe("RIFT off-chain", () => {
       expect(scripts.unit.startsWith(scripts.policyId)).toBe(true);
     },
   );
+
+  it.runIf(bundled)("looks up assets by the full unit across policies", async () => {
+    const provider = new BlockfrostProvider("https://blockfrost.invalid");
+    const fetchAddressUTxOs = vi.spyOn(provider, "fetchAddressUTxOs").mockResolvedValue([]);
+    const contract = new RiftContract({
+      provider,
+      wallet: undefined as never,
+      network: "preview",
+    });
+    const earlier = contract.getScripts(TEST_PARAMS);
+    const later = contract.getScripts({
+      ...TEST_PARAMS,
+      seedUtxo: { ...SEED_UTXO, outputIndex: 1 },
+    });
+
+    expect(later.policyId).not.toBe(earlier.policyId);
+    expect(later.address).not.toBe(earlier.address);
+    expect(later.unit).not.toBe(earlier.unit);
+    expect(later.unit.slice(later.policyId.length)).toBe(
+      earlier.unit.slice(earlier.policyId.length),
+    );
+
+    const earlierUtxo: UTxO = {
+      input: { txHash: "11".repeat(32), outputIndex: 0 },
+      output: { address: earlier.address, amount: [{ unit: earlier.unit, quantity: "1" }] },
+    };
+    const laterUtxo: UTxO = {
+      input: { txHash: "22".repeat(32), outputIndex: 0 },
+      output: { address: later.address, amount: [{ unit: later.unit, quantity: "1" }] },
+    };
+
+    fetchAddressUTxOs.mockResolvedValueOnce([earlierUtxo, laterUtxo]);
+    expect(await contract.getAssetUtxo(later.address, later.unit)).toBe(laterUtxo);
+    expect(fetchAddressUTxOs).toHaveBeenNthCalledWith(1, later.address);
+
+    fetchAddressUTxOs.mockResolvedValueOnce([earlierUtxo]);
+    expect(await contract.getAssetUtxo(later.address, later.unit)).toBeUndefined();
+  });
 
   // These check encodeRiftDatum's output structure directly: field order
   // matches RiftDatum's declaration in on-chain/validators/rift.ak, and

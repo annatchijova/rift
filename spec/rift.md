@@ -10,9 +10,9 @@ Every rule below cites the validator branch that enforces it.
 RIFT registers one real-world asset (in the demo, a house) as a unique token
 whose datum carries the asset's **material state**. A set of authorized
 attesters can claim that the asset's state changed, confirm that claim by
-quorum, and let a challenge window run. Once a confirmed claim survives that
-window, the new state is final, and operations that require a healthy asset
-are rejected by the validator.
+quorum, and let a challenge window run. Once the deadline passes, anyone can
+finalize the claim. After finalization, the validator rejects operations that
+require a healthy asset.
 
 > The chain never decides what happened in the world. It decides what follows
 > once an authorized determination says what happened.
@@ -64,7 +64,7 @@ The last four fields use sentinels instead of `Option`. That is a workaround
 for an Aiken v1.1.24 evaluation crash on `None`, documented at the top of
 `rift.ak`, not a modelling choice.
 
-### 3.1 What `evidence_hash` is, and what it is not
+### 3.1 Evidence references
 
 - **It is** an opaque `ByteArray` chosen by the proposing attester, intended to
   be a content hash (or content-addressed reference such as an IPFS CID) of the
@@ -74,13 +74,11 @@ for an Aiken v1.1.24 evaluation crash on `None`, documented at the top of
   (`old_datum.evidence_hash != ""` in `QuorumConfirm`). It does not check its
   length, its format, or that it is a hash at all. The on-chain tests use the
   literal `"ipfs://evidence"`.
-- **The chain never sees the evidence.** What the hash buys is a commitment:
-  once confirmed, anyone holding the evidence can check it against the hash
-  recorded in the transaction history, and the attesters cannot later swap the
-  evidence without the mismatch being visible.
-- **The hash says nothing about the evidence being true.** Truth is the
-  attesters' responsibility. RIFT records who asserted what, when, against
-  which evidence, and enforces the consequences.
+- **The chain records the reference bytes.** If attesters supply a recognized
+  content digest, a verifier who has the evidence and knows the format can
+  recompute the digest and compare it with the bytes in transaction history.
+  That check establishes a match to the referenced bytes. The attesters are
+  responsible for the accuracy of the underlying claim.
 
 ### 3.2 Deliberately outside Cardano
 
@@ -250,7 +248,7 @@ preprod behavior.
   path with one signer. A real multi-party run needs every quorum
   member's wallet to sign the same transaction; that hand-off is not built.
 
-**Resolved by this change:**
+**Resolved in the second audit round:**
 
 - **R2-1. Lovelace could be drained from a continuation.** `assets.match_assets`
   did not guarantee equality of the complete value. `continuation_matches` now
@@ -281,12 +279,14 @@ retain the rules of their original policy (R2-6).
 
 **Open findings:**
 
-- **F3. The disputer is the confirmer.** `Dispute` requires the same quorum as
-  `QuorumConfirm`; there is no independent challenger.
-- **F4. Evidence is not semantically validated.** It must be non-empty at
-  proposal and confirmation, but its format, length, content addressing and
-  correspondence to real evidence are not checked.
-- **F5. `Impaired` is terminal.** There is no recovery path.
+- **F3. Confirm and dispute share an authorization rule.** Both use the same
+  member list and threshold. Different subsets can satisfy that threshold.
+  An independent challenger would require a new authority rule.
+- **F4. Evidence references are opaque.** The validator requires a non-empty
+  value at proposal and confirmation. Evidence verification by consumers
+  requires an agreed format and independently checked content (see §3.1).
+- **F5. `Impaired` is terminal in the demo.** Any recovery transition needs a
+  separate decision on who can authorize it and under which conditions.
 - **R2-2. A member can repeatedly re-propose after withdrawal.** An Aiken
   evaluator PoC accepted the sequence “quorum withdraws, same member proposes
   again”; the quorum can withdraw each instance, but each repeat re-locks the
@@ -315,6 +315,61 @@ retain the rules of their original policy (R2-6).
   stake policy and test transaction competition before real rewards or a
   financial integration are introduced.
 
-Revisit each open item before production integration or a contract upgrade,
-and update this section in the same change that resolves or explicitly rejects
-it.
+Revisit the open findings before production integration or a contract upgrade.
+Record each resolution and accepted limitation in this section.
+
+### 8.1 Consumer cutover for an existing asset
+
+The CLI and browser derive the script address and the full native asset unit
+from the bundled blueprint and deployment parameters. Both look up that unit
+at the derived address. The off-chain test
+`looks up assets by the full unit across policies` checks this lookup with
+the same logical ID and token name under two synthetic policies.
+
+1. Record each existing deployment's network, policy ID, hex token name,
+   script address, logical `asset_id`, and original blueprint and parameters.
+   Pin the network and full unit in consumer records. Keep `asset_id` as a
+   business identifier and verify it against the datum when reconciling state.
+2. Before opening a successor instance, reconcile the current datum and any
+   in-flight claim against the original deployment. Obtain an explicit cutover
+   decision that names the authoritative unit and explains how to account for
+   the existing state. Registration on the successor always begins at `Active`.
+3. Check the expected unit and datum on the intended network before updating
+   consumers. Continue reading the original unit with a client or blueprint
+   pinned to that deployment until cutover. If the configured unit is absent,
+   surface that status and keep lookup scoped to the configured policy.
+
+The cutover changes what the consumer follows. The original NFT remains live
+under the validator that governed its registration.
+
+### 8.2 Follow-up verification on 2026-12-11
+
+The follow-up started from `0ab88e5`. The observed checks were as follows.
+
+- Aiken v1.1.24 passed all 16 tests. Building reproduced both committed
+  blueprints byte for byte with zero errors and zero warnings.
+- The off-chain suite passed five offline tests, including the policy-scoped
+  lookup test. An explicit TypeScript check also covered the test file.
+- An ephemeral Yaci DevKit 0.12.0 run passed the smoke test and all six
+  off-chain tests, including the full asset lifecycle. The test confirmed
+  finalization in transaction
+  `ea87b1567f4ca55ec090517afbf80868ac2e4a798e65b224be556f49ec1aecd0`
+  on the local chain. Teardown completed successfully.
+- The devnet run used a temporary copy of the repository lifecycle script
+  with isolated state and alternate ports. Its admin API was on port 18000
+  and its indexer on port 18080. The original connection configuration stayed
+  available to the concurrent engineering session.
+- Off-chain and frontend builds passed. Frontend output included dependency
+  annotation warnings, a dependency `eval` warning, and a bundle-size warning.
+
+The lifecycle test covers the existing normal entry points. Late-dispute
+ordering, repeated re-proposals, distant deadlines, stake rewards, and
+concurrent transaction ordering still need their own current-version evidence
+before the respective findings can be closed. Preprod verification is pending.
+R2-6 still requires a deployment-specific cutover decision.
+
+Skills applied were `git-discipline`, `abductive-engineering`,
+`audit-before-patch`, `invariant-hunting`, `live-contract-compatibility`,
+`surgical-patcher`, and Cardano's `query-chain` and `setup-devnet`.
+An independent agent reviewed the proposed consumer-isolation coverage and
+the finding dispositions before implementation.
