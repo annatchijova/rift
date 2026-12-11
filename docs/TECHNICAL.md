@@ -73,6 +73,96 @@ flowchart TB
 script, so its policy ID and its script address share one hash
 (`off-chain/src/contract.ts`, comment at `getRiftValidators`).
 
+### 2.1 Repository tree
+
+Everything actually tracked by git (`git ls-tree -r HEAD`), no
+`node_modules`, no build output:
+
+```
+.
+├── blueprint
+│   ├── .gitkeep
+│   └── plutus.json
+├── devnet
+│   ├── scripts
+│   │   ├── devnet-test.sh
+│   │   └── set-env.mjs
+│   ├── Justfile
+│   ├── README.md
+│   └── integration.test.mjs
+├── docs
+│   ├── AI_ASSISTANCE.es.md
+│   ├── AI_ASSISTANCE.md
+│   ├── BUSINESS_MODEL.md
+│   ├── MODELO_DE_NEGOCIO.md
+│   ├── RED_TEAM_ROUNDS.md
+│   ├── TECHNICAL.md
+│   └── TOOLS.md
+├── frontend
+│   ├── src
+│   │   ├── main.ts
+│   │   └── vite-env.d.ts
+│   ├── .env.example
+│   ├── Justfile
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── off-chain
+│   ├── scripts
+│   │   └── bundle-blueprint.mjs
+│   ├── src
+│   │   ├── cli.ts
+│   │   ├── contract.integration.test.ts
+│   │   ├── contract.test.ts
+│   │   ├── contract.ts
+│   │   ├── credit-gate.ts
+│   │   ├── index.ts
+│   │   └── node.ts
+│   ├── .env.example
+│   ├── Justfile
+│   ├── package-lock.json
+│   ├── package.json
+│   └── tsconfig.json
+├── on-chain
+│   ├── lib
+│   │   └── helpers.ak
+│   ├── validators
+│   │   ├── rift.ak
+│   │   └── rift_credit_gate.ak
+│   ├── Justfile
+│   ├── aiken.lock
+│   ├── aiken.toml
+│   └── plutus.json
+├── scripts
+│   └── verify-preprod.mjs
+├── spec
+│   ├── README.md
+│   ├── credit-gate.md
+│   └── rift.md
+├── .env
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+├── Justfile
+├── LICENSE
+├── README.es.md
+└── README.md
+```
+
+### 2.2 Security review
+
+RIFT went through two internal red-team rounds before this submission, not
+just the usual "write some tests and ship." The findings (what was looked
+for, what was found, what got fixed, what is still open) are in
+[`docs/RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md), cross-referenced with the
+same findings' current disposition in
+[`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings).
+Two of those findings (R2-1, a value-drain bug; R2-3, an empty-evidence gap)
+had regression tests written *before* the fix, confirmed red, then confirmed
+green after -- not just asserted fixed.
+
 ## 3. State machine
 
 ```mermaid
@@ -240,6 +330,12 @@ Caveats on the evidence:
 - The devnet test builds a timely dispute with the quorum as required signer for script
   evaluation, then submits finalization after expiry. A dispute confirmed in
   a block is outside this integration test.
+- **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) builds
+  and tests on-chain, off-chain and the frontend on every push, so a reviewer
+  does not have to take the README's "it builds" on faith. It does **not**
+  run the devnet end-to-end test (standing up Yaci DevKit in a hosted runner
+  was out of scope for the time available); that test still requires
+  `yaci-devkit` locally, exactly as stated above.
 
 ## 8. Configuration and networks
 

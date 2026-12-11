@@ -2,6 +2,8 @@
 
 **English** | [Español](README.es.md)
 
+[![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
+
 **Real-world Integrity & Financial Transitions.** RIFT ties what a financial
 operation may do with a tokenized real-world asset (a house, in the demo) to
 that asset's verified physical state.

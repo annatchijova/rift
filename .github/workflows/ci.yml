@@ -1,0 +1,56 @@
+name: CI
+
+# Builds and tests every component that does not require a running devnet.
+# Deliberately NOT run here: `just test-integration` (the Yaci DevKit
+# end-to-end test). Standing up a local Cardano devnet inside a GitHub-hosted
+# runner is substantial extra infrastructure for a three-day hackathon window,
+# and the end-to-end flow is already independently reproducible by anyone
+# with yaci-devkit installed (`just test`) -- see docs/TECHNICAL.md section 7
+# for what is and is not covered by this pipeline. Preprod deployment
+# evidence lives in the README and spec/rift.md, verifiable by
+# scripts/verify-preprod.mjs without trusting this CI run either.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: extractions/setup-just@v2
+
+      - name: Install Aiken (pinned v1.1.24)
+        run: |
+          curl -sSfL https://github.com/aiken-lang/aiken/releases/download/v1.1.24/aiken-installer.sh | sh
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Aiken version
+        run: aiken --version
+
+      - name: Build on-chain (writes blueprint/plutus.json)
+        run: just build-on-chain
+
+      - name: Test on-chain (aiken check)
+        run: just test-on-chain
+
+      - name: Build off-chain
+        run: just build-off-chain
+
+      - name: Test off-chain (offline unit tests only)
+        run: just test-off-chain
+
+      - name: Build frontend
+        env:
+          # The bundled Mesh/Harmonic Labs dependency graph is large enough
+          # that the default V8 heap can OOM on a constrained runner.
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: just build-frontend
