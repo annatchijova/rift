@@ -56,7 +56,7 @@ just clean    # Remove build artifacts
 
 `build`, `test`, and `clean` run from the top level. Some components also expose a long-running `dev` — a watch mode, a local devnet, or a REPL. Not every component has one (it's optional), so check with `just -f <dir>/Justfile --list` and run it directly, e.g. `just -f <dir>/Justfile dev`.
 
-When a component provisions a local devnet, its `dev` writes the connection details into `.env` and the off-chain component connects to it automatically; with no local devnet it falls back to Demeter's Blockfrost-compatible API (needs `DEMETER_API_KEY`). You never wire this by hand — it follows the presence of `INDEXER_URL` in `.env`.
+When a component provisions a local devnet, its `dev` writes the connection details into `.env` and the off-chain component connects to it automatically; with no local devnet it falls back to `BLOCKFROST_PROJECT_ID` (see `off-chain/.env.example` — a Demeter Blockfrost-port URL works there too). You never wire this by hand — it follows the presence of `INDEXER_URL` in `.env`.
 
 ## On-chain: Aiken
 
@@ -95,10 +95,14 @@ financial operation. Runs with a single command:
 just frontend
 ```
 
-Then open the printed `localhost` URL, paste a Blockfrost preprod project id
-(or pre-fill it via `frontend/.env.local`, see `frontend/.env.example`) into
-the page, and connect Lace. No key is ever hardcoded — the page always asks
-for one, satisfying the "externally provided preprod provider key" rule.
+Then open the printed `localhost` URL, paste a preprod provider key into the
+page (a bare Blockfrost project id, or a full Demeter Blockfrost-port URL —
+create one at [console.demeter.run](https://console.demeter.run), network
+preprod, since Blockfrost stopped accepting new accounts and closes its
+preprod API on 2026-12-30; optionally pre-fill it via `frontend/.env.local`,
+see `frontend/.env.example`), and connect Lace. No key is ever hardcoded —
+the page always asks for one, satisfying the "externally provided preprod
+provider key" rule.
 
 ## Network
 
@@ -107,4 +111,4 @@ The active network is controlled by a single variable — `CARDANO_NETWORK` in [
 ```bash
 CARDANO_NETWORK=preprod
 ```
-To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require either a [Blockfrost](https://blockfrost.io) project id (`BLOCKFROST_PROJECT_ID`, the frontend's own way in and the CLI's preferred one) or a [Demeter](https://demeter.run) API key (`DEMETER_API_KEY`) for that network — set one alongside `CARDANO_NETWORK` in `.env`/`.env.local`. See `off-chain/.env.example`.
+To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require `BLOCKFROST_PROJECT_ID` for that network — either a [Blockfrost](https://blockfrost.io) project id (only works with a pre-existing account; Blockfrost stopped accepting new ones and closes its preprod API on 2026-12-30) or a full [Demeter](https://demeter.run) Blockfrost-port URL, set alongside `CARDANO_NETWORK` in `.env`/`.env.local`. See `off-chain/.env.example`.

@@ -70,7 +70,9 @@ $("connect").addEventListener("click", async () => {
     setStatus("Connecting to Lace...");
     wallet = await BrowserWallet.enable("lace");
     const projectId = $<HTMLInputElement>("blockfrostProjectId").value.trim();
-    if (!projectId) throw new Error("Enter a Blockfrost preprod project id first.");
+    if (!projectId) {
+      throw new Error("Enter a Blockfrost project id or a Demeter port URL first.");
+    }
     const provider = new BlockfrostProvider(projectId);
     contract = new RiftContract({ provider, network: "preprod", wallet });
     const address = await wallet.getChangeAddress();

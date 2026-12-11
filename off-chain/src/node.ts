@@ -19,10 +19,6 @@ import { RiftContract } from "./contract.js";
 const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
 export type Network = keyof typeof NETWORK_IDS;
 
-// Demeter's Blockfrost-compatible API, authenticated by the key in the hostname.
-const demeterUrl = (network: Network, apiKey: string) =>
-  `https://${apiKey}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
-
 // How this project reaches the chain. The choice is driven entirely by the
 // shared ../.env, which is the cardano-init interface contract's connection
 // seam — this code never names the tool that wrote it:
@@ -30,16 +26,20 @@ const demeterUrl = (network: Network, apiKey: string) =>
 //   • INDEXER_URL set → a local devnet is up (e.g. Yaci DevKit). Use a
 //     YaciProvider against its Blockfrost-compatible API; no API key is
 //     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
-//   • INDEXER_URL absent, BLOCKFROST_PROJECT_ID set → Blockfrost directly,
-//     the project id's own prefix (preprod.../preview.../mainnet...)
-//     selects the network on Blockfrost's side.
-//   • Neither set → Demeter's Blockfrost-compatible API, which needs
-//     DEMETER_API_KEY.
+//   • INDEXER_URL absent → BLOCKFROST_PROJECT_ID, passed straight to
+//     MeshJS's BlockfrostProvider, which auto-detects which of two things
+//     it is: a bare Blockfrost project id (talks to blockfrost.io directly
+//     -- Blockfrost stopped accepting new accounts and closes its preprod
+//     API on 2026-12-30, so this path is for an account that predates
+//     that), or a full base URL starting with "http" (any Blockfrost-
+//     compatible endpoint, e.g. a Demeter "Blockfrost port" -- create one
+//     at https://console.demeter.run and paste the URL it shows verbatim;
+//     Demeter's own console is the source of truth for that URL's exact
+//     host, not this codebase, since it has changed before).
 export type ChainProvider = BlockfrostProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; url: string }
   | { kind: "blockfrost-project"; projectId: string };
 
 export type RiftEnv = {
@@ -60,9 +60,9 @@ export type EnvResult =
  * already set in `process.env`.
  *
  * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
- * Connecting to Demeter (INDEXER_URL absent): requires DEMETER_API_KEY and
- * MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * Otherwise: requires BLOCKFROST_PROJECT_ID (a bare project id, or a full
+ * Blockfrost-compatible base URL such as a Demeter port's) and MNEMONIC.
+ * CARDANO_NETWORK is optional (preview | preprod | mainnet; default preview).
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -79,26 +79,21 @@ export function loadEnv(
   if (!(network in NETWORK_IDS))
     missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
 
-  // The connection seam: a local devnet (INDEXER_URL) wins, then a direct
-  // Blockfrost project id, then Demeter as the last fallback.
+  // The connection seam: a local devnet (INDEXER_URL) wins over
+  // BLOCKFROST_PROJECT_ID (a bare project id or a full Blockfrost-compatible
+  // base URL, e.g. a Demeter port's -- see the type's own doc comment above).
   const blockfrostProjectId = (process.env.BLOCKFROST_PROJECT_ID ?? "").trim();
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
-  } else if (blockfrostProjectId) {
-    provider = { kind: "blockfrost-project", projectId: blockfrostProjectId };
   } else {
-    const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) {
+    if (!blockfrostProjectId) {
       missing.push(
-        "BLOCKFROST_PROJECT_ID, or DEMETER_API_KEY, or start a local devnet (INDEXER_URL)",
+        "BLOCKFROST_PROJECT_ID (a Demeter Blockfrost-port URL works here too), or start a local devnet (INDEXER_URL)",
       );
     }
-    provider = {
-      kind: "blockfrost",
-      url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
-    };
+    provider = { kind: "blockfrost-project", projectId: blockfrostProjectId };
   }
 
   // A signing wallet is needed in both modes.
@@ -124,11 +119,10 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
   }
-  if (config.kind === "blockfrost-project") {
-    return new BlockfrostProvider(config.projectId);
-  }
-  // A URL (not a project id) selects Mesh's custom-endpoint mode.
-  return new BlockfrostProvider(config.url);
+  // BlockfrostProvider auto-detects which this is: a string starting with
+  // "http" is a full base URL (Mesh's custom-endpoint mode, e.g. a Demeter
+  // port); anything else is treated as a bare Blockfrost project id.
+  return new BlockfrostProvider(config.projectId);
 }
 
 /**
