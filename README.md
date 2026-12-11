@@ -8,6 +8,49 @@ marketplace, not an insurance engine, not a speculative token.
 > The chain never decides what happened in the world. It decides what follows
 > once an authorized determination says what happened.
 
+## What it does, in one example
+
+A house is registered on-chain as a unique token. Its state is **`ACTIVE`**,
+and while it is `ACTIVE` a financial operation against it is accepted.
+
+A fire damages the house. One authorized attester submits an attestation
+carrying the hash of the evidence (inspection report, photos). The asset moves
+to **`UNDER_REVIEW`**, and the financial operation is already refused. One
+attester, or one AI saying "the house looks destroyed", is not enough to go
+further: a quorum of attesters must confirm the claim, and a challenge window
+opens during which the quorum can dispute it and return the asset to `ACTIVE`.
+
+If the claim is confirmed and the window closes undisputed, anyone can
+finalize it: the asset becomes **`IMPAIRED`**, and the validator now rejects
+the same financial operation it accepted before.
+
+```
+ACTIVE --propose (1 attester, evidence hash)--> UNDER_REVIEW
+UNDER_REVIEW --quorum confirms, window elapses--> IMPAIRED
+UNDER_REVIEW (confirmed) --quorum disputes--> ACTIVE
+financial operation allowed  <=>  state == ACTIVE
+```
+
+The full specification, including what the evidence hash does and does not
+mean, is [`spec/rift.md`](spec/rift.md).
+
+## What this entry demonstrates, and what it does not
+
+- **Demonstrated** (unit tests in `on-chain/validators/rift.ak`, and the
+  end-to-end flow in `off-chain/src/contract.integration.test.ts`, run against
+  a Yaci devnet by `just test-integration`): an operation admitted while
+  the asset is `ACTIVE` is rejected once it is `IMPAIRED`, and `IMPAIRED` is
+  reachable only through quorum confirmation plus an elapsed challenge window.
+- **Not built:** a lending, collateral or mortgage contract.
+  `RequestFinancialOperation` models the precondition, not a financial product.
+- **Demo quorum:** the validator enforces M-of-N signatures; the frontend
+  signs with one connected wallet, so the demo runs the quorum path with a
+  single signer. A multi-party run needs each member's wallet to co-sign the
+  same transaction.
+- **Open findings** are listed in [`spec/rift.md` §8](spec/rift.md#8-known-limitations-and-open-findings),
+  including that a single attester's unconfirmed proposal currently has no
+  exit from `UNDER_REVIEW`.
+
 A Cardano protocol project, first committed via [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0). On-chain and off-chain components are composed from
 [ContractsLibrary](https://github.com/input-output-hk/contracts-library) (Apache-2.0,
