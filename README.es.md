@@ -96,6 +96,32 @@ just frontend           # demo web contra preprod con una wallet Lace
 La demo web te pide un project id de Blockfrost para preprod en la misma
 página; no hay ninguna clave guardada en el repo.
 
+El popup de confirmación de Lace a veces abre en una ventana de Chrome
+separada en lugar de flotar sobre la página -- si parece desaparecer después
+de tocar un botón de acción, fijate si hay otra ventana del navegador antes
+de reintentar. Mandar varias transacciones seguidas también puede mostrar un
+error `CannotCreateEvaluationContext: Unknown transaction input` si la caché
+de UTxOs de Lace todavía no se puso al día con la transacción anterior;
+esperar unos segundos (o abrir la extensión de Lace una vez para forzar el
+refresco) y reintentar lo resuelve. Ver `spec/rift.md` §8 (en inglés) para el
+detalle.
+
+## Verificalo de forma independiente
+
+[`scripts/verify-preprod.mjs`](scripts/verify-preprod.mjs) lee el estado del
+activo desplegado directo de la cadena -- sin `RiftContract`, sin Mesh, sin
+código de la librería de este repo. Habla con un endpoint REST compatible con
+Blockfrost y decodifica a mano los bytes CBOR del datum inline contra la
+forma fija de `RiftDatum` en `rift.ak`, así quien lo revisa no tiene que
+confiar en este código para saber en qué estado está realmente el activo.
+
+```bash
+BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-preprod.mjs \
+  --address addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr \
+  --unit 68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff652696674486f757365303031 \
+  --tx 1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e
+```
+
 ## Para saber más
 
 - [`docs/MODELO_DE_NEGOCIO.md`](docs/MODELO_DE_NEGOCIO.md): problema,

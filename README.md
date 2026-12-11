@@ -96,6 +96,31 @@ project id, or a full Demeter Blockfrost-port URL (create one at
 Blockfrost stopped accepting new accounts and closes its preprod API on
 2026-12-30). No key is ever hardcoded or stored in the repo.
 
+Lace's own confirmation popup sometimes opens in a separate Chrome window
+instead of a floating popup over the page -- if it seems to vanish after
+clicking an action button, check for another browser window before retrying.
+Submitting several transactions back to back can also surface a
+`CannotCreateEvaluationContext: Unknown transaction input` error if Lace's
+own UTxO cache has not yet caught up with the previous transaction; waiting a
+few seconds (or opening the Lace extension once to force a refresh) and
+retrying resolves it. See `spec/rift.md` §8 for the write-up.
+
+## Verify it independently
+
+[`scripts/verify-preprod.mjs`](scripts/verify-preprod.mjs) reads the deployed
+asset's state straight from the chain -- no `RiftContract`, no Mesh, no code
+from this repository's own library. It talks to a Blockfrost-compatible REST
+endpoint and decodes the inline datum's CBOR bytes by hand against the fixed
+`RiftDatum` shape in `rift.ak`, so a reviewer does not have to trust this
+codebase to know what state the deployed asset is actually in.
+
+```bash
+BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-preprod.mjs \
+  --address addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr \
+  --unit 68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff652696674486f757365303031 \
+  --tx 1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e
+```
+
 ## Learn more
 
 - [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md): problem, customers,

@@ -373,3 +373,36 @@ Skills applied were `git-discipline`, `abductive-engineering`,
 `surgical-patcher`, and Cardano's `query-chain` and `setup-devnet`.
 An independent agent reviewed the proposed consumer-isolation coverage and
 the finding dispositions before implementation.
+
+### 8.3 Live preprod run on 2026-12-11
+
+Register, a financial operation while `Active`, `ProposeAttestation`, and
+`QuorumConfirm` were executed from the browser demo against real preprod,
+each independently re-verified against the ledger (not the frontend's own
+report) via `scripts/verify-preprod.mjs`:
+
+- Register: `1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e`
+- Financial operation (accepted, `Active`):
+  `f493ee2d961c99ec35d8b207fb0071a1be6f96f591e8bfd01d0e7f9c40008fb9`
+- Propose attestation:
+  `d0cfaa142d71264b0920918196fbae6291d8c890e46d97eb0738d71f14803546`
+- Quorum confirm:
+  `21a053cc2815f3581ca3ef2d6855d250bbaa96ed1b21e88aef30b22d85173bba`
+
+Decoding the live inline datum after `QuorumConfirm` independently confirms
+`state=UnderReview`, `confirmed=true`, `requested_state=Impaired`, matching
+the frontend's own report. `Finalize` (to `Impaired`) and the subsequent
+rejected financial operation, plus the credit gate's `Active`-only release,
+are pending the one-hour challenge window elapsing.
+
+**New finding during this run, not previously observed on devnet:** sending
+several transactions from the same wallet in quick succession against
+preprod can surface `CannotCreateEvaluationContext: Unknown transaction
+input (missing from UTxO set)` from Ogmios. Root cause: Lace's own CIP-30
+`getUtxos()` response lagged behind a UTxO it had itself just spent as a fee
+input in the immediately preceding transaction, so Mesh's coin selection
+re-offered an already-spent UTxO. This is a wallet-side cache lag, not an
+indexer lag (the earlier R2-class races were indexer-side) and not a
+contract defect -- it resolved by waiting, or by opening the Lace extension
+once to force it to resync, then retrying. Documented in both READMEs'
+"Try it" sections.
