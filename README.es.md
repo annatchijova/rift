@@ -76,8 +76,9 @@ stateDiagram-v2
   rechaza una vez que está `IMPAIRED`, y el único camino a `IMPAIRED` pasa por
   la confirmación del quorum más una ventana de disputa vencida. Lo cubren
   tests unitarios on-chain y un test end-to-end contra un devnet local.
-- **No está construido:** un contrato real de préstamo o hipoteca. La
-  "operación financiera" lo representa, para demostrar el bloqueo.
+- Un [validador de escrow](spec/credit-gate.md) libera el depósito al
+  beneficiario cuando el activo está activo. Lee el NFT como entrada de
+  referencia, que queda disponible para otros consumidores.
 - **Quorum de la demo:** el contrato soporta M-de-N firmantes; la demo web
   firma con una sola wallet, así que corre el quorum con un único firmante.
 - **Problemas abiertos conocidos:** están en

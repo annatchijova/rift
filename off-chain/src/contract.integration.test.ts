@@ -5,6 +5,7 @@ import { MeshWallet, resolvePaymentKeyHash, type UTxO, YaciProvider } from "@mes
 import { describe, expect, it } from "vitest";
 
 import { decodeRiftDatum, hasBundledBlueprint, RiftContract } from "./contract.js";
+import { CreditGateContract, type CreditGateParams } from "./credit-gate.js";
 import { resolveNetwork } from "./node.js";
 
 // End-to-end integration test against a real local devnet (Yaci DevKit): the
@@ -122,6 +123,21 @@ async function pollAssetUtxo(
   );
 }
 
+async function findProducedOutput(
+  provider: YaciProvider,
+  address: string,
+  txHash: string,
+): Promise<UTxO> {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const output = (await provider.fetchAddressUTxOs(address)).find(
+      (utxo) => utxo.input.txHash === txHash,
+    );
+    if (output) return output;
+    await wait(1000);
+  }
+  throw new Error(`timed out waiting for ${txHash} at ${address}`);
+}
+
 (canRun ? describe : describe.skip)("RIFT asset lifecycle on a Yaci devnet", () => {
   it("runs the full vertical flow: Active -> financial op admitted -> propose -> confirm -> finalize -> Impaired -> financial op rejected", async () => {
     const provider = new YaciProvider(indexerUrl, adminUrl);
@@ -170,6 +186,16 @@ async function pollAssetUtxo(
       quorum: { members: [walletKeyHash], threshold: 1, challengeWindowMs: 5_000 },
     };
     const { address: scriptAddress, unit } = contract.getScripts(params);
+    const gateParams: CreditGateParams = {
+      riftPolicyId: contract.getScripts(params).policyId,
+      riftTokenName: params.tokenName,
+      riftAssetId: params.assetId,
+      beneficiaryKeyHash: walletKeyHash,
+      beneficiaryAddress: address,
+    };
+    const gate = new CreditGateContract({ provider, network, wallet });
+    const gateAddress = gate.getScripts(gateParams).address;
+    const escrowValue = [{ unit: "lovelace", quantity: "3000000" }];
 
     console.log("[test] registering...");
     const register = await contract.registerAsset(params);
@@ -203,6 +229,34 @@ async function pollAssetUtxo(
       (d) => d.state === "Active",
     ));
 
+    const activeDeposit = await gate.deposit(gateParams, escrowValue);
+    await activeDeposit.sign();
+    await activeDeposit.submit();
+    await confirmed(provider, activeDeposit.txHash);
+    const activeEscrow = await findProducedOutput(provider, gateAddress, activeDeposit.txHash);
+    const activeRelease = await gate.release(gateParams, activeEscrow, assetUtxo);
+    await activeRelease.sign();
+    await activeRelease.submit();
+    await confirmed(provider, activeRelease.txHash);
+    await poll(
+      () => provider.fetchAddressUTxOs(address),
+      (outputs) => outputs.some((utxo) => utxo.input.txHash === activeRelease.txHash &&
+        utxo.output.amount.length === 1 && utxo.output.amount[0].unit === "lovelace" &&
+        utxo.output.amount[0].quantity === escrowValue[0].quantity),
+    );
+    await poll(
+      () => provider.fetchAddressUTxOs(gateAddress),
+      (utxos) => !utxos.some((utxo) => utxo.input.txHash === activeEscrow.input.txHash &&
+        utxo.input.outputIndex === activeEscrow.input.outputIndex),
+    );
+    expect((await contract.getAssetUtxo(scriptAddress, unit))?.input).toEqual(assetUtxo.input);
+
+    const reviewDeposit = await gate.deposit(gateParams, escrowValue);
+    await reviewDeposit.sign();
+    await reviewDeposit.submit();
+    await confirmed(provider, reviewDeposit.txHash);
+    const reviewEscrow = await findProducedOutput(provider, gateAddress, reviewDeposit.txHash);
+
     // Propose: the wallet, as the sole attester, claims Impaired.
     console.log("[test] propose attestation...");
     const propose = await contract.proposeAttestation(
@@ -227,6 +281,8 @@ async function pollAssetUtxo(
     expect(datum.state).toBe("UnderReview");
     expect(datum.confirmed).toBe(false);
 
+    await expect(gate.release(gateParams, reviewEscrow, assetUtxo)).rejects.toThrow();
+
     // Confirm: the wallet, as the sole quorum member, confirms.
     const confirm = await contract.quorumConfirm(params, assetUtxo, [walletKeyHash]);
     await confirm.sign();
@@ -242,6 +298,9 @@ async function pollAssetUtxo(
       (d) => d.confirmed,
     );
     expect(confirmedDatum.confirmed).toBe(true);
+    // Evaluate a timely quorum dispute with the builder's real validity bound.
+    // Keep the confirmed UTxO for the finalization leg.
+    await contract.dispute(params, confirmedUtxo, [walletKeyHash]);
     assetUtxo = confirmedUtxo;
 
     // Wait out the challenge window (devnet time, not wall-clock: poll the
@@ -272,6 +331,8 @@ async function pollAssetUtxo(
       (d) => d.state === "Impaired",
     ));
     expect(datum.state).toBe("Impaired");
+
+    await expect(gate.release(gateParams, reviewEscrow, assetUtxo)).rejects.toThrow();
 
     // The financial operation is now rejected: the validator's
     // `old_datum.state == Active` check fails.

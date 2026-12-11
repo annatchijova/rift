@@ -75,8 +75,9 @@ stateDiagram-v2
   once it is `IMPAIRED`, and the only road to `IMPAIRED` goes through quorum
   confirmation plus an elapsed challenge window. Covered by on-chain unit
   tests and by an end-to-end test against a local devnet.
-- **Not built:** a real lending or mortgage contract. The "financial
-  operation" stands in for one, to prove the gate.
+- A separate [escrow validator](spec/credit-gate.md) releases a deposit to its
+  beneficiary using the state NFT as a reference input. The reference stays
+  available to other consumers. Lending and mortgages are outside the demo.
 - **Demo quorum:** the contract supports M-of-N signers; the web demo signs
   with one wallet, so it runs the quorum with a single signer.
 - **Known open issues:** listed in [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).

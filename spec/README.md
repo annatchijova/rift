@@ -25,3 +25,4 @@ against: if the code and the spec disagree, one of them is wrong.
   (`on-chain/validators/rift.ak`): actors, the `ACTIVE -> UNDER_REVIEW ->
   IMPAIRED` transitions, the financial-operation gate, what the evidence hash
   does and does not mean, and the known limitations.
+- [Credit gate](credit-gate.md) describes the reference-input escrow consumer.

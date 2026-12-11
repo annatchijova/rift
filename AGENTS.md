@@ -73,8 +73,8 @@ A local throwaway chain for development and integration tests. Its `dev` is a **
 
 ## The protocol: RIFT asset state machine
 
-The scaffold's gift-card example has been replaced. The project's one
-validator is `on-chain/validators/rift.ak` (`rift_asset`, mint + spend), with
+The independent escrow consumer is specified in [spec/credit-gate.md](spec/credit-gate.md).
+The core asset validator is `on-chain/validators/rift.ak` (`rift_asset`, mint + spend), with
 its off-chain counterpart in `off-chain/src/contract.ts` (`RiftContract`).
 Its human-readable specification is [`spec/rift.md`](spec/rift.md): read it
 before changing a redeemer, the datum or the parameters, and update it in the

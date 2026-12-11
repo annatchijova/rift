@@ -236,7 +236,9 @@ preprod behavior.
 
 **Scope (by design for the hackathon):**
 
-- **No real financial contract.** `RequestFinancialOperation` models the
+- **Core financial gate.** The separate [escrow consumer](credit-gate.md) reads
+  the state as a reference input before releasing its deposit. Within the asset
+  validator, `RequestFinancialOperation` models the
   precondition only. What is shown is: *an operation admitted while the asset
   is `Active` is rejected once it is `Impaired`*. No lending, collateral or
   mortgage contract exists behind it, and ContractsLibrary has none to reuse.

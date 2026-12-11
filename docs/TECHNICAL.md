@@ -222,9 +222,10 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 
 | Suite | Where | What it covers | Command |
 |---|---|---|---|
-| On-chain unit tests | `on-chain/validators/rift.ak` | 16 tests: redeemer success and failure paths, withdrawal of an unconfirmed proposal, two full-value/lovelace drain rejections, and empty-evidence rejection | `just test-on-chain` |
+| On-chain unit tests | `on-chain/validators/rift.ak` | Asset-state tests cover the dispute deadline, redeemer success and failure paths, withdrawal of an unconfirmed proposal, two full-value/lovelace drain rejections, and empty-evidence rejection | `just test-on-chain` |
+| Escrow unit tests | `on-chain/validators/rift_credit_gate.ak` | Release with an authenticated Active reference, review and impairment states, NFT identity, missing reference, wrong address, beneficiary signature and multiple script inputs | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
-| End-to-end | `off-chain/src/contract.integration.test.ts` | Full flow on a Yaci devnet: register, operation admitted, propose, confirm, wait, finalize, operation rejected | `just test-integration` |
+| End-to-end | `off-chain/src/contract.integration.test.ts` | Register, release a funded escrow while Active, reject release under review, confirm, wait, finalize, and reject release while Impaired on a Yaci devnet | `just test-integration` |
 
 Caveats on the evidence:
 
@@ -236,8 +237,9 @@ Caveats on the evidence:
   member (threshold 1): a single mnemonic signs as a single key. Multi-signer
   thresholds are covered only by the on-chain unit tests, with fabricated
   signatories.
-- **Dispute is unit-tested only** (`dispute_reverts_to_active`); the
-  end-to-end test takes the finalize branch.
+- The devnet test builds a timely dispute with the quorum as required signer for script
+  evaluation, then submits finalization after expiry. A dispute confirmed in
+  a block is outside this integration test.
 
 ## 8. Configuration and networks
 
