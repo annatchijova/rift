@@ -503,8 +503,7 @@ export class RiftContract {
 
   /**
    * The quorum reverts a claim that is not yet final: withdraws an unconfirmed
-   * proposal, or reverts a confirmed one. The validator checks no time bound
-   * (spec/rift.md, F2).
+   * proposal, or reverts a confirmed one before its challenge deadline.
    */
   dispute = async (
     params: RiftAssetParams,
@@ -525,6 +524,7 @@ export class RiftContract {
         challengeDeadline: 0,
       },
       signerKeyHashes,
+      current.confirmed ? { until: RiftContract.floorToSecond(current.challengeDeadline) } : {},
     );
   };
 

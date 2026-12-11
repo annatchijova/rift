@@ -136,7 +136,7 @@ Only the fields listed change.
 |---|---|---|---|---|
 | `ProposeAttestation{h, s}` | `state = Active`, `s = Impaired`, `h ≠ ""` | ≥ 1 member | — | `state = UnderReview`, stores `h` and `s` |
 | `QuorumConfirm` | `UnderReview`, `confirmed = False`, `evidence_hash ≠ ""` | ≥ `threshold` members | validity upper bound must be finite: `t_up` | `confirmed = True`, `challenge_deadline = t_up + challenge_window` |
-| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` members | none checked (see §8) | back to resting `Active` |
+| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` members | unconfirmed: unrestricted; confirmed: entire validity range before deadline | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, `confirmed = True` | none | validity lower bound `t_lo ≥ challenge_deadline` | `state = requested_state` (`Impaired`), other fields reset |
 | `RequestFinancialOperation` | `state = Active` | none | — | unchanged |
 
@@ -185,7 +185,7 @@ The off-chain builder is `RiftContract.transition` in
 | Register | `seed_utxo` | +1 asset NFT | asset UTxO (`Active`) | — | — |
 | Propose | asset UTxO | — | asset UTxO (`UnderReview`) | one member | — |
 | Confirm | asset UTxO | — | asset UTxO (confirmed, deadline) | `threshold` members | `invalid_hereafter` set |
-| Dispute | asset UTxO | — | asset UTxO (`Active`) | `threshold` members | — |
+| Dispute | asset UTxO | — | asset UTxO (`Active`) | `threshold` members | confirmed claims require a finite upper bound |
 | Finalize | asset UTxO | — | asset UTxO (`Impaired`) | — | `invalid_before ≥ deadline` |
 | Financial operation | asset UTxO | — | asset UTxO (unchanged) | — | — |
 
@@ -270,14 +270,15 @@ preprod behavior.
   member from immediately submitting another proposal; see R2-2 below. If the
   quorum does nothing, the asset still remains under review.
 
+**F2 resolved for this script version.** A confirmed dispute must expire
+before the first instant eligible for finalization. An exclusive upper bound
+at the deadline is valid. An inclusive upper bound at the deadline, a later
+bound, or an unbounded interval is rejected. An unconfirmed proposal can
+still be withdrawn by quorum at any time. Previously registered instances
+retain the rules of their original policy (R2-6).
+
 **Open findings:**
 
-- **F2. `Dispute` is not bounded by the challenge window.** The branch checks no
-  time, so a confirmed claim can be disputed after its deadline until
-  `FinalizeTransition` consumes the same UTxO. An Aiken evaluator PoC accepted
-  the late dispute; no devnet/preprod ordering test was run. An older document
-  cited a source comment that is not present; this description follows the
-  current validator instead.
 - **F3. The disputer is the confirmer.** `Dispute` requires the same quorum as
   `QuorumConfirm`; there is no independent challenger.
 - **F4. Evidence is not semantically validated.** It must be non-empty at

@@ -90,7 +90,7 @@ pub type RiftRedeemer {
   QuorumConfirm
   /// The quorum reverts a claim that is not yet final: either an
   /// unconfirmed proposal (withdrawing it) or a confirmed one. The asset
-  /// returns to `Active`. No time bound is checked (spec/rift.md, F2).
+  /// returns to `Active`. Confirmed claims may be disputed only before the deadline.
   Dispute
   /// Permissionless once the challenge window has elapsed with no dispute:
   /// the claimed transition becomes final.
@@ -204,6 +204,10 @@ validator rift_asset(
       Dispute ->
         and {
           old_datum.state == UnderReview,
+          !old_datum.confirmed || dispute_before_deadline(
+            self.validity_range,
+            old_datum.challenge_deadline,
+          ),
           members_signed(members, threshold, self.extra_signatories),
           continuation_matches(
             own_input,
@@ -254,6 +258,14 @@ validator rift_asset(
 
   else(_) {
     fail
+  }
+}
+
+fn dispute_before_deadline(range: interval.Interval, deadline: Int) -> Bool {
+  when range.upper_bound.bound_type is {
+    Finite(upper) ->
+      upper < deadline || upper == deadline && !range.upper_bound.is_inclusive
+    _ -> False
   }
 }
 
@@ -533,13 +545,14 @@ test quorum_confirm_fails_below_threshold() fail {
   )
 }
 
-test dispute_reverts_to_active() {
-  let old_datum = in_review_datum(True, 1_000_000 + test_challenge_window)
+fn confirmed_dispute(range: interval.Interval) -> Bool {
+  let old_datum = in_review_datum(True, 1_000_000)
   let tx =
     Transaction {
       ..placeholder,
       inputs: [asset_input(old_datum)],
       extra_signatories: [member_a, member_c],
+      validity_range: range,
       outputs: [asset_output(resting_datum(Active))],
     }
   rift_asset.spend(
@@ -554,6 +567,26 @@ test dispute_reverts_to_active() {
     test_seed,
     tx,
   )
+}
+
+test dispute_reverts_to_active() {
+  confirmed_dispute(interval.before(999_999))
+}
+
+test dispute_accepts_exclusive_deadline() {
+  confirmed_dispute(interval.entirely_before(1_000_000))
+}
+
+test dispute_rejects_inclusive_deadline() fail {
+  confirmed_dispute(interval.before(1_000_000))
+}
+
+test dispute_rejects_after_deadline() fail {
+  confirmed_dispute(interval.entirely_before(1_000_001))
+}
+
+test confirmed_dispute_requires_upper_bound() fail {
+  confirmed_dispute(interval.everything)
 }
 
 // F1 (spec/rift.md §8): an unconfirmed proposal opened by a single attester

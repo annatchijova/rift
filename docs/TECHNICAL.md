@@ -135,7 +135,7 @@ Ogmios.
 |---|---|---|---|---|
 | `ProposeAttestation{h, s}` | `Active`, `s = Impaired`, `h ≠ ""` | ≥ 1 member | — | `UnderReview`, stores `h` and `s` |
 | `QuorumConfirm` | `UnderReview`, not confirmed, `h ≠ ""` | ≥ `threshold` | finite upper bound `t` | `confirmed`, `deadline = t + window` |
-| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` | none | back to resting `Active` |
+| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` | confirmed: strictly before deadline | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, confirmed | none | lower bound ≥ `deadline` | `state = requested_state`, fields reset |
 | `RequestFinancialOperation` | `Active` | none | — | datum unchanged |
 
@@ -288,8 +288,9 @@ Findings from reading the validator (full scope and evidence in
   individual unconfirmed proposal, but one member can immediately propose
   again. The quorum must act on every repeat; there is no cooldown or penalty.
 
-Open: **F2** (`Dispute` has no time bound, including after the challenge
-  deadline), **F3** (no independent challenger), **F4** (non-empty evidence is
+F2 is resolved for new policies. Confirmed disputes expire at the challenge deadline.
+
+Open: **F3** (no independent challenger), **F4** (non-empty evidence is
   not format/content-validated), **F5** (`IMPAIRED` is terminal), **R2-2**
   (repeat proposals), **R2-5** (no maximum challenge-deadline horizon), **R2-6**
   (older deployed policies are not retired by a script update), and **R2-7**

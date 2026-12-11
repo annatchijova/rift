@@ -104,7 +104,7 @@ What exists today and what a paying customer would need:
 | M-of-N quorum check in the validator | Multi-party signing flow: each attester signs from their own wallet |
 | A modelled financial operation that is gated | A real lending or collateral contract that reads RIFT state |
 | One asset per deployment | Many assets under shared, updatable quorum settings |
-| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). Open F2–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Time-bounded disputes (F2), an independent challenger (F3), controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
+| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). Open F3–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | An independent challenger (F3), controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
 | — | Legal framework: attester liability, recognition of the on-chain state by courts and registries |
 
 ## 8. Risks
