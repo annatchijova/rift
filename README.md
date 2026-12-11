@@ -108,7 +108,7 @@ Script addresses and policy IDs will be listed here once deployed.
 
 ## Team and credits
 
-Anna Tchijova (solo entry).
+Anna Tchijova (solo entry), with assistance from LLMs (Claude, Junie, and Codex).
 
 Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) and the Smart Wallet/Multisig signature check from
