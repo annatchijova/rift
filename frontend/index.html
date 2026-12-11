@@ -26,6 +26,8 @@
       }
       #status { white-space: pre-wrap; border: 1px solid currentColor; border-radius: 8px; padding: 0.75rem; min-height: 3rem; }
       #wallet-info { white-space: pre-wrap; font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.85; }
+      #network-info { white-space: pre-wrap; font-size: 0.85rem; margin-top: 0.5rem; }
+      #operations { overflow-wrap: anywhere; padding-left: 1.25rem; }
       .ok { color: #1a7f37; }
       .err { color: #c92a2a; }
     </style>
@@ -38,6 +40,7 @@
       <legend>1. Connect wallet (Lace)</legend>
       <button id="connect">Connect Lace</button>
       <div id="wallet-info"></div>
+      <div id="network-info">Provider network: Cardano Preprod (not connected)</div>
     </fieldset>
 
     <fieldset>
@@ -86,6 +89,9 @@
     <fieldset>
       <legend>Status</legend>
       <div id="status">Not connected.</div>
+      <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
+      <h2>Submitted transactions</h2>
+      <ul id="operations"></ul>
     </fieldset>
 
     <script type="module" src="/src/main.ts"></script>

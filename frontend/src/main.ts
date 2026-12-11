@@ -20,6 +20,68 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 
 const statusEl = $<HTMLDivElement>("status");
+const networkEl = $<HTMLDivElement>("network-info");
+const operationsEl = $<HTMLUListElement>("operations");
+const countdownPanel = $<HTMLParagraphElement>("challenge-countdown-panel");
+
+let countdownTimer: number | undefined;
+let latestDeadline = 0;
+let refreshGeneration = 0;
+
+const explorerTxUrl = (txHash: string): string =>
+  `https://preprod.cardanoscan.io/transaction/${encodeURIComponent(txHash)}`;
+
+function renderCountdown(): void {
+  const countdownEl = $<HTMLSpanElement>("challenge-countdown");
+  if (latestDeadline <= 0) {
+    countdownEl.textContent = "No confirmed challenge window";
+    return;
+  }
+  const remaining = Math.max(0, latestDeadline - Date.now());
+  if (remaining === 0) {
+    countdownEl.textContent = "Challenge window elapsed";
+    return;
+  }
+  const totalSeconds = Math.ceil(remaining / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  countdownEl.textContent = `${hours}h ${minutes}m ${seconds}s remaining`;
+}
+
+function setChallengeDeadline(deadline: number): void {
+  latestDeadline = deadline;
+  if (countdownTimer !== undefined) window.clearInterval(countdownTimer);
+  countdownPanel.hidden = deadline <= 0;
+  renderCountdown();
+  if (deadline > 0) countdownTimer = window.setInterval(renderCountdown, 1000);
+}
+
+function clearConnectionState(): void {
+  ++refreshGeneration;
+  contract = undefined;
+  wallet = undefined;
+  networkEl.textContent = "Provider network: not verified";
+  $("wallet-info").textContent = "";
+  setChallengeDeadline(0);
+  operationsEl.replaceChildren();
+}
+
+function clearAssetIdentity(): void {
+  networkEl.textContent = contract ? "Provider network: Cardano Preprod" : "Provider network: not verified";
+  setChallengeDeadline(0);
+}
+
+function recordOperation(label: string, txHash: string): void {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = explorerTxUrl(txHash);
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = `${label}: ${txHash}`;
+  item.append(link);
+  operationsEl.prepend(item);
+}
 
 function setStatus(text: string, kind: "ok" | "err" | "" = ""): void {
   statusEl.textContent = text;
@@ -66,15 +128,26 @@ if (prefilledProjectId) {
 }
 
 $("connect").addEventListener("click", async () => {
+  clearConnectionState();
   try {
     setStatus("Connecting to Lace...");
-    wallet = await BrowserWallet.enable("lace");
+    const candidateWallet = await BrowserWallet.enable("lace");
     const projectId = $<HTMLInputElement>("blockfrostProjectId").value.trim();
     if (!projectId) {
       throw new Error("Enter a Blockfrost project id or a Demeter port URL first.");
     }
     const provider = new BlockfrostProvider(projectId);
+    const genesis = (await provider.get("genesis")) as { network_magic?: number };
+    if (genesis.network_magic !== 1) {
+      throw new Error("The provider is not Cardano Preprod (network_magic must be 1).");
+    }
+    const walletNetworkId = await candidateWallet.getNetworkId();
+    if (walletNetworkId !== 0) {
+      throw new Error("Connect a Cardano testnet wallet for Preprod.");
+    }
+    wallet = candidateWallet;
     contract = new RiftContract({ provider, network: "preprod", wallet });
+    networkEl.textContent = "Provider network: Cardano Preprod";
     const address = await wallet.getChangeAddress();
     const keyHash = await contract.getWalletKeyHash();
     $("wallet-info").textContent = `Connected: ${address}\nYour key hash: ${keyHash}`;
@@ -82,30 +155,54 @@ $("connect").addEventListener("click", async () => {
     const membersField = $<HTMLInputElement>("quorumMembers");
     if (!membersField.value.trim()) membersField.value = keyHash;
   } catch (e) {
+    clearConnectionState();
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
 });
 
+for (const id of ["assetId", "tokenName", "seedTxHash", "seedIndex", "quorumMembers", "quorumThreshold", "challengeWindow"]) {
+  $(id).addEventListener("input", () => {
+    ++refreshGeneration;
+    clearAssetIdentity();
+    setStatus("Load the updated asset instance.");
+  });
+}
+
+$("blockfrostProjectId").addEventListener("input", () => {
+  clearConnectionState();
+  setStatus("Connect to verify the provider.");
+});
+
 $("refresh").addEventListener("click", async () => {
+  const refreshId = ++refreshGeneration;
+  clearAssetIdentity();
   try {
     const c = requireContract();
     const params = readParams();
     const scripts = c.getScripts(params);
-    setStatus(`Script address: ${scripts.address}\nUnit: ${scripts.unit}`);
+    networkEl.textContent =
+      `Provider network: Cardano Preprod\nScript address: ${scripts.address}\nPolicy ID: ${scripts.policyId}`;
+    setStatus(`Script address: ${scripts.address}\nPolicy ID: ${scripts.policyId}`);
     const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
+    if (refreshId !== refreshGeneration) return;
     if (!utxo) {
       appendStatus("No asset UTxO found yet -- register it first.");
       return;
     }
     const datum = c.readDatum(utxo);
-    appendStatus(
-      `Current state: ${datum.state}` +
-        (datum.state === "UnderReview"
-          ? ` (confirmed=${datum.confirmed}, requested=${datum.requestedState}, deadline=${datum.challengeDeadline})`
-          : ""),
-      "ok",
+    const reviewDetails =
+      datum.state === "UnderReview"
+        ? ` (confirmed=${datum.confirmed}, requested=${datum.requestedState}` +
+          (datum.confirmed ? `, deadline=${datum.challengeDeadline}` : "") +
+          ")"
+        : "";
+    appendStatus(`Current state: ${datum.state}${reviewDetails}`, "ok");
+    setChallengeDeadline(
+      datum.state === "UnderReview" && datum.confirmed ? datum.challengeDeadline : 0,
     );
   } catch (e) {
+    if (refreshId !== refreshGeneration) return;
+    clearAssetIdentity();
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
 });
@@ -117,6 +214,7 @@ async function submit(build: () => Promise<{ sign: () => Promise<unknown>; submi
     await built.sign();
     await built.submit();
     setStatus(`${label} submitted: ${built.txHash}`, "ok");
+    recordOperation(label, built.txHash);
   } catch (e) {
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
