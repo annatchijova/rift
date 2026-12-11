@@ -1,6 +1,8 @@
 import { BlockfrostProvider, BrowserWallet } from "@meshsdk/core";
 import {
   AssetState,
+  CreditGateContract,
+  CreditGateParams,
   RiftAssetParams,
   RiftContract,
 } from "rift-off-chain";
@@ -60,7 +62,9 @@ function setChallengeDeadline(deadline: number): void {
 function clearConnectionState(): void {
   ++refreshGeneration;
   contract = undefined;
+  gateContract = undefined;
   wallet = undefined;
+  provider = undefined;
   networkEl.textContent = "Provider network: not verified";
   $("wallet-info").textContent = "";
   setChallengeDeadline(0);
@@ -95,6 +99,8 @@ function appendStatus(text: string, kind: "ok" | "err" | "" = ""): void {
 
 let wallet: BrowserWallet | undefined;
 let contract: RiftContract | undefined;
+let gateContract: CreditGateContract | undefined;
+let provider: BlockfrostProvider | undefined;
 
 function readParams(): RiftAssetParams {
   const membersRaw = $<HTMLInputElement>("quorumMembers").value.trim();
@@ -120,6 +126,27 @@ function requireContract(): RiftContract {
   return contract;
 }
 
+function requireGateContract(): CreditGateContract {
+  if (!gateContract) throw new Error("Connect the wallet first.");
+  return gateContract;
+}
+
+async function gateParams(): Promise<CreditGateParams> {
+  const c = requireContract();
+  const w = wallet!;
+  const params = readParams();
+  const { policyId } = c.getScripts(params);
+  const beneficiaryAddress = await w.getChangeAddress();
+  const beneficiaryKeyHash = await c.getWalletKeyHash();
+  return {
+    riftPolicyId: policyId,
+    riftTokenName: params.tokenName,
+    riftAssetId: params.assetId,
+    beneficiaryKeyHash,
+    beneficiaryAddress,
+  };
+}
+
 // Pre-fill from VITE_BLOCKFROST_PROJECT_ID (see .env.example) if set; the
 // field stays editable either way.
 const prefilledProjectId = (import.meta.env.VITE_BLOCKFROST_PROJECT_ID as string | undefined) ?? "";
@@ -136,8 +163,8 @@ $("connect").addEventListener("click", async () => {
     if (!projectId) {
       throw new Error("Enter a Blockfrost project id or a Demeter port URL first.");
     }
-    const provider = new BlockfrostProvider(projectId);
-    const genesis = (await provider.get("genesis")) as { network_magic?: number };
+    const candidateProvider = new BlockfrostProvider(projectId);
+    const genesis = (await candidateProvider.get("genesis")) as { network_magic?: number };
     if (genesis.network_magic !== 1) {
       throw new Error("The provider is not Cardano Preprod (network_magic must be 1).");
     }
@@ -146,7 +173,9 @@ $("connect").addEventListener("click", async () => {
       throw new Error("Connect a Cardano testnet wallet for Preprod.");
     }
     wallet = candidateWallet;
+    provider = candidateProvider;
     contract = new RiftContract({ provider, network: "preprod", wallet });
+    gateContract = new CreditGateContract({ provider, network: "preprod", wallet });
     networkEl.textContent = "Provider network: Cardano Preprod";
     const address = await wallet.getChangeAddress();
     const keyHash = await contract.getWalletKeyHash();
@@ -282,4 +311,27 @@ $("finalize").addEventListener("click", async () => {
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
   if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
   void submit(() => c.finalizeTransition(params, utxo), "finalize transition");
+});
+
+$("gateDeposit").addEventListener("click", async () => {
+  const gate = requireGateContract();
+  const gp = await gateParams();
+  const quantity = $<HTMLInputElement>("gateDepositAmount").value.trim() || "3000000";
+  void submit(() => gate.deposit(gp, [{ unit: "lovelace", quantity }]), "deposit escrow");
+});
+
+$("gateRelease").addEventListener("click", async () => {
+  const c = requireContract();
+  const gate = requireGateContract();
+  if (!provider) throw new Error("Connect the wallet first.");
+  const gp = await gateParams();
+  const params = readParams();
+  const riftScripts = c.getScripts(params);
+  const riftUtxo = await c.getAssetUtxo(riftScripts.address, riftScripts.unit);
+  if (!riftUtxo) return setStatus("No RIFT asset UTxO found -- register first.", "err");
+  const gateAddress = gate.getScripts(gp).address;
+  const escrowUtxos = await provider.fetchAddressUTxOs(gateAddress);
+  const escrowUtxo = escrowUtxos[0];
+  if (!escrowUtxo) return setStatus("No escrow UTxO found -- deposit first.", "err");
+  void submit(() => gate.release(gp, escrowUtxo, riftUtxo), "release escrow");
 });

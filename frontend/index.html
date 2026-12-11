@@ -87,6 +87,19 @@
     </fieldset>
 
     <fieldset>
+      <legend>4. Credit gate (composability demo)</legend>
+      <p class="tagline">A separate escrow validator that releases a deposit
+        only while the RIFT asset above is Active, read as a reference input.
+        See <a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">spec/credit-gate.md</a>.</p>
+      <p class="tagline">Beneficiary is always the connected wallet in this demo.</p>
+      <label>Deposit amount (lovelace)
+        <input id="gateDepositAmount" value="3000000" />
+      </label>
+      <button id="gateDeposit">Deposit escrow</button>
+      <button id="gateRelease">Release escrow</button>
+    </fieldset>
+
+    <fieldset>
       <legend>Status</legend>
       <div id="status">Not connected.</div>
       <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
