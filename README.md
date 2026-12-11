@@ -109,7 +109,11 @@ Blockfrost stopped accepting new accounts and closes its preprod API on
 
 ## Deployment (preprod)
 
-Script addresses and policy IDs will be listed here once deployed.
+`RIFT-HOUSE-001` / `RiftHouse001`, registered `Active`:
+
+- Script address: `addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr`
+- Policy ID: `68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff6`
+- Register transaction: [`1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e`](https://preprod.cardanoscan.io/transaction/1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e)
 
 ## Team and credits
 

@@ -110,8 +110,11 @@ página; no hay ninguna clave guardada en el repo.
 
 ## Despliegue (preprod)
 
-Las direcciones de los scripts y los policy IDs se van a listar acá una vez
-desplegados.
+`RIFT-HOUSE-001` / `RiftHouse001`, registrada `Active`:
+
+- Dirección del script: `addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr`
+- Policy ID: `68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff6`
+- Transacción de registro: [`1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e`](https://preprod.cardanoscan.io/transaction/1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e)
 
 ## Equipo y créditos
 
