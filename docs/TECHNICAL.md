@@ -86,6 +86,7 @@ stateDiagram-v2
         PROPOSED --> CONFIRMED: QuorumConfirm<br/>threshold members sign<br/>deadline = upper bound + window
     }
 
+    PROPOSED --> ACTIVE: Dispute (withdraw)<br/>threshold members sign
     CONFIRMED --> ACTIVE: Dispute<br/>threshold members sign
     CONFIRMED --> IMPAIRED: FinalizeTransition<br/>anyone, lower bound >= deadline
 
@@ -134,7 +135,7 @@ Ogmios.
 |---|---|---|---|---|
 | `ProposeAttestation{h, s}` | `Active`, `s = Impaired` | ≥ 1 member | — | `UnderReview`, stores `h` and `s` |
 | `QuorumConfirm` | `UnderReview`, not confirmed, `h ≠ ""` | ≥ `threshold` | finite upper bound `t` | `confirmed`, `deadline = t + window` |
-| `Dispute` | `UnderReview`, confirmed | ≥ `threshold` | none | back to resting `Active` |
+| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` | none | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, confirmed | none | lower bound ≥ `deadline` | `state = requested_state`, fields reset |
 | `RequestFinancialOperation` | `Active` | none | — | datum unchanged |
 
@@ -215,12 +216,13 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 | 5 | No finalization before the deadline | lower-bound check | `finalize_transition_fails_before_deadline`, `..._succeeds_after_deadline` |
 | 6 | Evidence committed before confirmation | `QuorumConfirm` rejects empty hash | not covered by a dedicated test |
 | 7 | Only `Active → Impaired` can be requested | `ProposeAttestation` checks | `propose_attestation_fails_when_not_active` |
+| 8 | One attester can't hold the asset under review against the quorum | `Dispute` accepts unconfirmed claims, needs `threshold` signatures | `dispute_withdraws_unconfirmed_proposal`, `dispute_unconfirmed_fails_below_threshold` |
 
 ## 7. Testing
 
 | Suite | Where | What it covers | Command |
 |---|---|---|---|
-| On-chain unit tests | `on-chain/validators/rift.ak` | 11 tests: every redeemer's success path and the main failure paths (no signer, below threshold, wrong state, before deadline, impaired) | `just test-on-chain` |
+| On-chain unit tests | `on-chain/validators/rift.ak` | 13 tests: every redeemer's success path and the main failure paths (no signer, below threshold, wrong state, before deadline, impaired), plus withdrawal of an unconfirmed proposal | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
 | End-to-end | `off-chain/src/contract.integration.test.ts` | Full flow on a Yaci devnet: register, operation admitted, propose, confirm, wait, finalize, operation rejected | `just test-integration` |
 
@@ -275,12 +277,16 @@ By design for the hackathon:
   `DESTROYED_WITH_RESIDUAL_RIGHTS`; photo or document authenticity; valuation;
   land-registry integration; insurance.
 
-Found by reading the validator and not yet fixed (details in
+Findings from reading the validator (details in
 [`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)):
 
-- **F1.** A single attester can move the asset to `UNDER_REVIEW`, and an
-  unconfirmed proposal has no exit: `Dispute` requires `confirmed == True`.
-  If the quorum never confirms, the financial gate stays closed.
+- **F1 (resolved).** An unconfirmed proposal by a single attester used to
+  have no exit from `UNDER_REVIEW`. `Dispute` now accepts it, so the quorum
+  can withdraw it. Residual: if the quorum never acts, the asset stays under
+  review; there is no time-based expiry.
+
+Not yet fixed:
+
 - **F2.** `Dispute` checks no time, although its comment says "while the
   challenge window is still open".
 - **F3.** The disputing party is the confirming quorum; there is no

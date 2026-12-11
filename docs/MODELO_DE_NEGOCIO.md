@@ -109,7 +109,7 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
 | Chequeo de quorum M-de-N en el validador | Flujo de firma multiparte: cada attestador firma desde su propia wallet |
 | Una operación financiera modelada que queda bloqueada | Un contrato real de préstamo o garantía que lea el estado RIFT |
 | Un activo por despliegue | Muchos activos bajo una configuración de quorum compartida y actualizable |
-| Hallazgos abiertos F1–F5 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Corregir F1 primero: un solo attestador no debe poder congelar un activo indefinidamente |
+| F1 corregido: el quorum puede retirar la propuesta sin confirmar de un solo attestador. Hallazgos abiertos F2–F5 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Disputas acotadas en el tiempo (F2), un impugnador independiente (F3), un vencimiento automático para propuestas que el quorum ignora |
 | — | Marco legal: responsabilidad de los attestadores, reconocimiento del estado on-chain por tribunales y registros |
 
 ## 8. Riesgos
@@ -129,8 +129,7 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
 
 ## 9. Próximos pasos para validar
 
-1. Corregir F1 y construir la firma multiparte, para poder mostrar un quorum
-   real.
+1. Construir la firma multiparte, para poder mostrar un quorum real.
 2. Integrar con un contrato de préstamo o garantía en preprod.
 3. Hablar con plataformas de tokenización e inspectores para probar si las
    hipótesis de ingresos de §5 se sostienen, antes de fijar cualquier precio.

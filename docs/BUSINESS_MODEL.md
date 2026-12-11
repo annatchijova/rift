@@ -104,7 +104,7 @@ What exists today and what a paying customer would need:
 | M-of-N quorum check in the validator | Multi-party signing flow: each attester signs from their own wallet |
 | A modelled financial operation that is gated | A real lending or collateral contract that reads RIFT state |
 | One asset per deployment | Many assets under shared, updatable quorum settings |
-| Open findings F1–F5 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | F1 fixed first: one attester must not be able to freeze an asset indefinitely |
+| F1 fixed: the quorum can withdraw a single attester's unconfirmed proposal. Open findings F2–F5 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Time-bounded disputes (F2), an independent challenger (F3), a time-based expiry for proposals the quorum ignores |
 | — | Legal framework: attester liability, recognition of the on-chain state by courts and registries |
 
 ## 8. Risks
@@ -123,7 +123,7 @@ What exists today and what a paying customer would need:
 
 ## 9. Next steps to validate
 
-1. Fix F1 and build multi-party signing, so a real quorum can be demonstrated.
+1. Build multi-party signing, so a real quorum can be demonstrated.
 2. Integrate with one lending or collateral contract on preprod.
 3. Talk to tokenization platforms and inspectors to test whether the fee
    hypotheses in §5 hold, before setting any price.

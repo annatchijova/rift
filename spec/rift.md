@@ -32,7 +32,7 @@ That split is the design, not a limitation to apologise for:
 |---|---|---|
 | **Registrant** | Whoever spends the seed UTxO | Mint the asset token once (`Register`) |
 | **Attester** | One key in `members` | Open a review (`ProposeAttestation`): one signature suffices |
-| **Quorum** | `threshold` distinct keys from `members` | Confirm a pending claim (`QuorumConfirm`); revert a confirmed claim (`Dispute`) |
+| **Quorum** | `threshold` distinct keys from `members` | Confirm a pending claim (`QuorumConfirm`); withdraw or revert a claim that is not yet final (`Dispute`) |
 | **Anyone** | No signature required | Finalize a confirmed claim once its deadline has passed (`FinalizeTransition`); request the gated financial operation (`RequestFinancialOperation`) |
 
 There is no "asset owner" role with authority over state. Owning the asset in
@@ -133,7 +133,7 @@ script) with the datum given below. Only the fields listed change.
 |---|---|---|---|---|
 | `ProposeAttestation{h, s}` | `state = Active` | ≥ 1 member | — | `state = UnderReview`, `evidence_hash = h`, `requested_state = s`; requires `s = Impaired` |
 | `QuorumConfirm` | `UnderReview`, `confirmed = False`, `evidence_hash ≠ ""` | ≥ `threshold` members | validity upper bound must be finite: `t_up` | `confirmed = True`, `challenge_deadline = t_up + challenge_window` |
-| `Dispute` | `UnderReview`, `confirmed = True` | ≥ `threshold` members | none checked (see §8) | back to resting `Active` |
+| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` members | none checked (see §8) | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, `confirmed = True` | none | validity lower bound `t_lo ≥ challenge_deadline` | `state = requested_state` (`Impaired`), other fields reset |
 | `RequestFinancialOperation` | `state = Active` | none | — | unchanged |
 
@@ -151,14 +151,15 @@ stateDiagram-v2
     state UNDER_REVIEW {
         PROPOSED --> CONFIRMED: QuorumConfirm<br/>threshold members
     }
+    PROPOSED --> ACTIVE: Dispute (withdraw)<br/>threshold members
     CONFIRMED --> ACTIVE: Dispute<br/>threshold members
     CONFIRMED --> IMPAIRED: FinalizeTransition<br/>anyone, after deadline
     IMPAIRED --> [*]
 ```
 
 `PROPOSED` and `CONFIRMED` are both `state = UnderReview`; they differ only
-in `confirmed`. Note that `PROPOSED` has no outgoing edge except
-`QuorumConfirm` (finding F1, §8).
+in `confirmed`. From `PROPOSED` the quorum can either confirm the claim or
+withdraw it with `Dispute` (the fix for finding F1, §8).
 
 - `IMPAIRED` is terminal in this version: no spend branch accepts it as a
   starting state. `RECOVERED`, `RESOLVED` and
@@ -212,6 +213,11 @@ on-chain test in `rift.ak` that exercises it.
    (no branch rewrites it except to clear it on exit).
 7. **Only the modelled transition.** A proposal can only request `Impaired`,
    only from `Active`. Test: `propose_attestation_fails_when_not_active`.
+8. **One attester cannot hold the asset under review against the quorum.**
+   `Dispute` accepts an unconfirmed claim, so the quorum can withdraw a
+   proposal it does not support, and the proposer alone cannot (it needs
+   `threshold` signatures). Tests: `dispute_withdraws_unconfirmed_proposal`,
+   `dispute_unconfirmed_fails_below_threshold`.
 
 ## 8. Known limitations and open findings
 
@@ -232,22 +238,29 @@ read from the code, not from a running attack.
   path with one signer. A real multi-party run needs every quorum
   member's wallet to sign the same transaction; that hand-off is not built.
 
-**Behaviour the reviewer should know about (flagged, not yet fixed):**
+**Resolved:**
 
-- **F1. One attester can freeze the financial gate indefinitely.**
+- **F1. One attester could freeze the financial gate indefinitely.**
   `ProposeAttestation` needs one member signature and moves the asset to
   `UnderReview`, where the financial operation is already rejected (invariant
-  1). `Dispute` requires `confirmed == True`, so an *unconfirmed* proposal has
-  no exit: if the quorum never confirms, the asset stays `UnderReview` and the
-  gate stays closed. A fix would add a quorum-signed (or time-based) withdrawal
-  of an unconfirmed proposal.
+  1). `Dispute` used to require `confirmed == True`, so an *unconfirmed*
+  proposal had no exit. Reproduced as a failing test before the fix
+  (`dispute_withdraws_unconfirmed_proposal` failed against the old branch).
+  **Fix:** `Dispute` no longer requires `confirmed == True`; the quorum can
+  withdraw an unconfirmed proposal (invariant 8). **Residual:** the asset
+  still waits in `UnderReview` until the quorum acts, either way. If the
+  quorum never acts, nothing moves; a time-based expiry of unconfirmed
+  proposals is not implemented.
+
+**Behaviour the reviewer should know about (flagged, not yet fixed):**
+
 - **F2. `Dispute` is not bounded by the challenge window.** The comment on the
   redeemer says "while the challenge window is still open", but the branch
   checks no time. A confirmed claim can be disputed after its deadline, up to
   the moment someone submits `FinalizeTransition`. Code and comment disagree;
   this document follows the code.
 - **F3. The disputer is the confirmer.** `Dispute` requires the same quorum as
-  `QuorumConfirm`. There is no independent challenger role yet.
+  `QuorumConfirm`, for withdrawal as well as reversal. There is no independent challenger role yet.
 - **F4. `evidence_hash` is not validated** beyond non-emptiness (§3.1).
 - **F5. `Impaired` is terminal**; there is no recovery path.
 
