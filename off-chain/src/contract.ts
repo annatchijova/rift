@@ -131,7 +131,7 @@ export type AssetState = "Active" | "UnderReview" | "Impaired";
 export type Quorum = {
   /** Hex-encoded verification-key hashes of the authorized attesters. */
   members: string[];
-  /** How many of `members` must sign to confirm, dispute, or (implicitly) propose. */
+  /** Number of member signatures required to confirm or dispute; proposals need one. */
   threshold: number;
   /** Challenge window, in milliseconds, added to the confirm transaction's validity upper bound. */
   challengeWindowMs: number;

@@ -133,16 +133,16 @@ Ogmios.
 
 | Redeemer | Precondition | Signers | Time check | Effect |
 |---|---|---|---|---|
-| `ProposeAttestation{h, s}` | `Active`, `s = Impaired` | ≥ 1 member | — | `UnderReview`, stores `h` and `s` |
+| `ProposeAttestation{h, s}` | `Active`, `s = Impaired`, `h ≠ ""` | ≥ 1 member | — | `UnderReview`, stores `h` and `s` |
 | `QuorumConfirm` | `UnderReview`, not confirmed, `h ≠ ""` | ≥ `threshold` | finite upper bound `t` | `confirmed`, `deadline = t + window` |
 | `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` | none | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, confirmed | none | lower bound ≥ `deadline` | `state = requested_state`, fields reset |
 | `RequestFinancialOperation` | `Active` | none | — | datum unchanged |
 
 Every spend branch requires the asset NFT to be re-output to the same address
-with the same value, no reference script, and exactly the expected datum
-(`continuation_matches`). The NFT therefore never leaves the script, and the
-UTxO's value never changes.
+with the same full `Value` (including lovelace), no reference script, and
+exactly the expected datum (`continuation_matches`). The NFT therefore never
+leaves the script, and the UTxO's value cannot be drained.
 
 **Time:** confirmation uses the transaction's validity *upper* bound, so the
 deadline can't be set earlier than the real confirmation time. Finalization
@@ -211,18 +211,18 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 |---|---|---|---|
 | 1 | Financial operation succeeds only if `state == Active` | `RequestFinancialOperation` branch | `financial_operation_allowed_when_active`, `financial_operation_rejected_when_impaired`; integration test |
 | 2 | One asset NFT per deployment | `mint`: seed UTxO spent, quantity 1 | `register_mints_and_locks_active` |
-| 3 | NFT stays at the script, value unchanged | `continuation_matches` | every spend test |
+| 3 | NFT stays at the script; full `Value`, including lovelace, is unchanged | `continuation_matches` | every spend test; `request_financial_operation_rejects_lovelace_drain`, `finalize_transition_rejects_lovelace_drain` |
 | 4 | `Impaired` only via quorum confirmation | `FinalizeTransition` requires `confirmed`; only `QuorumConfirm` sets it | `quorum_confirm_fails_below_threshold` |
 | 5 | No finalization before the deadline | lower-bound check | `finalize_transition_fails_before_deadline`, `..._succeeds_after_deadline` |
-| 6 | Evidence committed before confirmation | `QuorumConfirm` rejects empty hash | not covered by a dedicated test |
+| 6 | Evidence committed before confirmation | proposal and `QuorumConfirm` reject empty hash | `propose_attestation_rejects_empty_evidence`, `quorum_confirm_success` |
 | 7 | Only `Active → Impaired` can be requested | `ProposeAttestation` checks | `propose_attestation_fails_when_not_active` |
-| 8 | One attester can't hold the asset under review against the quorum | `Dispute` accepts unconfirmed claims, needs `threshold` signatures | `dispute_withdraws_unconfirmed_proposal`, `dispute_unconfirmed_fails_below_threshold` |
+| 8 | Quorum can withdraw one unconfirmed claim; it cannot prevent immediate re-proposals by one member (R2-2) | `Dispute` needs `threshold` signatures; `ProposeAttestation` needs one | withdrawal tests; repeat-proposal evaluator PoC (not committed) |
 
 ## 7. Testing
 
 | Suite | Where | What it covers | Command |
 |---|---|---|---|
-| On-chain unit tests | `on-chain/validators/rift.ak` | 13 tests: every redeemer's success path and the main failure paths (no signer, below threshold, wrong state, before deadline, impaired), plus withdrawal of an unconfirmed proposal | `just test-on-chain` |
+| On-chain unit tests | `on-chain/validators/rift.ak` | 16 tests: redeemer success and failure paths, withdrawal of an unconfirmed proposal, two full-value/lovelace drain rejections, and empty-evidence rejection | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
 | End-to-end | `off-chain/src/contract.integration.test.ts` | Full flow on a Yaci devnet: register, operation admitted, propose, confirm, wait, finalize, operation rejected | `just test-integration` |
 
@@ -277,19 +277,21 @@ By design for the hackathon:
   `DESTROYED_WITH_RESIDUAL_RIGHTS`; photo or document authenticity; valuation;
   land-registry integration; insurance.
 
-Findings from reading the validator (details in
+Findings from reading the validator (full scope and evidence in
 [`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)):
 
-- **F1 (resolved).** An unconfirmed proposal by a single attester used to
-  have no exit from `UNDER_REVIEW`. `Dispute` now accepts it, so the quorum
-  can withdraw it. Residual: if the quorum never acts, the asset stays under
-  review; there is no time-based expiry.
+- **R2-1 (fixed).** Continuations now preserve the complete `Value`, including
+  lovelace; both drain regressions were red before the change and pass now.
+- **R2-3 (fixed).** Empty evidence is rejected when proposing; its regression
+  test was red before the guard and passes now.
+- **F1 (partially addressed; R2-2 remains open).** The quorum can withdraw an
+  individual unconfirmed proposal, but one member can immediately propose
+  again. The quorum must act on every repeat; there is no cooldown or penalty.
 
-Not yet fixed:
-
-- **F2.** `Dispute` checks no time, although its comment says "while the
-  challenge window is still open".
-- **F3.** The disputing party is the confirming quorum; there is no
-  independent challenger.
-- **F4.** `evidence_hash` is checked only for non-emptiness.
-- **F5.** `IMPAIRED` is terminal.
+Open: **F2** (`Dispute` has no time bound, including after the challenge
+  deadline), **F3** (no independent challenger), **F4** (non-empty evidence is
+  not format/content-validated), **F5** (`IMPAIRED` is terminal), **R2-2**
+  (repeat proposals), **R2-5** (no maximum challenge-deadline horizon), **R2-6**
+  (older deployed policies are not retired by a script update), and **R2-7**
+  (unconstrained registration stake credential and an unverified competing-
+  spend race). See the spec for evidence limits and revisit conditions.

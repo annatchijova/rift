@@ -109,7 +109,7 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
 | Chequeo de quorum M-de-N en el validador | Flujo de firma multiparte: cada attestador firma desde su propia wallet |
 | Una operación financiera modelada que queda bloqueada | Un contrato real de préstamo o garantía que lea el estado RIFT |
 | Un activo por despliegue | Muchos activos bajo una configuración de quorum compartida y actualizable |
-| F1 corregido: el quorum puede retirar la propuesta sin confirmar de un solo attestador. Hallazgos abiertos F2–F5 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Disputas acotadas en el tiempo (F2), un impugnador independiente (F3), un vencimiento automático para propuestas que el quorum ignora |
+| F1 mitigado para una propuesta; un miembro puede volver a proponer de inmediato (R2-2). Siguen abiertos F2–F5 y R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Disputas acotadas en el tiempo (F2), un impugnador independiente (F3), controles contra propuestas repetidas, límites al plazo, políticas legacy y destino de recompensas |
 | — | Marco legal: responsabilidad de los attestadores, reconocimiento del estado on-chain por tribunales y registros |
 
 ## 8. Riesgos

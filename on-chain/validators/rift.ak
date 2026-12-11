@@ -158,6 +158,7 @@ validator rift_asset(
         and {
           old_datum.state == Active,
           requested_state == Impaired,
+          evidence_hash != "",
           members_signed(members, 1, self.extra_signatories),
           continuation_matches(
             own_input,
@@ -257,10 +258,10 @@ validator rift_asset(
 }
 
 /// Every action re-outputs exactly one UTxO at the asset's own script
-/// address, carrying its identity NFT and the expected new datum, with every
-/// other asset in the value preserved byte-for-byte -- the same "pair the
-/// spent UTxO with exactly one continuation" shape ContractsLibrary's own
-/// contracts use (smart_wallet, event-triggered-assets).
+/// address, carrying its identity NFT and the expected new datum, with its
+/// entire value unchanged, including lovelace -- the same "pair the spent
+/// UTxO with exactly one continuation" shape ContractsLibrary's own contracts
+/// use (smart_wallet, event-triggered-assets).
 fn continuation_matches(
   own_input: Input,
   own_hash: ByteArray,
@@ -278,7 +279,7 @@ fn continuation_matches(
   and {
     continuation.address == own_input.output.address,
     continuation.reference_script == None,
-    assets.match_assets(continuation.value, own_input.output.value),
+    continuation.value == own_input.output.value,
     new_datum == expected_datum,
   }
 }
@@ -316,6 +317,22 @@ fn asset_output(datum: RiftDatum) -> Output {
     datum: InlineDatum(datum),
     reference_script: None,
   }
+}
+
+fn output_with(datum: RiftDatum, value: assets.Assets) -> Output {
+  Output {
+    address: address.from_script(test_policy_id),
+    value,
+    datum: InlineDatum(datum),
+    reference_script: None,
+  }
+}
+
+fn drained_value() -> assets.Assets {
+  assets.merge(
+    assets.from_lovelace(1),
+    assets.from_asset(test_policy_id, test_token_name, 1),
+  )
 }
 
 fn asset_input(datum: RiftDatum) -> Input {
@@ -677,6 +694,84 @@ test financial_operation_rejected_when_impaired() fail {
     test_challenge_window,
     Some(old_datum),
     RequestFinancialOperation,
+    test_seed,
+    tx,
+  )
+}
+
+test request_financial_operation_rejects_lovelace_drain() fail {
+  let old_datum = resting_datum(Active)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      outputs: [output_with(old_datum, drained_value())],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    RequestFinancialOperation,
+    test_seed,
+    tx,
+  )
+}
+
+test finalize_transition_rejects_lovelace_drain() fail {
+  let deadline = 1_000_000 + test_challenge_window
+  let old_datum = in_review_datum(True, deadline)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      validity_range: interval.between(deadline, deadline),
+      outputs: [output_with(resting_datum(Impaired), drained_value())],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    FinalizeTransition,
+    test_seed,
+    tx,
+  )
+}
+
+test propose_attestation_rejects_empty_evidence() fail {
+  let old_datum = resting_datum(Active)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [member_a],
+      outputs: [
+        asset_output(
+          RiftDatum {
+            ..old_datum,
+            state: UnderReview,
+            evidence_hash: "",
+            requested_state: Impaired,
+          },
+        ),
+      ],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    ProposeAttestation { evidence_hash: "", requested_state: Impaired },
     test_seed,
     tx,
   )
