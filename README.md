@@ -1,11 +1,33 @@
 # RIFT
 
+**English** | [Español](README.es.md)
+
 **Real-world Integrity & Financial Transitions.** RIFT ties what a financial
 operation may do with a tokenized real-world asset (a house, in the demo) to
 that asset's verified physical state.
 
 > The chain never decides what happened in the world. It decides what follows
 > once an authorized determination says what happened.
+
+## Business model
+
+> ## [Read the business model →](docs/BUSINESS_MODEL.md)
+>
+> **RIFT is a state layer for tokenized real-world assets.** Platforms
+> register assets, licensed attesters sign determinations, and lenders read a
+> verified state before they act. Proposed revenue: a fee per registered
+> asset and per completed determination, shared with the attesters.
+
+| Who | Their problem | What RIFT gives them |
+|---|---|---|
+| Tokenization platforms | Tokens can't reflect what happens to the asset | An auditable state for every asset |
+| Lenders and DeFi protocols | Can't see physical damage | A state their contract checks: no `ACTIVE`, no operation |
+| Attesters (inspectors, surveyors) | Reports nobody can act on automatically | Paid signatures with a recorded on-chain effect |
+| Investors | Can't see how decisions were made | A public trail of who claimed, with what evidence, who confirmed |
+
+*Proposed model: revenue lines are hypotheses, not yet priced or validated.
+Details, risks and the path from demo to product are in the
+[business model](docs/BUSINESS_MODEL.md).*
 
 ## The idea in 30 seconds
 
@@ -59,7 +81,7 @@ stateDiagram-v2
 
 ```bash
 just build              # compile the contract and the TypeScript
-just test               # all tests, including a local-devnet end-to-end run
+just test               # all tests; the devnet end-to-end run needs yaci-devkit
 just frontend           # web demo against preprod with a Lace wallet
 ```
 
@@ -68,6 +90,8 @@ stored in the repo.
 
 ## Learn more
 
+- [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md): problem, customers,
+  revenue hypotheses, risks, and what is needed to go from demo to product.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md): architecture, contract design,
   transaction flow, tests, configuration.
 - [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,

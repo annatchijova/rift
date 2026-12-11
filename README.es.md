@@ -1,0 +1,120 @@
+# RIFT
+
+[English](README.md) | **Español**
+
+**Real-world Integrity & Financial Transitions.** RIFT ata lo que una
+operación financiera puede hacer con un activo del mundo real tokenizado (una
+casa, en la demo) al estado físico verificado de ese activo.
+
+> La cadena nunca decide qué pasó en el mundo. Decide qué se sigue una vez que
+> una determinación autorizada dice qué pasó.
+
+## Modelo de negocio
+
+> ## [Leé el modelo de negocio →](docs/MODELO_DE_NEGOCIO.md)
+>
+> **RIFT es una capa de estado para activos del mundo real tokenizados.** Las
+> plataformas registran activos, attestadores matriculados firman
+> determinaciones, y los prestamistas consultan un estado verificado antes de
+> operar. Ingresos propuestos: un arancel por activo registrado y por
+> determinación completada, compartido con los attestadores.
+
+| Quién | Su problema | Qué le da RIFT |
+|---|---|---|
+| Plataformas de tokenización | Los tokens no reflejan lo que le pasa al activo | Un estado auditable para cada activo |
+| Prestamistas y protocolos DeFi | No ven el daño físico | Un estado que su contrato verifica: sin `ACTIVE`, no hay operación |
+| Attestadores (inspectores, peritos) | Informes sobre los que nadie puede actuar automáticamente | Firmas pagas con un efecto registrado on-chain |
+| Inversores | No ven cómo se tomaron las decisiones | Un rastro público de quién reclamó, con qué evidencia y quién confirmó |
+
+*Modelo propuesto: las líneas de ingreso son hipótesis, todavía sin precio ni
+validación. El detalle, los riesgos y el camino de la demo al producto están en
+el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md).*
+
+## La idea en 30 segundos
+
+Una casa se registra en Cardano como un token único que tiene un estado.
+
+1. La casa está **`ACTIVE`**. Una operación financiera sobre ella se acepta.
+2. Un incendio la daña. Un attestador autorizado presenta un reclamo con el
+   **hash de la evidencia** (informe de inspección, fotos). La casa pasa a
+   **`UNDER_REVIEW`**, y la operación financiera ya se rechaza.
+3. No alcanza con un attestador, ni con una IA que diga "la casa parece
+   destruida". Un **quorum** de attestadores tiene que confirmar el reclamo, y
+   después se abre una **ventana de disputa**. Durante esa ventana el quorum
+   puede disputar el reclamo y devolver la casa a `ACTIVE`.
+4. Si la ventana se cierra sin disputa, el reclamo queda firme: la casa pasa a
+   **`IMPAIRED`**, y el smart contract rechaza la operación que antes
+   aceptaba.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ACTIVE: se registra la casa
+    ACTIVE --> UNDER_REVIEW: un attestador reporta daño + hash de evidencia
+    UNDER_REVIEW --> UNDER_REVIEW: el quorum confirma, se abre la ventana
+    UNDER_REVIEW --> ACTIVE: el quorum disputa
+    UNDER_REVIEW --> IMPAIRED: la ventana se cierra sin disputa
+    note right of ACTIVE: operación financiera PERMITIDA
+    note right of IMPAIRED: operación financiera RECHAZADA
+```
+
+**Quién decide qué:**
+
+| Pregunta | Quién la responde |
+|---|---|
+| ¿Hubo un incendio? | Attestadores humanos, fuera de la cadena |
+| ¿Cuántos tienen que estar de acuerdo y cuánto tiempo se puede disputar? | Reglas fijadas en el contrato |
+| Una vez resuelto, ¿qué deja de estar permitido? | El validador de Cardano, de forma determinística |
+
+## Qué muestra esta entrega y qué no
+
+- **Se muestra:** una operación aceptada mientras el activo está `ACTIVE` se
+  rechaza una vez que está `IMPAIRED`, y el único camino a `IMPAIRED` pasa por
+  la confirmación del quorum más una ventana de disputa vencida. Lo cubren
+  tests unitarios on-chain y un test end-to-end contra un devnet local.
+- **No está construido:** un contrato real de préstamo o hipoteca. La
+  "operación financiera" lo representa, para demostrar el bloqueo.
+- **Quorum de la demo:** el contrato soporta M-de-N firmantes; la demo web
+  firma con una sola wallet, así que corre el quorum con un único firmante.
+- **Problemas abiertos conocidos:** están en
+  [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings) (en
+  inglés).
+
+## Probalo
+
+```bash
+just build              # compila el contrato y el TypeScript
+just test               # todos los tests; el end-to-end en devnet necesita yaci-devkit
+just frontend           # demo web contra preprod con una wallet Lace
+```
+
+La demo web te pide un project id de Blockfrost para preprod en la misma
+página; no hay ninguna clave guardada en el repo.
+
+## Para saber más
+
+- [`docs/MODELO_DE_NEGOCIO.md`](docs/MODELO_DE_NEGOCIO.md): problema,
+  clientes, hipótesis de ingresos, riesgos y qué falta para pasar de la demo
+  al producto.
+- [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): arquitectura, diseño
+  del contrato, flujo de transacciones, tests, configuración.
+- [`spec/rift.md`](spec/rift.md) (en inglés): la especificación formal:
+  actores, datum, redeemers, invariantes, limitaciones.
+- [`docs/TOOLS.md`](docs/TOOLS.md) (en inglés): qué puede y qué nunca puede
+  hacer una herramienta de IA dentro de RIFT.
+
+## Despliegue (preprod)
+
+Las direcciones de los scripts y los policy IDs se van a listar acá una vez
+desplegados.
+
+## Equipo y créditos
+
+Anna Tchijova (participación individual).
+
+Construido con [cardano-init](https://github.com/input-output-hk/cardano-init)
+(Apache-2.0) y el chequeo de firmas Smart Wallet/Multisig de
+[ContractsLibrary](https://github.com/input-output-hk/contracts-library)
+(Apache-2.0, Copyright Input Output (Hong Kong) Ltd.), usado sólo para el
+quorum de attestadores. Todo lo demás en `on-chain/validators/` y
+`off-chain/src/` es trabajo nuevo para esta hackathon.
