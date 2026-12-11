@@ -136,11 +136,25 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
 
 ## Deployment (preprod)
 
-`RIFT-HOUSE-001` / `RiftHouse001`, registered `Active`:
+Two live instances. Full transaction history, the real-world-UTxO
+cross-checks and the honest write-up of what went wrong along the way are in
+[`spec/rift.md` §8.3-8.5](spec/rift.md#8-known-limitations-and-open-findings).
+
+**`RIFT-HOUSE-001`** (1-hour challenge window) — reached `UnderReview`
+(confirmed) and is left there; see §8.5 for why finishing it needs the
+pre-F2-fix validator build:
 
 - Script address: `addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr`
 - Policy ID: `68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff6`
-- Register transaction: [`1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e`](https://preprod.cardanoscan.io/transaction/1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e)
+- Register: [`1ec4c07b…`](https://preprod.cardanoscan.io/transaction/1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e) · Financial op (accepted): [`f493ee2d…`](https://preprod.cardanoscan.io/transaction/f493ee2d961c99ec35d8b207fb0071a1be6f96f591e8bfd01d0e7f9c40008fb9) · Propose: [`d0cfaa14…`](https://preprod.cardanoscan.io/transaction/d0cfaa142d71264b0920918196fbae6291d8c890e46d97eb0738d71f14803546) · Confirm: [`21a053cc…`](https://preprod.cardanoscan.io/transaction/21a053cc2815f3581ca3ef2d6855d250bbaa96ed1b21e88aef30b22d85173bba)
+
+**`RIFT-HOUSE-DEMO`** (90s challenge window) — completed the **full**
+lifecycle including the credit gate, on both sides of `Active`:
+
+- Script address: `addr_test1wzzu0kv332axw9ascw2duta9yc5w5pnzacfnvq8gkeryr5gy27veu`
+- Policy ID: `85c7d9918aba6717b0c394de2fa52628ea0662ee133600e8b64641d1`
+- Register: [`98345f27…`](https://preprod.cardanoscan.io/transaction/98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02) · Propose: [`ff4c93c5…`](https://preprod.cardanoscan.io/transaction/ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df) · Confirm: [`aaa05187…`](https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7) · **Finalize (`Impaired`): [`8ac62c30…`](https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23)**
+- Credit gate: deposit [`aa62ec16…`](https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90), release while `Active` (accepted) [`1d424e9b…`](https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b), release while `Impaired` (rejected by the validator, no tx hash — see §8.4)
 
 ## Team and credits
 

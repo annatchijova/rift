@@ -406,3 +406,66 @@ indexer lag (the earlier R2-class races were indexer-side) and not a
 contract defect -- it resolved by waiting, or by opening the Lace extension
 once to force it to resync, then retrying. Documented in both READMEs'
 "Try it" sections.
+
+### 8.4 Full preprod lifecycle on a short-window instance (2026-12-11)
+
+A second instance (`RIFT-HOUSE-DEMO`, `RiftHouseDemo`, 90s challenge window)
+completed the entire lifecycle on preprod, including the credit gate, each
+transaction independently re-verified against the ledger with
+`scripts/verify-preprod.mjs`:
+
+| Step | Tx hash |
+|---|---|
+| Register | `98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02` |
+| Deposit escrow | `aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90` |
+| Release escrow (`Active`, accepted) | `1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b` |
+| Propose attestation | `ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df` |
+| Quorum confirm | `aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7` |
+| Finalize transition (-> `Impaired`) | `8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23` |
+| Deposit escrow (second) | `85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235` |
+| Release escrow (`Impaired`, rejected) | no tx hash -- rejected by Ogmios at script evaluation, `EvaluationFailure` with an empty `ScriptFailures` (the validator's `and { ... }` returned `False` on the `state == Active` check, with no trace attached) |
+
+An earlier `quorum confirm` attempt (`eb035ea165fd6a53ebed57e4ebf789fcd60213d490e53ef7935aad1a6e2cd63b`) was reported
+"submitted" by the frontend but never landed in a block and is absent from
+the chain; it is **not** part of this instance's real history. Root cause:
+the same Lace UTxO-cache lag as above, this time surfacing after submission
+instead of at build time. **Lesson: "submitted" is not "confirmed" --
+always re-poll the chain by tx hash before treating a reported hash as
+real.** `scripts/verify-preprod.mjs` exists partly for this reason.
+
+### 8.5 A dev-server build-drift finding on the main instance
+
+The first instance (`RIFT-HOUSE-001`, the one in the README's "Deployment"
+section, 1-hour window) completed Register, a financial operation, Propose
+and Quorum Confirm on preprod. Attempting to continue it (Finalize) from a
+freshly restarted frontend failed with "No asset UTxO found", because the
+freshly restarted dev server recomputed a *different* script address and
+policy ID for the exact same validator parameters.
+
+Root cause, confirmed by three independent derivations (Mesh's
+`applyParamsToScript`, a hand-built CBOR encoding fed to `aiken blueprint
+apply`, and a byte-level diff against the real on-chain script fetched via
+Blockfrost): the frontend session that performed Register (on a dev server
+that had been running since before commit `aeb1ba7`, the F2 fix) held a
+*stale* bundled build of the `rift_asset` validator -- compiled from the
+validator source as it existed **before** that fix changed its bytecode.
+Every action against that instance stayed internally consistent because it
+kept using the same stale server throughout. Restarting the frontend (done
+to pick up the credit-gate UI, unrelated to this instance) loaded a fresh
+build from current `HEAD`, which no longer reproduces that instance's real
+on-chain script hash -- the deployed bytecode and the committed source have
+quietly diverged. The real on-chain script is 19 bytes larger than what
+`HEAD` compiles today, consistent with the F2 fix's added window check.
+
+This is a real, reproducible class of bug: **a long-running dev server can
+silently serve on-chain-validator code that has drifted from the repository
+it was started from, with no error, for as long as every action against a
+given deployed instance keeps using that same stale server.** The drift
+only surfaces when the server is restarted (or a second, fresh client tries
+to interact with the same instance) and the freshly-built script no longer
+matches what was actually deployed. `RIFT-HOUSE-001` is left at
+`UnderReview` (`confirmed=true`), independently verified; finishing its
+lifecycle from current `HEAD` would require rebuilding the on-chain
+component from commit `0ab88e5` (the revision before the F2 fix) to recover
+the exact bytecode its policy was parameterized against -- not attempted
+here, in favor of the fully-completed second instance in §8.4.
