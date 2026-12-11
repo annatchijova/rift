@@ -17,12 +17,33 @@ estructural), el token no se entera. Un protocolo sigue prestando contra una
 casa que se quemó, salvo que alguien con llaves de administrador intervenga a
 mano.
 
+Esto ya pasó: RealT (Ethereum/Gnosis) pagó dividendos sobre unas 400
+propiedades en Detroit que la ciudad demandó por inhabitables, y un fallo
+judicial terminó frenando el cobro de alquileres hasta que regularizaran;
+la prensa local reportó que se siguieron pagando dividendos sobre
+propiedades que no cobraban renta hacía meses. RealT entró en liquidación
+voluntaria en julio de 2026. La falla fue en parte de gestión, no solo de
+información — pero un estado verificable on-chain que los contratos
+financieros pudieran consultar habría hecho visible ese hueco mucho antes
+de que lo hiciera una demanda judicial.
+
 Las dos respuestas habituales tienen un punto débil:
 
 | Enfoque | Punto débil |
 |---|---|
 | Un operador central cambia un indicador | Decide una sola parte, sin proceso público, y puede hacerlo en silencio |
 | Un oráculo o una IA "decide" qué pasó | La cadena toma un juicio automático sobre el mundo físico como un hecho |
+
+**Tamaño de mercado, con honestidad.** La cifra de "US$4T en real estate
+tokenizado para 2035" que suele citarse (Deloitte) es mayormente deuda
+tokenizada, no activos en cadenas públicas, y es una proyección a 2035, no
+un dato actual. El número relevante para este pitch es el de activos del
+mundo real on-chain sin stablecoins (~US$38B, rwa.xyz vía Coinpaprika, ago.
+2026), del cual el inmobiliario es un porcentaje de un solo dígito junto
+con crédito privado y acciones; el total de RWA en Cardano ronda los
+US$55M. RIFT es una apuesta acotada y temprana sobre un mercado todavía
+chico on-chain, no una porción de una cifra multi-billonaria que en su
+mayoría todavía no existe en una cadena pública.
 
 ## 2. Qué ofrece RIFT
 
@@ -87,6 +108,19 @@ hoy.
    responsabilidad del conjunto de attestadores. Es un negocio de servicios
    alrededor del protocolo, no parte del contrato.
 
+**Sobre el precio del arancel por determinación.** Una tasación/inspección
+profesional cuesta entre US$300-500 en EE.UU. (o ARS 80.000-250.000 en
+Argentina) — ese es el costo del trabajo físico del attestador, no un techo
+contra el que deba competir el arancel de RIFT. Una referencia más cercana
+es lo que cobra un oráculo por un reporte verificado on-chain: Chainlink
+Functions cobra entre US$0,03 y US$4 por pedido; un ejemplo de pull-oracle
+en Cardano (Charli3) ronda unos pocos ADA por pedido agregado. El arancel
+propio de RIFT debería ser una fracción chica del costo de inspección del
+attestador, probablemente cobrado a la plataforma en el registro (donde ya
+absorbe aranceles de listado del 3-10%) en vez de por determinación al
+dueño del activo. Nada de esto es precio validado — es un ejercicio de
+referencia con aranceles comparables, no demanda probada con clientes.
+
 ## 6. Por qué Cardano, y por qué on-chain
 
 - **Ejecución determinística.** Un validador acepta o rechaza; ningún
@@ -118,18 +152,64 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
   proceso de determinación sea responsable y auditable; no hace honestos a los
   attestadores. La colusión dentro de un quorum es un riesgo real, que se
   mitiga sólo con la elección de quiénes lo integran y con responsabilidad
-  legal, no con código.
+  legal, no con código. Hay precedente directo de esta falla: en marzo de
+  2025 un mercado de Polymarket (oráculo optimista de UMA) de US$7M sobre un
+  acuerdo de minerales EE.UU.-Ucrania se resolvió "sí" sin que ese acuerdo
+  hubiera ocurrido, y usuarios atribuyeron ~25% del voto decisivo a un solo
+  holder. El `Dispute` de RIFT hoy lo autoriza el *mismo* quorum que
+  confirma el reclamo (hallazgo abierto F3, sin impugnador independiente) —
+  este precedente de UMA es la razón concreta para subir F3 en el roadmap,
+  no dejarlo como un "algún día".
 - **Reconocimiento legal.** Un estado `IMPAIRED` on-chain tiene efecto sólo en
   los contratos que decidan leerlo. Su peso fuera de la cadena depende de
-  contratos y jurisdicciones.
+  contratos y jurisdicciones. Ninguna jurisdicción relevada (Arizona,
+  Tennessee, Wyoming, Suiza, Singapur) le da fuerza legal propia a un estado
+  determinado por un tercero on-chain; lo que reconocen es una firma
+  asegurada con blockchain como firma electrónica, y que un término
+  contractual no pierde validez por estar en un smart contract. En
+  Argentina, la firma con una clave de Cardano es firma electrónica según
+  la Ley 25.506, no firma digital (que exige un certificador licenciado) —
+  así que el peso legal tiene que venir de un contrato que nombre el estado
+  de RIFT como disparador, no de la cadena en sí. Una propuesta concreta
+  para validar con un abogado: el attestador firma su informe de inspección
+  con firma digital real (certificador licenciado), y `evidence_hash`
+  compromete *ese documento firmado* — la firma en Cardano entonces solo
+  prueba la autorización dentro del protocolo, mientras el documento lleva
+  el peso legal. El seguro paramétrico es el precedente más cercano a esta
+  forma (un dato on-chain que dispara una consecuencia off-chain pactada de
+  antemano, ej. los disparadores de reaseguro de Arbol basados en
+  blockchain).
 - **Adopción.** El valor crece con la cantidad de protocolos financieros que
-  leen el estado RIFT; la primera integración es el primer hito.
+  leen el estado RIFT; la primera integración es el primer hito. Ningún
+  protocolo de préstamos en Cardano relevado acepta hoy inmuebles
+  tokenizados como garantía. La integración más realista encontrada:
+  **FluidTokens** (préstamos P2P en Cardano que aceptan NFTs como garantía,
+  ~US$2,3M de TVL) — un NFT de estado de RIFT podría servir como esa
+  garantía, con el contrato de préstamo leyendo el estado de RIFT como
+  reference input, exactamente lo que `rift_credit_gate` ya demuestra. El
+  mercado RWA propuesto (no confirmado en vivo) de Liqwid es un segundo
+  candidato.
 - **Oferta de attestadores.** El modelo necesita profesionales dispuestos a
-  firmar on-chain y con una paga que lo justifique.
+  firmar on-chain y con una paga que lo justifique. En Argentina, las
+  tasaciones bancarias y judiciales ya exigen un profesional matriculado
+  (arquitecto, ingeniero civil o corredor matriculado) — ese régimen de
+  matrícula y responsabilidad ya existente, no una credencial nueva
+  específica para firmar on-chain, es lo que haría responsable a un
+  attestador. No se encontró ningún seguro de responsabilidad profesional
+  (E&O) que cubra firmas on-chain; es un hueco abierto, no uno resuelto.
 
 ## 9. Próximos pasos para validar
 
 1. Construir la firma multiparte, para poder mostrar un quorum real.
-2. Integrar con un contrato de préstamo o garantía en preprod.
+2. Integrar con un contrato de préstamo o garantía en preprod — FluidTokens
+   es el candidato concreto más realista encontrado (ver §8).
 3. Hablar con plataformas de tokenización e inspectores para probar si las
    hipótesis de ingresos de §5 se sostienen, antes de fijar cualquier precio.
+4. Validar con un abogado el mecanismo de evidencia con firma digital (§8)
+   antes de apoyarse en él en cualquier despliegue real.
+
+*Las afirmaciones de mercado, precio, legales y de competencia en este
+documento vienen de investigar mercados comparables y fuentes nombradas,
+no de datos propios de RIFT — ver las notas de investigación internas del
+equipo para las citas. Lo que no esté citado acá debe tratarse como
+hipótesis, no como hecho validado.*

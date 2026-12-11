@@ -16,12 +16,31 @@ changes physically (a fire, a flood, a structural failure), the token does
 not know. A protocol keeps lending against a house that has burned down,
 unless someone with admin keys steps in by hand.
 
+This already happened: RealT (Ethereum/Gnosis) paid dividends on roughly 400
+Detroit properties that the city sued over as uninhabitable, and a court
+order eventually halted rent collection until the properties met code --
+reporting found dividends were still being paid on properties that had not
+collected rent in months. RealT entered voluntary liquidation in July 2026.
+The failure was partly operational, not purely informational -- but a
+verifiable on-chain state that financial contracts could check would have
+made the gap visible well before a lawsuit did.
+
 The two usual answers both have a weakness:
 
 | Approach | Weakness |
 |---|---|
 | A central operator flips a flag | One party decides, without a public process, and can do it silently |
 | An oracle or AI "decides" what happened | The chain treats an automated judgment of the physical world as fact |
+
+**Market size, honestly scoped.** The commonly cited "$4T tokenized real
+estate by 2035" (Deloitte) is mostly tokenized *debt*, not assets on public
+chains, and is a 2035 projection, not a current figure. The relevant number
+for this pitch is on-chain real-world assets excluding stablecoins (~$38B,
+rwa.xyz via Coinpaprika, Aug 2026), of which real estate is a single-digit
+percentage alongside private credit and equities; Cardano's own RWA total
+is roughly $55M. RIFT is a narrow, early bet on a market that is still
+small on-chain, not a slice of a multi-trillion-dollar figure that mostly
+does not exist on a public ledger yet.
 
 ## 2. What RIFT offers
 
@@ -83,6 +102,18 @@ supports, ranked by how directly they follow from what exists today.
    accountability for the attester pool. A service business around the
    protocol, not part of the contract.
 
+**On pricing the determination fee.** A professional appraisal/inspection
+costs roughly $300-500 in the US (or ARS 80,000-250,000 in Argentina) --
+that is the attester's own cost of doing the physical work, not a ceiling
+RIFT's fee should compete with. A closer reference point is what an oracle
+charges for a verified on-chain report: Chainlink Functions runs $0.03-$4
+per request; a Cardano pull-oracle example (Charli3) is on the order of a
+few ADA per aggregated request. RIFT's own fee should be a small fraction
+of the attester's inspection cost, likely charged to the platform at
+registration (where it is already absorbing 3-10% listing fees) rather than
+per-determination to the asset owner. None of this is validated pricing --
+it is a sizing exercise from comparable fees, not customer-tested demand.
+
 ## 6. Why on Cardano, and why on-chain at all
 
 - **Deterministic enforcement.** A validator either accepts or rejects; no
@@ -112,18 +143,60 @@ What exists today and what a paying customer would need:
 - **The oracle problem is moved, not solved.** RIFT makes the determination
   process accountable; it does not make attesters honest. Collusion within a
   quorum is a real risk, mitigated only by who is chosen and by legal
-  liability, not by code.
+  liability, not by code. There is direct precedent for this failure mode:
+  in March 2025 a $7M Polymarket (UMA optimistic-oracle) market on a
+  US-Ukraine minerals deal resolved "yes" with no such deal having happened,
+  with users attributing roughly 25% of the deciding vote to a single
+  holder. RIFT's `Dispute` today is authorized by the *same* quorum that
+  confirms the claim (open finding F3, no independent challenger) -- this
+  UMA precedent is the concrete reason to move F3 up the roadmap rather
+  than treat it as a someday item.
 - **Legal recognition.** An on-chain `IMPAIRED` state has effect only on
   contracts that choose to read it. Its weight outside the chain depends on
-  contracts and jurisdictions.
+  contracts and jurisdictions. No jurisdiction surveyed (Arizona, Tennessee,
+  Wyoming, Switzerland, Singapore) gives a third-party-determined on-chain
+  state legal force by itself; what they recognize is a blockchain-secured
+  signature as an electronic signature, and a contract term does not lose
+  validity for being in a smart contract. In Argentina, a Cardano key's
+  signature is an electronic signature under Ley 25.506, not a digital one
+  (which requires a licensed certifier) -- so the legal weight has to come
+  from a contract that names RIFT's state as a trigger, not from the chain
+  itself. A concrete mechanism worth validating with a lawyer: the attester
+  signs their inspection report with a real digital signature (licensed
+  certifier), and `evidence_hash` commits to *that signed document* --
+  the Cardano signature then only proves in-protocol authorization, while
+  the document itself carries the legal weight. Parametric insurance is the
+  closest working precedent for this shape (an on-chain data point
+  triggering a pre-agreed off-chain consequence, e.g. Arbol's
+  blockchain-based reinsurance triggers).
 - **Adoption.** The value grows with the number of financial protocols that
-  read RIFT state; a single integration is the first milestone.
+  read RIFT state; a single integration is the first milestone. No Cardano
+  lending protocol surveyed currently accepts tokenized real estate as
+  collateral. The most realistic first integration found: **FluidTokens**
+  (Cardano P2P lending accepting NFTs as collateral, ~$2.3M TVL) -- a RIFT
+  state NFT could plausibly serve as that collateral, with the loan
+  contract reading RIFT's state as a reference input exactly as
+  `rift_credit_gate` already demonstrates. Liqwid's proposed (not confirmed
+  live) RWA market is a second candidate.
 - **Attester supply.** The model needs professionals willing to sign on-chain
-  and paid enough to do it.
+  and paid enough to do it. In Argentina, bank and judicial appraisals
+  already require a licensed professional (architect, civil engineer, or
+  registered broker) -- that existing licensing and liability regime, not a
+  new on-chain-specific credential, is what would make an attester
+  accountable. No errors-and-omissions insurance product covering on-chain
+  signatures was found; this is an open gap, not a solved one.
 
 ## 9. Next steps to validate
 
 1. Build multi-party signing, so a real quorum can be demonstrated.
-2. Integrate with one lending or collateral contract on preprod.
+2. Integrate with one lending or collateral contract on preprod -- FluidTokens
+   is the most realistic concrete candidate found (see §8).
 3. Talk to tokenization platforms and inspectors to test whether the fee
    hypotheses in §5 hold, before setting any price.
+4. Validate the digital-signature evidence mechanism (§8) with a lawyer
+   before relying on it in any real deployment.
+
+*Market, pricing, legal and competitive claims in this document come from
+research into comparable markets and named sources, not from RIFT's own
+data -- see the team's internal research notes for citations. Anything not
+cited here should be treated as a hypothesis, not a validated fact.*
