@@ -501,7 +501,11 @@ export class RiftContract {
     );
   };
 
-  /** The quorum reverts a confirmed-but-not-final claim while the challenge window is open. */
+  /**
+   * The quorum reverts a claim that is not yet final: withdraws an unconfirmed
+   * proposal, or reverts a confirmed one. The validator checks no time bound
+   * (spec/rift.md, F2).
+   */
   dispute = async (
     params: RiftAssetParams,
     assetUtxo: UTxO,
