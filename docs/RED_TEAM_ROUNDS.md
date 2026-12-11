@@ -60,10 +60,17 @@ still open as R2-2.
 ## Follow-up verification — current policy and consumer identity
 
 The follow-up review began from the value and evidence fixes and checked the
-current off-chain lookup behavior. Asset lookup now uses the complete native
-asset unit, including policy ID and token name. A test covers two synthetic
-policies with the same logical asset identifier, ensuring that a consumer does
-not silently follow the wrong deployment.
+current off-chain lookup behavior. `getAssetUtxo` selects by the complete native
+asset unit, including policy ID and token name. The added test targets two
+synthetic policies with the same logical asset identifier.
+
+**Test-fixture qualification:** the mock calls `fetchAddressUTxOs(later.address)`
+but returns an `earlierUtxo` whose output address is `earlier.address`. That
+mock response does not model a normal address-scoped provider query. The test
+exercises the full-unit filter over its mocked list; it does not demonstrate a
+wrong-deployment lookup through a realistic provider response. This is a test
+quality gap, not an observed production bypass. A more representative fixture
+would put a different-policy asset at the queried address.
 
 The follow-up also documented a cutover procedure for existing deployments.
 Older policies remain live and must be identified explicitly by network, policy
@@ -94,25 +101,129 @@ following.
 - The configured beneficiary signs.
 - Exactly one consumer script input is spent and its full value is paid to the beneficiary.
 
-The consumer unit tests reject `UnderReview`, `Impaired`, a wrong NFT, a
+The current Aiken unit tests reject `UnderReview`, `Impaired`, a wrong NFT, a
 missing reference, a wrong script address, a missing beneficiary signature, and
-multiple consumer inputs. The Yaci integration test accepted an Active release
-of a 3 ADA escrow, rejected release during review, finalized the RIFT state,
-and rejected release after impairment. The RIFT reference UTxO remained
-available after the Active consumer transaction. This is a composability
+multiple consumer inputs. `spec/rift.md` section 8.2 reports an earlier Yaci
+integration run that accepted an Active release of a 3 ADA escrow, rejected
+release during review, finalized the RIFT state, and rejected release after
+impairment. That earlier result was not rerun in this review; see the
+verification limits below. The same record reports that the RIFT reference UTxO
+remained available after the Active consumer transaction. This is a composability
 demonstration, not a complete lending protocol. The implementation is in
 [`cb48ae9`](https://github.com/annatchijova/rift/commit/cb48ae9).
 
-## Verification record
+## Current-session audit addendum -- 2026-12-11
 
-The current verification evidence is:
+### Scope and threat model
 
-- 28/28 Aiken unit checks passed, including 20 core asset checks and 8 consumer checks.
-- 5/5 off-chain integration tests passed on the isolated Yaci run.
-- The frontend build and provider, wallet-network, identity, countdown, and transaction-link smoke checks passed.
-- Preprod registration and live-wallet confirmation remain pending.
+This review examined local `master` at `30934e8`, including the deadline fix
+(`aeb1ba7`), Preprod/frontend changes (`5be1d40`), credit-gate consumer
+(`cb48ae9`), and policy-scoped lookup test (`fcde0fa`). No validator, off-chain,
+or frontend implementation code was changed as part of this review.
 
-The unresolved findings are F3, F4, F5, R2-2, R2-5, R2-6, and R2-7. They
-should not be presented as fixed by the completed rounds. Any future mitigation
-should add a regression and update both this record and `spec/rift.md`.
+The attacker may construct and submit arbitrary transactions, choose validity
+intervals, and use keys they control; an authorized member may misuse its
+proposal authority. The attacker cannot forge a configured RIFT policy NFT,
+keys they do not control, or change the deployed validator. Consensus attacks,
+wallet compromise, transaction ordering guarantees, and Preprod operation are
+out of scope.
+
+Evidence labels used here: **CODE FACT** means directly visible in current
+source; **PLAUSIBLE HYPOTHESIS** means a predicted effect not run in the current
+revision; **CONFIRMED BY INDUCTION** means an executed check produced the stated
+result; **FALSIFIED** means an executed check rejected the predicted effect.
+Aiken evaluator results apply to the validator model, not to a live chain.
+
+### Historical round-two findings and present disposition
+
+| ID | Severity / bucket | Disposition and evidence level |
+|---|---|---|
+| R2-1 | Medium / vulnerability | Fixed in `0ab88e5`. The old evaluator PoC reported a continuation that retained the NFT while reducing lovelace. Current `continuation_matches` compares the complete `Value`; the drain regressions are included in the passing Aiken suite. Historical induction is not a current-chain result. |
+| R2-2 | Medium if a member is adversarial / authorized-member availability | Open. The old evaluator PoC reported that quorum withdrawal can be followed by a one-member re-proposal. Current code still requires one signer to propose and `threshold` signers to dispute (**CODE FACT**); this exact sequence was not rerun against `30934e8`, so the current-version effect remains a **PLAUSIBLE HYPOTHESIS**. |
+| R2-3 | Low / input validation | Fixed. `ProposeAttestation` rejects empty evidence and the current Aiken suite passes. Non-empty evidence remains opaque; see F4. |
+| R2-4 | Low / deadline enforcement | Fixed for new policies. `Dispute` checks a finite upper bound strictly before the confirmed deadline; boundary, inclusive-deadline, late, and unbounded cases pass in the current Aiken suite. No live-chain ordering test was run here. |
+| R2-5 | Design limit / quorum authority | Open. Current code requires a finite confirmation upper bound but sets no maximum horizon (**CODE FACT**). The prior evaluator report said a ten-year horizon was accepted; that PoC was not rerun on this revision. Only a threshold-authorized confirmation can choose the bound. |
+| R2-6 | Operational compatibility | Open by design. A new script/policy does not retire an older deployed policy (**CODE FACT**). Full-unit lookup and the cutover instructions reduce accidental cross-policy selection; no migration or on-chain retirement path was verified. |
+| R2-7 | Registration hygiene / possible availability effect | Open. Registration constrains the payment credential but not the stake credential (**CODE FACT**); reward effects depend on stake registration/delegation. A permissionless financial-operation spend can make a transaction built from the prior UTxO stale (**PLAUSIBLE HYPOTHESIS**); competitive ordering was not tested on a chain. |
+
+F1 is only partially addressed: quorum can withdraw one unconfirmed proposal,
+but the repeat cycle in R2-2 remains. F3 (shared confirmation/dispute
+authority), F4 (opaque evidence), and F5 (terminal `Impaired`) remain design
+limitations, not demonstrated unauthorized bypasses.
+
+The earlier round-two report stated that nine evaluator PoCs matched their
+predictions on a temporary copy based on `3b625df`. The source was
+`/tmp/junie-session-261211-035313-cdz5/rift_poc.ak` with SHA-256
+`051b44ee9cee0237022bcaa0c8dfeff1b612be82f47c6e7d03f2bdd8827bff61`. It is
+not versioned in this repository and was not rerun during this review. Those
+results are inherited historical evidence, not nine confirmations against the
+current commit or against Cardano.
+
+### Review of the consumer and recent changes
+
+**Credit-gate checks -- CODE FACT, with current evaluator coverage.**
+`rift_credit_gate.spend` requires the configured policy ID and token name, the
+RIFT script payment credential, the configured logical `asset_id`, an inline
+datum with `Active` state, the beneficiary signature, exactly one script input,
+and an output paying the consumer input's complete value to the beneficiary.
+The current Aiken tests include one accepted Active release and rejection cases
+for UnderReview, Impaired, wrong NFT, missing reference, wrong address, missing
+signature, and multiple consumer inputs. Static review and these tests found no
+clear release bypass in that scope; they do not prove the absence of all bypasses
+or exercise a live chain.
+
+**Escrow liveness -- design limitation.** The consumer has only `Release`, and
+release requires RIFT to be Active. If the RIFT asset becomes Impaired or stays
+UnderReview, the consumer deposit can remain locked indefinitely. This follows
+from the validator branches and is also stated in `spec/credit-gate.md`; it is
+not an unauthorized withdrawal finding.
+
+**Reference-input ordering -- CODE FACT plus untested network behavior.** The
+consumer reads, but does not spend, the RIFT reference UTxO. A release accepted
+while that UTxO is Active is not retroactively revoked by a later RIFT state
+transition. A transition that consumes the referenced UTxO can make a competing
+release stale, depending on inclusion order. This is expected reference-input
+semantics, not a demonstrated race exploit; no competing transaction was run
+against Yaci or Preprod in this review.
+
+**Frontend network indication -- CODE FACT / configuration hygiene.** The
+connection handler verifies provider `network_magic == 1` and checks wallet
+`getNetworkId() == 0`. The first identifies the provider as Preprod; the second
+checks a testnet wallet but does not establish a wallet-side Preprod network
+magic. Do not interpret the provider label as proof that the wallet is on the
+same testnet. This is a UI/configuration limitation, not an on-chain bypass.
+
+### Discarded or bounded vectors
+
+| Vector | Result and evidence bound |
+|---|---|
+| Add an unrelated asset to the RIFT continuation | The prior evaluator report said the validator rejected it. Current complete-`Value` equality is visible in source; the historical PoC is not part of this repository. |
+| Change continuation datum, address, or reference script | Current source requires the expected datum, same address, and no reference script (**CODE FACT**); no separate current-version PoC was run. |
+| Mint a second identity NFT or burn the existing one | Mint branch requires the configured seed input and quantity one; spend branches require an NFT-bearing continuation (**CODE FACT**). |
+| Inflate quorum with duplicate or non-member signers | `members_signed` counts unique registered members from `extra_signatories` (**CODE FACT**, including the reviewed ContractsLibrary helper); no new adversarial test was run here. |
+| Release against a wrong RIFT state or identity in the consumer | Current Aiken negative tests reject the covered UnderReview, Impaired, wrong-policy NFT, missing-reference, and wrong-address cases; they do not cover every malformed transaction combination. |
+
+### Verification record and limits
+
+Current-session commands and observed output:
+
+- `just test-on-chain`: Aiken `v1.1.24+bacbeb3`; 28 checks, 0 errors, 0 warnings.
+- `just -f off-chain/Justfile test`: 5 unit tests passed; the single integration test was skipped.
+- `just test-integration`, frontend build, live-wallet checks, and Preprod checks were not run in this review.
+- `spec/rift.md` §8.2 records an earlier isolated Yaci run and frontend build; that is inherited repository evidence and was not independently reproduced here.
+
+The current report therefore makes no claim of Preprod security or current-session
+Yaci success. The earlier PoC artifact is temporary and not reproducible from
+the repository alone. The environment exposed no Cardano-specific `SKILL.md`
+and no independent code-auditor agent; no such review is claimed. Skills used
+for this report: `red-team-auditing`, `abductive-engineering`,
+`daubert-defensible-writing`, `claim-provenance-discipline`,
+`audit-before-patch`, `software-archaeology`, `git-discipline`,
+`surgical-patcher`, and `irreversible-action-gate`.
+
+Reopen R2-2 and R2-5 with evaluator regressions against the current commit;
+reopen R2-7 with an explicit competing-transaction test and stake-credential
+reward analysis. Reopen the consumer review if a reproducible transaction
+releases value with a wrong NFT, wrong datum/state, missing beneficiary
+signature, or reduced payout. Preprod integration remains unverified.
 
