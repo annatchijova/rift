@@ -1,110 +1,115 @@
-# rift
+# RIFT
 
-**Real-world Integrity & Financial Transitions.** A protocol that gates financial
-operations on a tokenized real-world asset (real estate, for the hackathon demo)
-according to its verified material state after an event — not a generalist
-marketplace, not an insurance engine, not a speculative token.
+**English** | [Español](README.es.md)
+
+**Real-world Integrity & Financial Transitions.** RIFT ties what a financial
+operation may do with a tokenized real-world asset (a house, in the demo) to
+that asset's verified physical state.
 
 > The chain never decides what happened in the world. It decides what follows
 > once an authorized determination says what happened.
 
-A Cardano protocol project, first committed via [cardano-init](https://github.com/input-output-hk/cardano-init)
-(Apache-2.0). On-chain and off-chain components are composed from
-[ContractsLibrary](https://github.com/input-output-hk/contracts-library) (Apache-2.0,
-Copyright Input Output (Hong Kong) Ltd.) — specifically its Smart Wallet/Multisig
-building block, used here only for the attester quorum's authorization. Everything
-under `on-chain/validators/` and `off-chain/src/` that is not an imported
-ContractsLibrary module is new work written for this hackathon.
+## Business model
 
-## Team
+> ## [Read the business model →](docs/BUSINESS_MODEL.md)
+>
+> **RIFT is a state layer for tokenized real-world assets.** Platforms
+> register assets, licensed attesters sign determinations, and lenders read a
+> verified state before they act. Proposed revenue: a fee per registered
+> asset and per completed determination, shared with the attesters.
 
-Anna Tchijova (solo entry).
+| Who | Their problem | What RIFT gives them |
+|---|---|---|
+| Tokenization platforms | Tokens can't reflect what happens to the asset | An auditable state for every asset |
+| Lenders and DeFi protocols | Can't see physical damage | A state their contract checks: no `ACTIVE`, no operation |
+| Attesters (inspectors, surveyors) | Reports nobody can act on automatically | Paid signatures with a recorded on-chain effect |
+| Investors | Can't see how decisions were made | A public trail of who claimed, with what evidence, who confirmed |
 
-## Architecture
+*Proposed model: revenue lines are hypotheses, not yet priced or validated.
+Details, risks and the path from demo to product are in the
+[business model](docs/BUSINESS_MODEL.md).*
 
+## The idea in 30 seconds
+
+A house is registered on Cardano as a unique token with a state.
+
+1. The house is **`ACTIVE`**. A financial operation on it is accepted.
+2. A fire damages it. An authorized attester submits a claim with the **hash of
+   the evidence** (inspection report, photos). The house goes to
+   **`UNDER_REVIEW`**, and the financial operation is now refused.
+3. One attester is not enough, and neither is an AI saying "the house looks
+   destroyed". A **quorum** of attesters must confirm the claim, and then a
+   **challenge window** opens. During that window the quorum can dispute the
+   claim and send the house back to `ACTIVE`.
+4. If the window closes with no dispute, the claim becomes final: the house is
+   **`IMPAIRED`**, and the operation that used to be accepted is rejected by
+   the smart contract.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ACTIVE: register the house
+    ACTIVE --> UNDER_REVIEW: an attester reports damage + evidence hash
+    UNDER_REVIEW --> UNDER_REVIEW: quorum confirms, challenge window opens
+    UNDER_REVIEW --> ACTIVE: quorum disputes
+    UNDER_REVIEW --> IMPAIRED: window closes with no dispute
+    note right of ACTIVE: financial operation ALLOWED
+    note right of IMPAIRED: financial operation REJECTED
 ```
-rift/
-├── Justfile                    # Task orchestration
-├── AGENTS.md                   # Guidance for AI coding agents (CLAUDE.md imports it)
-├── on-chain/                   # Aiken
-├── off-chain/                  # MeshJS (TypeScript)
-├── devnet/                     # Yaci DevKit (TypeScript)
-├── frontend/                   # Vite + vanilla TS, CIP-30 wallet (Lace)
-├── blueprint/                  # CIP-57 Plutus blueprint (drop or build plutus.json here)
-├── spec/                       # Protocol specification (plain Markdown)
-├── docs/TOOLS.md                # Authority matrix: what an LLM/MCP agent may and may never do
-└── README.md
+
+**Who decides what:**
+
+| Question | Who answers it |
+|---|---|
+| Did the fire happen? | Human attesters, off-chain |
+| How many must agree, and how long can it be disputed? | Rules fixed in the contract |
+| Once it's settled, what is no longer allowed? | The Cardano validator, deterministically |
+
+## What this entry shows, and what it doesn't
+
+- **Shown:** an operation accepted while the asset is `ACTIVE` is rejected
+  once it is `IMPAIRED`, and the only road to `IMPAIRED` goes through quorum
+  confirmation plus an elapsed challenge window. Covered by on-chain unit
+  tests and by an end-to-end test against a local devnet.
+- **Not built:** a real lending or mortgage contract. The "financial
+  operation" stands in for one, to prove the gate.
+- **Demo quorum:** the contract supports M-of-N signers; the web demo signs
+  with one wallet, so it runs the quorum with a single signer.
+- **Known open issues:** listed in [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).
+
+## Try it
+
+```bash
+just build              # compile the contract and the TypeScript
+just test               # all tests; the devnet end-to-end run needs yaci-devkit
+just frontend           # web demo against preprod with a Lace wallet
 ```
+
+The web demo asks for a Blockfrost preprod project id in the page; no key is
+stored in the repo.
+
+## Learn more
+
+- [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md): problem, customers,
+  revenue hypotheses, risks, and what is needed to go from demo to product.
+- [`docs/TECHNICAL.md`](docs/TECHNICAL.md): architecture, contract design,
+  transaction flow, tests, configuration.
+- [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,
+  redeemers, invariants, limitations.
+- [`docs/TOOLS.md`](docs/TOOLS.md): what AI tooling may and may never do in
+  RIFT.
 
 ## Deployment (preprod)
 
-Script addresses and policy IDs will be listed here once deployed. See
-[`docs/TOOLS.md`](docs/TOOLS.md) for the scope this hackathon entry commits to
-(one complete vertical flow: `ACTIVE -> UNDER_REVIEW -> IMPAIRED`, with a
-financial operation rejected once the asset is `IMPAIRED`) and why
-ContractsLibrary's Smart Wallet/Multisig is the only piece of it reused here.
+Script addresses and policy IDs will be listed here once deployed.
 
-## Quick Start
+## Team and credits
 
-```bash
-just build    # Build all components (on-chain first, so the blueprint exists)
-just test     # Build the blueprint, then run every component's tests in order
-just clean    # Remove build artifacts
-```
+Anna Tchijova (solo entry).
 
-## Development
-
-`build`, `test`, and `clean` run from the top level. Some components also expose a long-running `dev` — a watch mode, a local devnet, or a REPL. Not every component has one (it's optional), so check with `just -f <dir>/Justfile --list` and run it directly, e.g. `just -f <dir>/Justfile dev`.
-
-When a component provisions a local devnet, its `dev` writes the connection details into `.env` and the off-chain component connects to it automatically; with no local devnet it falls back to Demeter's Blockfrost-compatible API (needs `DEMETER_API_KEY`). You never wire this by hand — it follows the presence of `INDEXER_URL` in `.env`.
-
-## On-chain: Aiken
-
-The `on-chain/` directory contains the smart contract logic written in Aiken.
-
-```bash
-just build-on-chain
-just test-on-chain
-```
-
-## Off-chain: MeshJS
-
-The `off-chain/` directory contains the transaction building and submission logic written in TypeScript.
-
-```bash
-just build-off-chain
-just test-off-chain
-```
-
-## Devnet: Yaci DevKit
-
-The `devnet/` directory runs a local throwaway chain via Yaci DevKit. `just test-integration` spins it up, runs an integration smoke test, and tears it down; `just -f devnet/Justfile dev` starts a persistent devnet that off-chain components connect to automatically (via `.env`).
-
-```bash
-just test-integration
-```
-
-## Frontend: Vite + a CIP-30 wallet
-
-The `frontend/` directory is a minimal page that connects a real wallet
-(Lace) in the browser and drives the asset state machine against preprod —
-register, propose an attestation, confirm, dispute, finalize, and attempt a
-financial operation. Runs with a single command:
-
-```bash
-just frontend
-```
-
-Then open the printed `localhost` URL, paste a Blockfrost preprod project id
-(or pre-fill it via `frontend/.env.local`, see `frontend/.env.example`) into
-the page, and connect Lace. No key is ever hardcoded — the page always asks
-for one, satisfying the "externally provided preprod provider key" rule.
-
-## Network
-
-The active network is controlled by a single variable — `CARDANO_NETWORK` in [`.env`](.env) — which every component reads at runtime. This project targets **preprod** (the Cardano DevX Hackathon 2026 official rules require validators deployed there):
-
-```bash
-CARDANO_NETWORK=preprod
-```
-To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require either a [Blockfrost](https://blockfrost.io) project id (`BLOCKFROST_PROJECT_ID`, the frontend's own way in and the CLI's preferred one) or a [Demeter](https://demeter.run) API key (`DEMETER_API_KEY`) for that network — set one alongside `CARDANO_NETWORK` in `.env`/`.env.local`. See `off-chain/.env.example`.
+Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
+(Apache-2.0) and the Smart Wallet/Multisig signature check from
+[ContractsLibrary](https://github.com/input-output-hk/contracts-library)
+(Apache-2.0, Copyright Input Output (Hong Kong) Ltd.), used only for the
+attester quorum. Everything else under `on-chain/validators/` and
+`off-chain/src/` is new work for this hackathon.

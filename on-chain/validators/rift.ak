@@ -88,8 +88,9 @@ pub type RiftRedeemer {
   /// `challenge_window`, so the deadline can never be set earlier than the
   /// true confirmation time.
   QuorumConfirm
-  /// The quorum reverts a confirmed-but-not-yet-final claim while the
-  /// challenge window is still open. The asset returns to `Active`.
+  /// The quorum reverts a claim that is not yet final: either an
+  /// unconfirmed proposal (withdrawing it) or a confirmed one. The asset
+  /// returns to `Active`. No time bound is checked (spec/rift.md, F2).
   Dispute
   /// Permissionless once the challenge window has elapsed with no dispute:
   /// the claimed transition becomes final.
@@ -195,10 +196,13 @@ validator rift_asset(
         }
       }
 
+      // Accepts both a confirmed and an unconfirmed claim. Requiring
+      // `confirmed == True` here (as before) left an unconfirmed proposal,
+      // opened by one attester, with no exit: the asset stayed UnderReview
+      // and the financial gate stayed closed (spec/rift.md, F1).
       Dispute ->
         and {
           old_datum.state == UnderReview,
-          old_datum.confirmed == True,
           members_signed(members, threshold, self.extra_signatories),
           continuation_matches(
             own_input,
@@ -519,6 +523,57 @@ test dispute_reverts_to_active() {
       ..placeholder,
       inputs: [asset_input(old_datum)],
       extra_signatories: [member_a, member_c],
+      outputs: [asset_output(resting_datum(Active))],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    Dispute,
+    test_seed,
+    tx,
+  )
+}
+
+// F1 (spec/rift.md §8): an unconfirmed proposal opened by a single attester
+// must not be able to hold the asset in UnderReview indefinitely. The quorum
+// can withdraw it with the same Dispute redeemer.
+test dispute_withdraws_unconfirmed_proposal() {
+  let old_datum = in_review_datum(False, 0)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [member_b, member_c],
+      outputs: [asset_output(resting_datum(Active))],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    Dispute,
+    test_seed,
+    tx,
+  )
+}
+
+// The proposing attester alone (1 of a 2-of-3 quorum) cannot withdraw it:
+// withdrawal is a quorum decision, like confirmation.
+test dispute_unconfirmed_fails_below_threshold() fail {
+  let old_datum = in_review_datum(False, 0)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [member_a],
       outputs: [asset_output(resting_datum(Active))],
     }
   rift_asset.spend(
