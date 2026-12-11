@@ -1,6 +1,6 @@
 # RIFT
 
-[English](README.md) | **Español**
+[English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 

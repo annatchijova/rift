@@ -1,5 +1,7 @@
 # RIFT: technical overview
 
+[English README](../README.md) | [README en español](../README.es.md) | **Technical**
+
 This document is for reviewers who want to know how RIFT is built and what
 evidence backs each claim. The short version is in the [README](../README.md);
 the normative specification is [`spec/rift.md`](../spec/rift.md). Where this
