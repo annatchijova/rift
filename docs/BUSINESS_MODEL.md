@@ -3,10 +3,14 @@
 *[Español](MODELO_DE_NEGOCIO.md)*
 
 > **Status of this document.** This is a proposed business model written for
-> the hackathon, not a validated one. No customer interviews, pricing tests or
-> market sizing have been done, and no figures are given on purpose: any
-> number here would be invented. What *is* grounded is the technical
-> capability it builds on, described in [`TECHNICAL.md`](TECHNICAL.md).
+> the hackathon, not a validated one. No customer interviews or pricing tests
+> have been done. Market sizing, direct-competition and legal-weight figures
+> *have* been checked, each against a dated, sourced number rather than
+> invented -- see the
+> [market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf),
+> which also records where an initial hypothesis needed correcting. What
+> *is* grounded beyond that research is the technical capability this model
+> builds on, described in [`TECHNICAL.md`](TECHNICAL.md).
 
 ## 1. The problem
 
@@ -40,7 +44,9 @@ rwa.xyz via Coinpaprika, Aug 2026), of which real estate is a single-digit
 percentage alongside private credit and equities; Cardano's own RWA total
 is roughly $55M. RIFT is a narrow, early bet on a market that is still
 small on-chain, not a slice of a multi-trillion-dollar figure that mostly
-does not exist on a public ledger yet.
+does not exist on a public ledger yet. Full sourcing and the rest of the
+checked hypotheses are in the
+[market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf).
 
 ## 2. What RIFT offers
 

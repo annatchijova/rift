@@ -1,5 +1,7 @@
 # RIFT
 
+![RIFT logo](<visual/Logotipo RIFT con corte dorado.png>)
+
 **English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
@@ -32,7 +34,9 @@ The name stands for **Real-world Integrity & Financial Transitions**.
 
 *Proposed model: revenue lines are hypotheses, not yet priced or validated.
 Details, risks and the path from demo to product are in the
-[business model](docs/BUSINESS_MODEL.md).*
+[business model](docs/BUSINESS_MODEL.md), checked against
+[market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+with a verdict and a dated, sourced figure for every hypothesis.*
 
 ## The idea in 30 seconds
 
@@ -160,6 +164,12 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
 
 - [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md): problem, customers,
   revenue hypotheses, risks, and what is needed to go from demo to product.
+- [Market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf):
+  every hypothesis in the business model checked against a sourced, dated
+  figure -- market size, direct competition, legal weight of the `IMPAIRED`
+  state, quorum-collusion precedent. Some hypotheses needed correcting
+  (the oft-cited US$4T tokenization figure is mostly debt, not on-chain real
+  estate), and the corrections are in the business model, not hidden.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md): architecture, contract design,
   transaction flow, tests, configuration.
 - [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,

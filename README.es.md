@@ -1,5 +1,7 @@
 # RIFT
 
+![Logo de RIFT](<visual/Logotipo RIFT con corte dorado.png>)
+
 [English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
@@ -33,7 +35,10 @@ El nombre completo es **Real-world Integrity & Financial Transitions**.
 
 *Modelo propuesto: las líneas de ingreso son hipótesis, todavía sin precio ni
 validación. El detalle, los riesgos y el camino de la demo al producto están en
-el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md).*
+el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md), contrastado contra la
+[investigación de mercado](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+(en inglés), con un veredicto y un dato fechado y con fuente para cada
+hipótesis.*
 
 ## La idea en 30 segundos
 
@@ -164,6 +169,13 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
 - [`docs/MODELO_DE_NEGOCIO.md`](docs/MODELO_DE_NEGOCIO.md): problema,
   clientes, hipótesis de ingresos, riesgos y qué falta para pasar de la demo
   al producto.
+- [Investigación de mercado](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+  (en inglés): cada hipótesis del modelo de negocio contrastada contra un
+  dato fechado y con fuente -- tamaño de mercado, competencia directa, peso
+  legal del estado `IMPAIRED`, precedente de colusión de quorum. Algunas
+  hipótesis necesitaron corrección (la cifra de US$4T de tokenización citada
+  seguido es sobre todo deuda, no inmuebles on-chain), y esas correcciones
+  están en el modelo de negocio, no escondidas.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): arquitectura, diseño
   del contrato, flujo de transacciones, tests, configuración.
 - [`spec/rift.md`](spec/rift.md) (en inglés): la especificación formal:

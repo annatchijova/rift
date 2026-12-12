@@ -3,10 +3,15 @@
 *[English](BUSINESS_MODEL.md)*
 
 > **Estado de este documento.** Es un modelo de negocio propuesto para la
-> hackathon, no uno validado. No se hicieron entrevistas con clientes, pruebas
-> de precio ni estimación de mercado, y por eso no hay cifras: cualquier
-> número acá sería inventado. Lo que sí está respaldado es la capacidad técnica
-> sobre la que se apoya, descripta en [`TECHNICAL.md`](TECHNICAL.md).
+> hackathon, no uno validado. No se hicieron entrevistas con clientes ni
+> pruebas de precio. El tamaño de mercado, la competencia directa y el peso
+> legal sí se contrastaron, cada uno contra un dato fechado y con fuente en
+> vez de inventado -- ver la
+> [investigación de mercado](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+> (en inglés), que también deja registrado dónde una hipótesis inicial
+> necesitó corrección. Lo que sí está respaldado más allá de esa
+> investigación es la capacidad técnica sobre la que se apoya este modelo,
+> descripta en [`TECHNICAL.md`](TECHNICAL.md).
 
 ## 1. El problema
 
@@ -41,7 +46,10 @@ un dato actual. El número relevante para este pitch es el de activos del
 mundo real on-chain sin stablecoins (~US$38B, rwa.xyz vía Coinpaprika, ago.
 2026), del cual el inmobiliario es un porcentaje de un solo dígito junto
 con crédito privado y acciones; el total de RWA en Cardano ronda los
-US$55M. RIFT es una apuesta acotada y temprana sobre un mercado todavía
+US$55M. Las fuentes completas y el resto de las hipótesis contrastadas
+están en la
+[investigación de mercado](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+(en inglés). RIFT es una apuesta acotada y temprana sobre un mercado todavía
 chico on-chain, no una porción de una cifra multi-billonaria que en su
 mayoría todavía no existe en una cadena pública.
 
