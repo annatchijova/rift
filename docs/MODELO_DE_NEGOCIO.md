@@ -143,7 +143,7 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
 | Chequeo de quorum M-de-N en el validador | Flujo de firma multiparte: cada attestador firma desde su propia wallet |
 | Una operación financiera modelada que queda bloqueada | Un contrato real de préstamo o garantía que lea el estado RIFT |
 | Un activo por despliegue | Muchos activos bajo una configuración de quorum compartida y actualizable |
-| F1 mitigado para una propuesta; un miembro puede volver a proponer de inmediato (R2-2). Siguen abiertos F3–F5 y R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Un impugnador independiente (F3), controles contra propuestas repetidas, límites al plazo, políticas legacy y destino de recompensas |
+| F1 mitigado para una propuesta; un miembro puede volver a proponer de inmediato (R2-2). F3 (impugnador independiente) resuelto. Siguen abiertos F4–F5 y R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Controles contra propuestas repetidas, límites al plazo, políticas legacy y destino de recompensas |
 | — | Marco legal: responsabilidad de los attestadores, reconocimiento del estado on-chain por tribunales y registros |
 
 ## 8. Riesgos
@@ -156,10 +156,14 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
   2025 un mercado de Polymarket (oráculo optimista de UMA) de US$7M sobre un
   acuerdo de minerales EE.UU.-Ucrania se resolvió "sí" sin que ese acuerdo
   hubiera ocurrido, y usuarios atribuyeron ~25% del voto decisivo a un solo
-  holder. El `Dispute` de RIFT hoy lo autoriza el *mismo* quorum que
-  confirma el reclamo (hallazgo abierto F3, sin impugnador independiente) —
-  este precedente de UMA es la razón concreta para subir F3 en el roadmap,
-  no dejarlo como un "algún día".
+  holder. Este precedente de UMA fue la razón concreta para subir F3 (que el
+  `Dispute` de RIFT lo autorizara el *mismo* quorum que confirma el reclamo)
+  al tope del roadmap en vez de dejarlo como un "algún día"; ya está
+  resuelto: impugnar un reclamo confirmado exige un quorum de `challengers`
+  separado, disjunto del quorum de `members` que lo confirma
+  (`spec/rift.md`, F3). La colusión *dentro* del conjunto de impugnadores
+  sigue siendo posible, como en cualquier comité fijo; sólo quiénes integran
+  cada quorum y su responsabilidad legal acotan ese riesgo, no el código.
 - **Reconocimiento legal.** Un estado `IMPAIRED` on-chain tiene efecto sólo en
   los contratos que decidan leerlo. Su peso fuera de la cadena depende de
   contratos y jurisdicciones. Ninguna jurisdicción relevada (Arizona,

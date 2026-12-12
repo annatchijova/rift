@@ -17,7 +17,7 @@ identified the following findings and design limitations.
 |---|---|
 | F1 | A single unconfirmed proposal could keep the financial gate closed. The quorum can now withdraw an unconfirmed proposal. Immediate re-proposals by one member remain R2-2. |
 | F2 | The original review reported that `Dispute` had no deadline check. The current script closes confirmed disputes at the challenge deadline. The exact boundary is covered by unit tests and the off-chain builder. |
-| F3 | Confirmation and dispute use the same member list and threshold. This is an authority-model limitation, not an independently demonstrated bypass. |
+| F3 | Confirmation and dispute used the same member list and threshold -- an authority-model limitation, not an independently demonstrated bypass. Resolved: `Dispute` now requires a separate `challengers`/`challenge_threshold` quorum, disjoint from `members`/`threshold`, to reverse a confirmed claim. |
 | F4 | Evidence is a non-empty opaque byte string. Format, content addressing, and correspondence to external evidence are not validated. |
 | F5 | `Impaired` is terminal in the current protocol. Recovery authority and conditions are unspecified. |
 | R2-2 | After quorum withdrawal, a member can propose again immediately. No cooldown, proposal quorum, or bond policy has been selected. |
@@ -148,7 +148,8 @@ Aiken evaluator results apply to the validator model, not to a live chain.
 
 F1 is only partially addressed: quorum can withdraw one unconfirmed proposal,
 but the repeat cycle in R2-2 remains. F3 (shared confirmation/dispute
-authority), F4 (opaque evidence), and F5 (terminal `Impaired`) remain design
+authority) is since resolved -- see the table above and `spec/rift.md`, F3.
+F4 (opaque evidence) and F5 (terminal `Impaired`) remain design
 limitations, not demonstrated unauthorized bypasses.
 
 The earlier round-two report stated that nine evaluator PoCs matched their

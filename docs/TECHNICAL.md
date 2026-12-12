@@ -452,8 +452,10 @@ Findings from reading the validator (full scope and evidence in
   again. The quorum must act on every repeat; there is no cooldown or penalty.
 
 F2 is resolved for new policies. Confirmed disputes expire at the challenge deadline.
+F3 is resolved: `Dispute` now requires a separate `challengers`/`challenge_threshold`
+quorum, disjoint from `members`/`threshold`, to reverse a confirmed claim.
 
-Open: **F3** (no independent challenger), **F4** (non-empty evidence is
+Open: **F4** (non-empty evidence is
   not format/content-validated), **F5** (`IMPAIRED` is terminal), **R2-2**
   (repeat proposals), **R2-5** (no maximum challenge-deadline horizon), **R2-6**
   (older deployed policies are not retired by a script update), and **R2-7**
