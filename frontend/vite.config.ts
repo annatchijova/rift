@@ -19,6 +19,14 @@ export default defineConfig({
   // Vite's default build only processes the root index.html; without this,
   // `vite build` would silently drop app.html and verify.html from dist/.
   build: {
+    // @harmoniclabs/cbor (pulled in by MeshJS's core-cst) has circular
+    // CommonJS requires; Rollup's commonjs plugin lazily evaluates each
+    // require() on first call by default, which can hand a class a
+    // not-yet-initialized base class ("Class extends value undefined") if
+    // the circular pair is entered in the wrong order. strictRequires
+    // hoists and runs requires eagerly, in declaration order, instead --
+    // the documented fix for this exact failure mode.
+    commonjsOptions: { strictRequires: true },
     rollupOptions: {
       input: {
         index: resolveHere("index.html"),
