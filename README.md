@@ -107,6 +107,10 @@ own UTxO cache has not yet caught up with the previous transaction; waiting a
 few seconds (or opening the Lace extension once to force a refresh) and
 retrying resolves it. See `spec/rift.md` §8 for the write-up.
 
+**Hosted:** [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app)
+runs the same site built from this repo, with the landing page, the
+product demo and the independent verifier.
+
 ## Verify it independently
 
 [`scripts/verify-preprod.mjs`](scripts/verify-preprod.mjs) reads the deployed

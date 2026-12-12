@@ -108,6 +108,10 @@ esperar unos segundos (o abrir la extensión de Lace una vez para forzar el
 refresco) y reintentar lo resuelve. Ver `spec/rift.md` §8 (en inglés) para el
 detalle.
 
+**Alojado:** [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app)
+corre el mismo sitio construido desde este repo, con la landing, la demo
+del producto y el verificador independiente.
+
 ## Verificalo de forma independiente
 
 [`scripts/verify-preprod.mjs`](scripts/verify-preprod.mjs) lee el estado del
