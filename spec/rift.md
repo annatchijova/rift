@@ -32,16 +32,17 @@ That split is the design, not a limitation to apologise for:
 |---|---|---|
 | **Registrant** | Whoever spends the seed UTxO | Mint the asset token once (`Register`) |
 | **Attester** | One key in `members` | Open a review (`ProposeAttestation`): one signature suffices |
-| **Quorum** | `threshold` distinct keys from `members` | Confirm a pending claim (`QuorumConfirm`); withdraw or revert a claim that is not yet final (`Dispute`) |
+| **Attester quorum** | `threshold` distinct keys from `members` | Confirm a pending claim (`QuorumConfirm`); withdraw an unconfirmed claim (`Dispute`) |
+| **Challenger quorum** | `challenge_threshold` distinct keys from `challengers` | Dispute a confirmed claim before its challenge deadline (`Dispute`) |
 | **Anyone** | No signature required | Finalize a confirmed claim once its deadline has passed (`FinalizeTransition`); request the gated financial operation (`RequestFinancialOperation`) |
 
 There is no "asset owner" role with authority over state. Owning the asset in
 the legal sense is outside this contract; the contract only knows the quorum.
 
-A note on **Dispute**: in this version the party that can dispute is the same
-quorum that confirmed. It is a quorum-controlled reversal, not a challenge
-open to an independent third party (for example the asset owner or a lender).
-See §8.
+A confirmed claim can be disputed only by the separately configured challenger
+quorum before its deadline. Withdrawing an unconfirmed proposal remains an
+attester-quorum action. Neither role proves that the underlying evidence is
+true.
 
 ## 3. Asset
 
@@ -102,6 +103,8 @@ script):
 | `token_name` | `AssetName` | Name of the asset NFT |
 | `members` | `List<VerificationKeyHash>` | Authorized attesters |
 | `threshold` | `Int` | Distinct member signatures required for quorum actions |
+| `challengers` | `List<VerificationKeyHash>` | Independent keys authorized to dispute confirmed claims |
+| `challenge_threshold` | `Int` | Distinct challenger signatures required to dispute a confirmed claim |
 | `challenge_window` | `Int` (ms) | Added to the confirm time to give the deadline |
 
 Signatures are counted by ContractsLibrary's `members_signed` (Apache-2.0,

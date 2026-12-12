@@ -1,6 +1,6 @@
 # RIFT
 
-![RIFT logo](<visual/Logotipo RIFT con corte dorado.png>)
+<p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="RIFT logo"></p>
 
 **English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md)
 
@@ -14,6 +14,12 @@ a real-world asset's condition. Financial protocols can check whether an
 asset is `ACTIVE` before they act, and the validator blocks the operation
 the moment an attester's claim puts the asset under review -- not only once
 it is confirmed.
+
+[Replay without a wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [Questions & answers](https://rift-beta-lac.vercel.app/questions.html)
+
+On preprod, the first withdrawal released the deposit. Once the house reached `IMPAIRED`, the same contract rejected the second withdrawal during evaluation.
+
+[![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
 
 The name stands for **Real-world Integrity & Financial Transitions**.
 
@@ -44,6 +50,8 @@ Details, risks and the path from demo to product are in the
 [market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
 with a verdict and a dated, sourced figure for every hypothesis.*
 
+The state is public. A real-estate platform could pay for inspection coordination, alerts and integration support. For illustration, 1,000 assets at USD 2 per month would generate USD 24,000 in gross annual revenue. Pricing, costs and demand still need validation.
+
 ## The idea in 30 seconds
 
 A house is registered on Cardano as a unique token with a state.
@@ -58,7 +66,7 @@ A house is registered on Cardano as a unique token with a state.
    financial operation is now refused.
 3. One attester is not enough, and neither is an AI saying "the house looks
    destroyed". A **quorum** of attesters must confirm the claim, and then a
-   **challenge window** opens. During that window the quorum can dispute the
+   **challenge window** opens. In the current validator, a separate challenger quorum can dispute the
    claim and send the house back to `ACTIVE`.
 4. If the window closes with no dispute, the claim becomes final: the house is
    **`IMPAIRED`**, and the operation that used to be accepted is rejected by
@@ -70,7 +78,7 @@ stateDiagram-v2
     [*] --> ACTIVE: register the house
     ACTIVE --> UNDER_REVIEW: an attester reports any event (fire, quake,<br/>occupation, war damage...) + evidence hash
     UNDER_REVIEW --> UNDER_REVIEW: quorum confirms, challenge window opens
-    UNDER_REVIEW --> ACTIVE: quorum disputes
+    UNDER_REVIEW --> ACTIVE: challengers dispute the confirmed claim
     UNDER_REVIEW --> IMPAIRED: window closes with no dispute
     note right of ACTIVE: financial operation ALLOWED
     note right of IMPAIRED: financial operation REJECTED
@@ -96,6 +104,25 @@ stateDiagram-v2
 - **Demo quorum:** the contract supports M-of-N signers; the web demo signs
   with one wallet, so it runs the quorum with a single signer.
 - **Known open issues:** listed in [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).
+
+## Tests and verification
+
+Current local verification:
+
+| Check | Result |
+|---|---:|
+| Aiken on-chain checks | 30/30 passed |
+| Offline off-chain tests | 13/13 passed |
+| Yaci devnet integration | 1 lifecycle test available; not run here because `yaci-devkit` is not installed |
+| Frontend production build | Passed |
+
+The 13 off-chain tests include five contract tests and eight deterministic
+attester-availability tests. The Yaci integration test is reported separately
+and is not counted as passed in this environment. Run the full lifecycle with:
+
+```bash
+CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration
+```
 
 ## Getting started
 

@@ -15,11 +15,7 @@ provider key.
 
 ## Technical execution
 
-- 28 on-chain tests (`just test-on-chain`), 6 off-chain tests including a
-  full Yaci devnet end-to-end run (`just test-integration`). CI
-  ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) builds and
-  tests on-chain, off-chain and the frontend on every push -- [see the
-  badge at the top of README.md](../README.md).
+- The [CI workflow](../.github/workflows/ci.yml) runs the Aiken and offline TypeScript tests and builds the frontend. The current local verification reports 30/30 Aiken checks, 13/13 offline off-chain tests (including eight availability-planner tests), and a separate Yaci lifecycle test that requires `yaci-devkit`. The [dated Yaci run](../spec/rift.md#82-follow-up-verification-on-2026-12-11) records the tool versions and local result. To require a devnet, run `CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration` and inspect the integration test result.
 - Two independent asset instances deployed and driven on **real preprod**,
   not a mock: [`README.md` § Deployment
   (preprod)](../README.md#deployment-preprod) lists every transaction with
@@ -52,7 +48,7 @@ provider key.
 
 ## Completion
 
-- The full vertical slice runs end to end on preprod, twice (see
+- The short-window instance completed the escrow lifecycle on preprod (see
   Technical execution above). `Completion` here is a transaction history
   you can click through, not a diagram.
 - What is deliberately **not** built is stated, not hidden: single-asset

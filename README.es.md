@@ -1,6 +1,6 @@
 # RIFT
 
-![Logo de RIFT](<visual/Logotipo RIFT con corte dorado.png>)
+<p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="Logo de RIFT"></p>
 
 [English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md)
 
@@ -15,6 +15,12 @@ independiente. Los protocolos financieros pueden comprobar si un activo
 está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
+
+[Replay sin wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verificador](https://rift-beta-lac.vercel.app/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [Preguntas y respuestas (inglés)](https://rift-beta-lac.vercel.app/questions.html)
+
+En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAIRED`, el mismo contrato rechazó el segundo retiro durante la evaluación.
+
+[![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
 
 El nombre completo es **Real-world Integrity & Financial Transitions**.
 
@@ -48,6 +54,8 @@ el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md), contrastado contra la
 (en inglés), con un veredicto y un dato fechado y con fuente para cada
 hipótesis.*
 
+El estado es público. Una plataforma inmobiliaria podría pagar por coordinar inspecciones, recibir alertas y mantener su integración. A modo ilustrativo, 1.000 activos a USD 2 por mes generarían USD 24.000 brutos por año. El precio, los costos y la demanda quedan por validar.
+
 ## La idea en 30 segundos
 
 Una casa se registra en Cardano como un token único que tiene un estado.
@@ -62,7 +70,7 @@ Una casa se registra en Cardano como un token único que tiene un estado.
    financiera ya se rechaza.
 3. No alcanza con un attestador, ni con una IA que diga "la casa parece
    destruida". Un **quorum** de attestadores tiene que confirmar el reclamo, y
-   después se abre una **ventana de disputa**. Durante esa ventana el quorum
+   después se abre una **ventana de disputa**. En el validador actual, un quorum de impugnadores
    puede disputar el reclamo y devolver la casa a `ACTIVE`.
 4. Si la ventana se cierra sin disputa, el reclamo queda firme: la casa pasa a
    **`IMPAIRED`**, y el smart contract rechaza la operación que antes
@@ -74,7 +82,7 @@ stateDiagram-v2
     [*] --> ACTIVE: se registra la casa
     ACTIVE --> UNDER_REVIEW: un attestador reporta cualquier evento (incendio,<br/>sismo, ocupación, daño bélico...) + hash de evidencia
     UNDER_REVIEW --> UNDER_REVIEW: el quorum confirma, se abre la ventana
-    UNDER_REVIEW --> ACTIVE: el quorum disputa
+    UNDER_REVIEW --> ACTIVE: los impugnadores disputan el reclamo confirmado
     UNDER_REVIEW --> IMPAIRED: la ventana se cierra sin disputa
     note right of ACTIVE: operación financiera PERMITIDA
     note right of IMPAIRED: operación financiera RECHAZADA
@@ -96,12 +104,32 @@ stateDiagram-v2
   tests unitarios on-chain y un test end-to-end contra un devnet local.
 - Un [validador de escrow](spec/credit-gate.md) libera el depósito al
   beneficiario cuando el activo está activo. Lee el NFT como entrada de
-  referencia, que queda disponible para otros consumidores.
+  referencia, que queda disponible para otros consumidores. La integración con un prestamista real sigue pendiente.
 - **Quorum de la demo:** el contrato soporta M-de-N firmantes; la demo web
   firma con una sola wallet, así que corre el quorum con un único firmante.
 - **Problemas abiertos conocidos:** están en
   [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings) (en
   inglés).
+
+## Tests y verificación
+
+Verificación local actual:
+
+| Comprobación | Resultado |
+|---|---:|
+| Checks on-chain de Aiken | 30/30 aprobados |
+| Tests off-chain offline | 13/13 aprobados |
+| Integración con devnet Yaci | 1 test de ciclo disponible; no ejecutado aquí porque no está instalado `yaci-devkit` |
+| Build de producción del frontend | Aprobado |
+
+Los 13 tests off-chain incluyen cinco tests del contrato y ocho tests
+determinísticos del planificador de disponibilidad de attesters. El test de
+integración Yaci se informa por separado y no se cuenta como aprobado en este
+entorno. Para ejecutar el ciclo completo:
+
+```bash
+CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration
+```
 
 ## Para empezar
 

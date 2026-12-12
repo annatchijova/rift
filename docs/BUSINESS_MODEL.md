@@ -48,6 +48,8 @@ does not exist on a public ledger yet. Full sourcing and the rest of the
 checked hypotheses are in the
 [market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf).
 
+Sources cited in the research · [Deloitte](https://www.deloitte.com/global/en/insights/industry/financial-services/financial-services-industry-predictions/2025/tokenized-real-estate.html) · [Coinpaprika](https://coinpaprika.com/it/education/rwa-crypto-market-size/) · [Tokenance / Cardano Foundation](https://cardanofoundation.org/case-studies/tokenance) · [City of Detroit](https://detroitmi.gov/node/95631) · [Wyoming SF0125](https://www.wyoleg.gov/2019/Enroll/SF0125.pdf).
+
 ## 2. What RIFT offers
 
 RIFT is a **state layer** for tokenized real-world assets. It does not decide
@@ -115,6 +117,21 @@ supports, ranked by how directly they follow from what exists today.
 4. **Attester network management.** Onboarding, credential checks and
    accountability for the attester pool. A service business around the
    protocol, not part of the contract.
+
+5. **Attester availability subscription.** A platform can pay for staffed
+   regional shifts with qualified primary and relief professionals, response
+   deadlines, capacity limits and a service-credit rule for missed coverage.
+   Standby pay compensates availability, intervention pay follows completed
+   work, and neither depends on whether the resulting determination says
+   `Impaired` or `Active`. The off-chain planner in
+   `off-chain/src/attester-availability.ts` is the first prototype of this
+   service. It does not yet create an on-chain roster, payroll or guarantee.
+
+The availability service answers a commercial question the public state cannot
+answer by itself: who has agreed to respond when several properties need an
+inspection at the same time? The pilot should measure on-time acknowledgments,
+overflow demand, substitutions, missed coverage, response-to-determination time
+and total spend against the platform's current dispatch process.
 
 **On pricing the determination fee.** A professional appraisal/inspection
 costs roughly $300-500 in the US (or ARS 80,000-250,000 in Argentina) --

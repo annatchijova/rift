@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | `on-chain/` | Aiken v1.1.24, Plutus V3 | `rift_asset` multivalidator (mint + spend); produces the blueprint |
 | `off-chain/` | TypeScript, MeshJS | `RiftContract` transaction builders, datum codec, CLI |
-| `frontend/` | Vite, vanilla TS, CIP-30 | Three-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`) |
+| `frontend/` | Vite, vanilla TS, CIP-30 | Four-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`), and judge Q&A (`questions.html`) |
 | `devnet/` | Yaci DevKit | Throwaway local chain for integration tests |
 | `spec/` | Markdown | Specification the code is reviewed against |
 | `docs/` | Markdown | This document; AI authority matrix (`TOOLS.md`) |
@@ -136,6 +136,8 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   │   ├── contract.integration.test.ts
 │   │   ├── contract.test.ts
 │   │   ├── contract.ts
+│   │   ├── attester-availability.ts
+│   │   ├── attester-availability.test.ts
 │   │   ├── credit-gate.ts
 │   │   ├── index.ts
 │   │   └── node.ts
@@ -173,7 +175,7 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 
 ### 2.3 The hosted site
 
-Three static pages, one Vite multi-entry build
+Four static pages, one Vite multi-entry build
 (`frontend/vite.config.ts`), deployed to
 [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app) via
 `vercel.json` at the repo root:
@@ -184,6 +186,7 @@ Three static pages, one Vite multi-entry build
 - **`app.html`** -- the product demo (originally the project's only page;
   moved here when the landing page was added). Needs a Lace wallet and a
   provider key, same as before.
+- **`questions.html`** covers escrow, trust, proposed pricing and evidence. It opens without credentials.
 - **`verify.html`** -- the independent verifier, also runnable from the
   terminal as `scripts/verify-preprod.mjs`. Its logic
   (`frontend/src/verify/{cbor,ledger,rift-datum,page,main}.ts`) imports
@@ -374,6 +377,7 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 | On-chain unit tests | `on-chain/validators/rift.ak` | Asset-state tests cover the dispute deadline, redeemer success and failure paths, withdrawal of an unconfirmed proposal, two full-value/lovelace drain rejections, and empty-evidence rejection | `just test-on-chain` |
 | Escrow unit tests | `on-chain/validators/rift_credit_gate.ak` | Release with an authenticated Active reference, review and impairment states, NFT identity, missing reference, wrong address, beneficiary signature and multiple script inputs | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
+| Attester availability unit tests | `off-chain/src/attester-availability.test.ts` | Deterministic regional capacity, relief assignment, duplicate incident handling, SLA boundaries, service credits and finding-independent pay | `just test-off-chain` |
 | End-to-end | `off-chain/src/contract.integration.test.ts` | Register, release a funded escrow while Active, reject release under review, confirm, wait, finalize, and reject release while Impaired on a Yaci devnet | `just test-integration` |
 
 Caveats on the evidence:
@@ -390,7 +394,7 @@ Caveats on the evidence:
   evaluation, then submits finalization after expiry. A dispute confirmed in
   a block is outside this integration test.
 - **CI** ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) builds
-  and tests on-chain, off-chain and the frontend on every push, so a reviewer
+  and tests both contract components and builds the frontend on pushes to master, so a reviewer
   does not have to take the README's "it builds" on faith. It does **not**
   run the devnet end-to-end test (standing up Yaci DevKit in a hosted runner
   was out of scope for the time available); that test still requires
@@ -423,7 +427,7 @@ just frontend                   # browser demo
 `frontend` in that order (Vercel's default single-directory build is not
 enough, since `frontend` depends on `rift-off-chain` as a local `file:`
 package that must already be built) and deploys `frontend/dist` as a
-three-page static site -- see §2.3.
+multi-page static site -- see §2.3.
 
 ## 9. Scope and known limitations
 

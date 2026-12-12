@@ -26,3 +26,4 @@ against: if the code and the spec disagree, one of them is wrong.
   IMPAIRED` transitions, the financial-operation gate, what the evidence hash
   does and does not mean, and the known limitations.
 - [Credit gate](credit-gate.md) describes the reference-input escrow consumer.
+- [Attester availability](attester-availability.md) proposes a regional inspection service and defines the cases for its first simulation.

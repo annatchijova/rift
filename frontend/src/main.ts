@@ -29,6 +29,19 @@ const countdownPanel = $<HTMLParagraphElement>("challenge-countdown-panel");
 let countdownTimer: number | undefined;
 let latestDeadline = 0;
 let refreshGeneration = 0;
+let instanceGeneration = 0;
+
+const stateEl = $<HTMLOutputElement>("asset-state");
+const stateLabels: Record<AssetState, string> = {
+  Active: "ACTIVE · Withdrawals enabled",
+  UnderReview: "UNDER_REVIEW · Withdrawals paused",
+  Impaired: "IMPAIRED · Withdrawals blocked",
+};
+
+function showAssetState(message: string, state?: AssetState): void {
+  stateEl.textContent = message;
+  stateEl.dataset.state = state ?? "";
+}
 
 const explorerTxUrl = (txHash: string): string =>
   `https://preprod.cardanoscan.io/transaction/${encodeURIComponent(txHash)}`;
@@ -60,6 +73,8 @@ function setChallengeDeadline(deadline: number): void {
 }
 
 function clearConnectionState(): void {
+  ++instanceGeneration;
+  showAssetState("Awaiting ledger read");
   ++refreshGeneration;
   contract = undefined;
   gateContract = undefined;
@@ -72,6 +87,7 @@ function clearConnectionState(): void {
 }
 
 function clearAssetIdentity(): void {
+  showAssetState("Awaiting ledger read");
   networkEl.textContent = contract ? "Provider network: Cardano Preprod" : "Provider network: not verified";
   setChallengeDeadline(0);
 }
@@ -114,6 +130,8 @@ function readParams(): RiftAssetParams {
     quorum: {
       members: membersRaw ? membersRaw.split(",").map((m) => m.trim()) : [],
       threshold: Number($<HTMLInputElement>("quorumThreshold").value.trim() || "1"),
+      challengers: $<HTMLInputElement>("challengers").value.split(",").map((key) => key.trim()),
+      challengeThreshold: $<HTMLInputElement>("challengeThreshold").valueAsNumber,
       challengeWindowMs: Number(
         $<HTMLInputElement>("challengeWindow").value.trim() || "3600000",
       ),
@@ -189,8 +207,33 @@ $("connect").addEventListener("click", async () => {
   }
 });
 
-for (const id of ["assetId", "tokenName", "seedTxHash", "seedIndex", "quorumMembers", "quorumThreshold", "challengeWindow"]) {
+function challengerError(): string {
+  const { members, challengers, challengeThreshold } = readParams().quorum;
+  if (challengers.some(key => !/^[0-9a-f]{56}$/.test(key))) {
+    return "Enter a 56-character lowercase hex key hash for each challenger.";
+  }
+  if (challengers.some(key => members.some(member => member.toLowerCase() === key)) || new Set(challengers).size !== challengers.length) {
+    return "Use distinct challenger keys separate from the attesters.";
+  }
+  if (!Number.isInteger(challengeThreshold) || challengeThreshold < 1 || challengeThreshold > challengers.length) {
+    return "Choose a challenger threshold between 1 and the number of challengers.";
+  }
+  return "";
+}
+
+for (const id of ["refresh", "register", "financialOp", "propose", "confirm", "dispute", "finalize", "gateDeposit", "gateRelease"]) {
+  $(id).addEventListener("click", (event) => {
+    const error = contract ? challengerError() : "Connect the wallet first.";
+    if (error) {
+      event.stopImmediatePropagation();
+      setStatus(error, "err");
+    }
+  });
+}
+
+for (const id of ["assetId", "tokenName", "seedTxHash", "seedIndex", "quorumMembers", "quorumThreshold", "challengeWindow", "challengers", "challengeThreshold"]) {
   $(id).addEventListener("input", () => {
+    ++instanceGeneration;
     ++refreshGeneration;
     clearAssetIdentity();
     setStatus("Load the updated asset instance.");
@@ -202,9 +245,10 @@ $("blockfrostProjectId").addEventListener("input", () => {
   setStatus("Connect to verify the provider.");
 });
 
-$("refresh").addEventListener("click", async () => {
+async function refreshAsset(): Promise<void> {
   const refreshId = ++refreshGeneration;
   clearAssetIdentity();
+  showAssetState("Reading the ledger…");
   try {
     const c = requireContract();
     const params = readParams();
@@ -215,10 +259,12 @@ $("refresh").addEventListener("click", async () => {
     const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
     if (refreshId !== refreshGeneration) return;
     if (!utxo) {
-      appendStatus("No asset UTxO found yet -- register it first.");
+      showAssetState("Asset not found");
+      appendStatus("No asset UTxO found for these instance parameters.");
       return;
     }
     const datum = c.readDatum(utxo);
+    showAssetState(stateLabels[datum.state], datum.state);
     const reviewDetails =
       datum.state === "UnderReview"
         ? ` (confirmed=${datum.confirmed}, requested=${datum.requestedState}` +
@@ -232,18 +278,26 @@ $("refresh").addEventListener("click", async () => {
   } catch (e) {
     if (refreshId !== refreshGeneration) return;
     clearAssetIdentity();
+    showAssetState("Ledger read unavailable");
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
-});
+}
+
+$("refresh").addEventListener("click", refreshAsset);
 
 async function submit(build: () => Promise<{ sign: () => Promise<unknown>; submit: () => Promise<unknown>; txHash: string }>, label: string) {
   try {
+    const submittedInstance = instanceGeneration;
+    const submittedProvider = provider;
     setStatus(`Building ${label}...`);
     const built = await build();
     await built.sign();
     await built.submit();
     setStatus(`${label} submitted: ${built.txHash}`, "ok");
     recordOperation(label, built.txHash);
+    submittedProvider?.onTxConfirmed(built.txHash, () => {
+      if (submittedInstance === instanceGeneration) void refreshAsset();
+    }, 36);
   } catch (e) {
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }

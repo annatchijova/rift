@@ -53,6 +53,8 @@ están en la
 chico on-chain, no una porción de una cifra multi-billonaria que en su
 mayoría todavía no existe en una cadena pública.
 
+Fuentes citadas en la investigación · [Deloitte](https://www.deloitte.com/global/en/insights/industry/financial-services/financial-services-industry-predictions/2025/tokenized-real-estate.html) · [Coinpaprika](https://coinpaprika.com/it/education/rwa-crypto-market-size/) · [Tokenance / Cardano Foundation](https://cardanofoundation.org/case-studies/tokenance) · [City of Detroit](https://detroitmi.gov/node/95631) · [Wyoming SF0125](https://www.wyoleg.gov/2019/Enroll/SF0125.pdf).
+
 ## 2. Qué ofrece RIFT
 
 RIFT es una **capa de estado** para activos del mundo real tokenizados. No
@@ -124,6 +126,23 @@ hoy.
 4. **Gestión de la red de attestadores.** Alta, verificación de credenciales y
    responsabilidad del conjunto de attestadores. Es un negocio de servicios
    alrededor del protocolo, no parte del contrato.
+
+5. **Suscripción de disponibilidad de attestadores.** Una plataforma puede
+   pagar turnos regionales cubiertos por profesionales habilitados titulares y
+   suplentes, con plazos de respuesta, límites de capacidad y una regla de
+   crédito de servicio ante una cobertura incumplida. La guardia se remunera
+   por estar disponible, la intervención por el trabajo realizado y ninguno de
+   los dos pagos depende de que la determinación resulte en `Impaired` o
+   `Active`. El planificador off-chain de
+   `off-chain/src/attester-availability.ts` es el primer prototipo de este
+   servicio. Todavía no crea un registro on-chain, una nómina ni una garantía.
+
+El servicio de disponibilidad responde una pregunta comercial que el estado
+público no resuelve por sí solo: quién aceptó responder cuando varias
+propiedades necesitan una inspección al mismo tiempo. El piloto debería medir
+acuse dentro de plazo, demanda desbordada, suplencias, coberturas incumplidas,
+tiempo entre respuesta y determinación y gasto total frente al proceso actual
+de despacho de la plataforma.
 
 **Sobre el precio del arancel por determinación.** Una tasación/inspección
 profesional cuesta entre US$300-500 en EE.UU. (o ARS 80.000-250.000 en

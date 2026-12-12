@@ -25,6 +25,7 @@
             <li><a href="./index.html" aria-current="page">Overview</a></li>
             <li><a href="./app.html">Product demo</a></li>
             <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./questions.html">Q&amp;A</a></li>
             <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
             <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
           </ul>
@@ -36,10 +37,10 @@
       <div class="hero">
         <div class="container">
           <p class="eyebrow">Real-world Integrity &amp; Financial Transitions</p>
-          <h1>The state of a real-world asset, enforced on Cardano.</h1>
+          <h1>The building burned down. Its token is still trading.</h1>
           <p class="lede">
-            RIFT ties what a financial operation may do with a tokenized real-world asset
-            (a house, in the demo) to that asset's verified physical state.
+            RIFT lets real-estate tokenization platforms pause a payout as soon as an authorized
+            inspector reports damage. Follow two withdrawal attempts against the same house on Cardano preprod.
           </p>
           <blockquote>
             The chain never decides what happened in the world. It decides what follows once an
@@ -160,8 +161,8 @@
               <span class="state-consequence">Financial operation refused</span>
               <p>
                 An authorized attester reports an event with a hash of the evidence. A quorum
-                must confirm it, and then a challenge window opens. During that window the
-                quorum can dispute the claim and return the asset to ACTIVE.
+                must confirm it to open the challenge window. In the current validator, a separate
+                challenger quorum can then dispute the claim and return the asset to ACTIVE.
               </p>
             </li>
             <li class="state-impaired">
@@ -199,6 +200,20 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="use-heading">
+        <div class="container">
+          <h2 id="use-heading">Who would use RIFT?</h2>
+          <ul class="card-grid">
+            <li class="card"><h3>For tokenization platforms</h3>
+              <p>A risk team could coordinate inspections and give each integration the same record of an asset’s condition.</p></li>
+            <li class="card"><h3>For lenders</h3>
+              <p>A lender could check collateral eligibility before releasing funds. The demo shows the escrow check. A lending integration is a future milestone.</p></li>
+            <li class="card"><h3>For investors</h3>
+              <p>Trace who signed a determination, which evidence hash they recorded and when the asset changed state.</p></li>
+          </ul>
         </div>
       </section>
 

@@ -173,8 +173,10 @@ code,
 
 .brand-logo {
   display: block;
-  height: 24px;
+  height: 42px;
   width: auto;
+  /* Map the dark lettering to white and preserve a gold cut on the navy header. */
+  filter: url("/wordmark-filter.svg#on-navy");
 }
 
 .site-nav ul {
@@ -424,6 +426,14 @@ td {
 }
 thead th { background: var(--surface-2); }
 
+.qa-item {
+  max-width: var(--measure);
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+.qa-item summary { cursor: pointer; padding-block: 0.4rem; font-weight: 650; }
+.qa-item p { margin-block: 0.65rem; }
+
 .note-list {
   max-width: var(--measure);
   margin: 1rem 0 0;
@@ -472,6 +482,18 @@ textarea[aria-invalid="true"] { border: 2px solid var(--err); }
   font-size: 0.88rem;
   font-weight: 600;
 }
+
+#asset-state {
+  display: block;
+  margin-block: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid currentColor;
+  background: var(--surface-2);
+  font: 700 1.15rem var(--font-mono);
+}
+#asset-state[data-state="Active"] { color: var(--ok); background: var(--ok-bg); }
+#asset-state[data-state="UnderReview"] { color: var(--warn); background: var(--warn-bg); }
+#asset-state[data-state="Impaired"] { color: var(--err); background: var(--err-bg); }
 
 .field-grid {
   display: grid;

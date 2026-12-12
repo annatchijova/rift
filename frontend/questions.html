@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Questions and answers | RIFT</title>
+    <meta
+      name="description"
+      content="Answers about RIFT escrow funds, trust, pricing and the evidence behind the Cardano preprod demo."
+    />
+    <meta name="theme-color" content="#0a1633" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <img src="/logo.png" alt="RIFT" class="brand-logo" />
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./app.html">Product demo</a></li>
+            <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./questions.html" aria-current="page">Q&amp;A</a></li>
+            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="page-intro"><div class="container">
+        <h1>Questions and answers</h1>
+        <p class="lede">One house, two withdrawals. What did the escrow enforce, who made the decision, and who would pay for that service?</p>
+      </div></div>
+      <section aria-labelledby="topic-0"><div class="container">
+        <h2 id="topic-0">Funds and trust</h2>
+        <details class="qa-item" open>
+          <summary>Who gets the money if the house becomes impaired?</summary>
+          <p>In this escrow, nobody can withdraw the second deposit once the house reaches IMPAIRED. Release requires ACTIVE, and impairment is terminal. A lender adopting RIFT would have to write its own settlement terms and implement a refund, insurance or liquidation path before accepting funds.</p>
+          <p><a href="./index.html#escrow-replay">Replay the two withdrawals</a> · <a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">Escrow spending rules</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>What happens if nobody reports the damage?</summary>
+          <p>The asset can remain ACTIVE and a dependent contract can still release funds. RIFT records the latest authorized determination. Detection and reporting depend on people. A pilot needs someone responsible for inspections and a deadline for reporting an incident.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Asset lifecycle</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>What if the professionals are wrong or collude?</summary>
+          <p>An authorized claim pauses withdrawals immediately, so even a mistaken report can delay a payment. The ledger records an evidence hash. The current validator lets a configured challenger quorum dispute a confirmed claim during the challenge window. An unchallenged error can still become final.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">Trust assumptions and open findings</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>How many independent people have actually signed?</summary>
+          <p>The recorded preprod demo used one wallet. Aiken tests exercise signature thresholds with test keys. The local integration fixture even assigns its one key both roles. A confirmed dispute included in a block and a deployment operated by independent professionals are still outstanding demonstrations.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/off-chain/src/contract.integration.test.ts">Integration fixture</a> · <a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing">Test coverage</a></p>
+        </details>
+      </div></section>
+      <section aria-labelledby="topic-1"><div class="container">
+        <h2 id="topic-1">Buying and operating RIFT</h2>
+        <details class="qa-item">
+          <summary>Who would pay, and from which budget?</summary>
+          <p>The proposed buyer is the risk or operations lead at a real-estate tokenization platform. Today that team might pay staff to reconcile inspection reports and notify downstream partners. The proposed service charges per managed asset for that coordination, with professional inspections priced separately. Budget ownership and willingness to pay still need customer interviews.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#5-revenue-hypotheses">Revenue assumptions</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>What does it cost to onboard one asset?</summary>
+          <p>RIFT has no validated onboarding price. A pilot would record registration fees, staff time, professional fees and integration effort separately. The illustrative USD 2 per asset per month is a recurring service assumption. At 1,000 assets it gives USD 24,000 gross annually, before costs.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#5-revenue-hypotheses">Illustrative economics</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>Why would a platform use this instead of building a registry?</summary>
+          <p>A single operator can maintain a registry cheaply. RIFT becomes relevant when an external protocol needs to enforce the same rule on its own transactions. In the demo, the escrow reads the asset state directly and checks eligibility each time its beneficiary attempts a withdrawal.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">Consumer contract</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>What would it take to win the first customer?</summary>
+          <p>Run a pilot with one platform, an inspection team and one downstream consumer. Measure elapsed time from a signed determination to the first verifiable enforcement decision, compare it with the manual process, and ask the buyer to price the difference. A paying customer and a live lender integration remain milestones.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#9-next-steps-to-validate">Validation plan</a></p>
+        </details>
+      </div></section>
+      <section aria-labelledby="topic-2"><div class="container">
+        <h2 id="topic-2">Implementation and evidence</h2>
+        <details class="qa-item">
+          <summary>Why use a blockchain?</summary>
+          <p>The platform, inspector and beneficiary can have different interests when a payment is due. Recording the determination and checking it in the spending transaction gives them a common record and makes the agreed eligibility rule enforceable even if the platform’s dashboard is offline.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>Why Cardano specifically?</summary>
+          <p>A unique native token identifies the asset’s state output. Cardano lets a separate validator read that output as a reference input while spending its own escrow. The asset stays available for other contracts to read. The preprod replay demonstrates that separation with two distinct contracts.</p>
+          <p><a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">Reference input and identity checks</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>What does the independent verifier establish?</summary>
+          <p>Supply a preprod provider key to read the state output and decode its datum without a connected wallet or the RIFT off-chain SDK. The CLI can also ask the provider which block contains a transaction. Both rely on the provider’s ledger view. Physical inspections and a full historical replay are outside that check.</p>
+          <p><a href="./verify.html">Open the verifier</a> · <a href="https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs">CLI implementation</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>Which checks does a green CI run cover?</summary>
+          <p>The workflow builds and tests the Aiken and TypeScript contract components and builds the frontend. Yaci runs separately. For the local lifecycle, use <code>CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration</code> and inspect the integration-test output. The default command can succeed with a smoke check when Yaci is unavailable.</p>
+          <p><a href="https://github.com/annatchijova/rift/actions/workflows/ci.yml">CI runs by commit</a> · <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#82-follow-up-verification-on-2026-12-11">Dated local run and tool versions</a></p>
+        </details>
+        <details class="qa-item">
+          <summary>Which deployment produced the replay?</summary>
+          <p>RIFT-HOUSE-DEMO used a 90-second challenge window on December 11, 2026. Its first withdrawal confirmed on preprod. Evaluation rejected the second before submission. The earlier one-hour RIFT-HOUSE-001 was last observed under review with a confirmed claim. Both runs predate the independent challenger change. Their addresses and policies identify the instances.</p>
+          <p><a href="./index.html#live-heading">Instance addresses and transactions</a> · <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#85-a-dev-server-build-drift-finding-on-the-main-instance">Build provenance and its limits</a></p>
+        </details>
+      </div></section>
+    </main>
+  </body>
+</html>

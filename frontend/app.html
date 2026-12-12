@@ -25,6 +25,7 @@
             <li><a href="./index.html">Overview</a></li>
             <li><a href="./app.html" aria-current="page">Product demo</a></li>
             <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./questions.html">Q&amp;A</a></li>
             <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
             <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
           </ul>
@@ -103,9 +104,20 @@
             </div>
             <div class="field-grid">
               <div class="field">
+                <label for="challengers">Challenger key hashes</label>
+                <input id="challengers" required aria-describedby="challengers-hint" autocomplete="off" spellcheck="false" />
+                <p id="challengers-hint" class="hint">Enter comma-separated key hashes from separate wallets authorized to dispute a confirmed claim.</p>
+              </div>
+              <div class="field">
+                <label for="challengeThreshold">Challenger threshold</label>
+                <input type="number" id="challengeThreshold" value="1" min="1" required />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
                 <label for="seedTxHash">Seed UTxO tx hash</label>
                 <input id="seedTxHash" aria-describedby="seedTxHash-hint" autocomplete="off" spellcheck="false" />
-                <p class="hint" id="seedTxHash-hint">Only needed to Register.</p>
+                <p class="hint" id="seedTxHash-hint">Use the original seed reference when loading an existing instance.</p>
               </div>
               <div class="field">
                 <label for="seedIndex">Seed UTxO index</label>
@@ -158,7 +170,9 @@
 
         <div class="status-column">
           <section class="panel" aria-labelledby="status-heading">
-            <h2 id="status-heading">Status</h2>
+            <h2 id="status-heading">Last observed asset state</h2>
+            <output id="asset-state" aria-label="Last observed asset state">Awaiting ledger read</output>
+            <h3>Operation status</h3>
             <div id="status" role="status">Not connected.</div>
             <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
             <h3 id="operations-heading">Submitted transactions</h3>

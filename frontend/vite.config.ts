@@ -15,7 +15,7 @@ export default defineConfig({
   // polyfills plugin's virtual shims) -- resolving through the symlink keeps
   // everything in this project's one dependency graph.
   resolve: { preserveSymlinks: true },
-  // A three-page static site (landing, product demo, independent verifier).
+  // Multi-page static site.
   // Vite's default build only processes the root index.html; without this,
   // `vite build` would silently drop app.html and verify.html from dist/.
   build: {
@@ -32,6 +32,7 @@ export default defineConfig({
         index: resolveHere("index.html"),
         app: resolveHere("app.html"),
         verify: resolveHere("verify.html"),
+        questions: resolveHere("questions.html"),
       },
     },
   },
