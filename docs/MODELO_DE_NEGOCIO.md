@@ -90,12 +90,21 @@ flowchart LR
 
 ## 4. Segmentos de clientes y propuesta de valor
 
+Cuatro grupos se benefician de RIFT. Uno solo es el comprador: quien se da
+de alta y paga es el responsable de riesgo, operaciones o producto de una
+plataforma de tokenización, porque perder credibilidad sobre sus propios
+tokens es *su* problema a resolver. Prestamistas, attestadores e inversores
+se benefician de que ese estado exista, pero ninguno tiene un motivo propio
+para ser quien registra un activo y paga por eso — confundir "quién se
+beneficia" con "quién compra" es cómo un pitch acotado termina siendo
+cuatro pitches vagos.
+
 | Segmento | Su problema | Qué le da RIFT |
 |---|---|---|
-| **Plataformas de tokenización** (primero inmobiliario) | Sus tokens pierden credibilidad si no reflejan lo que le pasa al activo | Un estado estándar y auditable para cada activo que emiten |
-| **Prestamistas y protocolos DeFi** que aceptan RWA como garantía | No ven el daño físico y tienen que confiar en un operador | Un estado que su contrato puede consultar: sin `ACTIVE`, no hay operación |
-| **Attestadores** (inspectores, peritos, liquidadores) | Sus informes quedan en PDFs sobre los que nadie puede actuar automáticamente | Trabajo pago cuya firma tiene un efecto directo y registrado on-chain |
-| **Inversores / tenedores** | No pueden verificar cómo se tomó una decisión sobre el activo | Un rastro público: quién reclamó, con qué evidencia, quién confirmó y cuándo |
+| **Plataformas de tokenización** (primero inmobiliario) -- **el comprador** | Sus tokens pierden credibilidad si no reflejan lo que le pasa al activo | Un estado estándar y auditable para cada activo que emiten |
+| Prestamistas y protocolos DeFi que aceptan RWA como garantía | No ven el daño físico y tienen que confiar en un operador | Un estado que su contrato puede consultar: sin `ACTIVE`, no hay operación |
+| Attestadores (inspectores, peritos, liquidadores) | Sus informes quedan en PDFs sobre los que nadie puede actuar automáticamente | Trabajo pago cuya firma tiene un efecto directo y registrado on-chain |
+| Inversores / tenedores | No pueden verificar cómo se tomó una decisión sobre el activo | Un rastro público: quién reclamó, con qué evidencia, quién confirmó y cuándo |
 
 ## 5. Hipótesis de ingresos
 
@@ -128,6 +137,35 @@ attestador, probablemente cobrado a la plataforma en el registro (donde ya
 absorbe aranceles de listado del 3-10%) en vez de por determinación al
 dueño del activo. Nada de esto es precio validado — es un ejercicio de
 referencia con aranceles comparables, no demanda probada con clientes.
+
+**Escenario ilustrativo, no una proyección.** Una suscripción plana por
+activo al momento del registro muestra la forma del ingreso, no un número
+validado:
+
+| Activos gestionados | A US$2/activo/mes | Ingreso anual |
+|---:|---:|---:|
+| 1.000 | US$2.000/mes | US$24.000 |
+| 10.000 | US$20.000/mes | US$240.000 |
+| 50.000 | US$100.000/mes | US$1.200.000 |
+| 100.000 | US$200.000/mes | US$2.400.000 |
+
+Esto es facturación bruta hipotética, no una proyección: el precio, los
+costos y la disposición a pagar real siguen sin validar (§9). Tendría que
+justificar su lugar con el servicio continuo alrededor del protocolo
+abierto -- monitoreo, notificaciones, gestión del conjunto de attestadores,
+manejo documental, soporte y mantenimiento de integraciones -- no solo con
+el arancel por activo.
+
+**La objeción obvia, respondida.** Si el estado de RIFT es público en
+Cardano, ¿por qué alguien pagaría por leerlo? No lo haría -- y no es para
+eso que sirve el arancel. Nadie paga por *consultar* el estado de un activo
+RIFT; cualquiera puede, gratis, como hace `scripts/verify-preprod.mjs`. El
+arancel es por *registrar y operar* un activo contra el protocolo: llevar
+la relación con el attestador, mantener en orden la evidencia y los
+documentos, sostener la configuración de quorum/challengers, y ser la
+integración a la que realmente apunta el contrato de un prestamista. La
+oportunidad comercial está en la capa de servicio alrededor de un
+protocolo abierto, no en el acceso a lo que ese protocolo produce.
 
 ## 6. Por qué Cardano, y por qué on-chain
 

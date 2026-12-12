@@ -84,12 +84,20 @@ flowchart LR
 
 ## 4. Customer segments and value proposition
 
+Four groups benefit from RIFT. Only one of them is the buyer: a
+tokenization platform's risk, operations or product lead is who signs up
+and pays, because losing credibility on their own tokens is *their*
+problem to solve. Lenders, attesters and investors benefit from the same
+state existing, but none of them has a reason to be the one who registers
+an asset and pays for it -- confusing "who benefits" with "who buys" is
+how a narrow pitch turns into four vague ones.
+
 | Segment | Their problem | What RIFT gives them |
 |---|---|---|
-| **Tokenization platforms** (real estate first) | Their tokens lose credibility if they can't reflect what happens to the asset | A standard, auditable state for every asset they issue |
-| **Lenders and DeFi protocols** accepting RWA collateral | They can't see physical damage and must trust an operator | A state their contract can check: no `ACTIVE`, no operation |
-| **Attesters** (inspectors, surveyors, adjusters) | Their reports live in PDFs nobody can act on automatically | Paid work whose signature has a direct, recorded on-chain effect |
-| **Investors / token holders** | They can't verify how a decision about the asset was made | A public trail: who claimed, against which evidence, who confirmed, when |
+| **Tokenization platforms** (real estate first) -- **the buyer** | Their tokens lose credibility if they can't reflect what happens to the asset | A standard, auditable state for every asset they issue |
+| Lenders and DeFi protocols accepting RWA collateral | They can't see physical damage and must trust an operator | A state their contract can check: no `ACTIVE`, no operation |
+| Attesters (inspectors, surveyors, adjusters) | Their reports live in PDFs nobody can act on automatically | Paid work whose signature has a direct, recorded on-chain effect |
+| Investors / token holders | They can't verify how a decision about the asset was made | A public trail: who claimed, against which evidence, who confirmed, when |
 
 ## 5. Revenue hypotheses
 
@@ -119,6 +127,32 @@ of the attester's inspection cost, likely charged to the platform at
 registration (where it is already absorbing 3-10% listing fees) rather than
 per-determination to the asset owner. None of this is validated pricing --
 it is a sizing exercise from comparable fees, not customer-tested demand.
+
+**Illustrative scenario, not a forecast.** A flat per-asset subscription at
+registration shows the shape of the revenue, not a validated number:
+
+| Assets under management | At US$2/asset/month | Annual revenue |
+|---:|---:|---:|
+| 1,000 | US$2,000/mo | US$24,000 |
+| 10,000 | US$20,000/mo | US$240,000 |
+| 50,000 | US$100,000/mo | US$1,200,000 |
+| 100,000 | US$200,000/mo | US$2,400,000 |
+
+This is hypothetical gross revenue, not a forecast: price, costs and actual
+willingness to pay are still unvalidated (§9). It would have to earn its
+keep through the ongoing service around the open protocol -- monitoring,
+notifications, attester-pool management, document handling, support and
+integration maintenance -- not from the per-asset fee alone.
+
+**The obvious objection, answered.** If RIFT's state is public on Cardano,
+why would anyone pay to read it? They wouldn't -- and that is not what the
+fee is for. Nobody pays to *query* a RIFT asset's state; anyone can, for
+free, the way `scripts/verify-preprod.mjs` does. The fee is for
+*registering and operating* an asset against the protocol: running the
+attester relationship, keeping evidence and documents in order, carrying
+the quorum/challenger setup, and being the integration a lender's contract
+actually points at. The commercial opportunity is the service layer around
+an open protocol, not access to the protocol's output.
 
 ## 6. Why on Cardano, and why on-chain at all
 

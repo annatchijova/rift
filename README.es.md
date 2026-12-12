@@ -6,10 +6,15 @@
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
-RIFT es una capa de estado on-chain para activos del mundo real tokenizados.
-Los protocolos financieros pueden comprobar si un activo está `ACTIVE` antes
-de operar, y el validador bloquea la operación cuando una determinación
-autorizada queda confirmada en Cardano.
+**El edificio se incendió. Su token sigue cotizando.**
+
+¿Qué pasa cuando un activo del mundo real deja de ser lo que su token
+representa? RIFT permite que los protocolos financieros hagan valer un
+cambio en la condición de un activo del mundo real, autorizado de forma
+independiente. Los protocolos financieros pueden comprobar si un activo
+está `ACTIVE` antes de operar, y el validador bloquea la operación en el
+momento en que el reclamo de un attestador pone el activo en revisión --
+no recién cuando queda confirmado.
 
 El nombre completo es **Real-world Integrity & Financial Transitions**.
 
@@ -20,15 +25,18 @@ El nombre completo es **Real-world Integrity & Financial Transitions**.
 
 > ## [Leé el modelo de negocio →](docs/MODELO_DE_NEGOCIO.md)
 >
-> **RIFT es una capa de estado para activos del mundo real tokenizados.** Las
-> plataformas registran activos, attestadores matriculados firman
-> determinaciones, y los prestamistas consultan un estado verificado antes de
-> operar. Ingresos propuestos: un arancel por activo registrado y por
-> determinación completada, compartido con los attestadores.
+> **RIFT es infraestructura de gestión de riesgo para activos del mundo real
+> tokenizados.** El comprador es el responsable de riesgo, operaciones o
+> producto de una plataforma de tokenización: sus tokens pierden
+> credibilidad en cuanto el activo subyacente cambia y el token no. Los
+> attestadores matriculados firman determinaciones, y los prestamistas
+> consultan un estado verificado antes de operar. Ingresos propuestos: un
+> arancel por activo registrado y por determinación completada, compartido
+> con los attestadores.
 
 | Quién | Su problema | Qué le da RIFT |
 |---|---|---|
-| Plataformas de tokenización | Los tokens no reflejan lo que le pasa al activo | Un estado auditable para cada activo |
+| **Plataformas de tokenización -- el comprador** | Los tokens no reflejan lo que le pasa al activo | Un estado auditable para cada activo |
 | Prestamistas y protocolos DeFi | No ven el daño físico | Un estado que su contrato verifica: sin `ACTIVE`, no hay operación |
 | Attestadores (inspectores, peritos) | Informes sobre los que nadie puede actuar automáticamente | Firmas pagas con un efecto registrado on-chain |
 | Inversores | No ven cómo se tomaron las decisiones | Un rastro público de quién reclamó, con qué evidencia y quién confirmó |

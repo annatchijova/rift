@@ -6,10 +6,14 @@
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
-RIFT is an on-chain state layer for tokenized real-world assets. Financial
-protocols can check whether an asset is `ACTIVE` before they act, and the
-validator blocks the operation after an authorized determination is confirmed
-on Cardano.
+**The building burned down. Its token is still trading.**
+
+What happens when a real-world asset stops being what its token represents?
+RIFT lets financial protocols enforce an independently authorized change in
+a real-world asset's condition. Financial protocols can check whether an
+asset is `ACTIVE` before they act, and the validator blocks the operation
+the moment an attester's claim puts the asset under review -- not only once
+it is confirmed.
 
 The name stands for **Real-world Integrity & Financial Transitions**.
 
@@ -20,14 +24,16 @@ The name stands for **Real-world Integrity & Financial Transitions**.
 
 > ## [Read the business model →](docs/BUSINESS_MODEL.md)
 >
-> **RIFT is a state layer for tokenized real-world assets.** Platforms
-> register assets, licensed attesters sign determinations, and lenders read a
-> verified state before they act. Proposed revenue: a fee per registered
+> **RIFT is infrastructure for managing risk on tokenized real-world assets.**
+> The buyer is a tokenization platform's risk, operations or product lead:
+> their tokens lose credibility the moment the underlying asset changes and
+> the token doesn't. Licensed attesters sign determinations, and lenders read
+> a verified state before they act. Proposed revenue: a fee per registered
 > asset and per completed determination, shared with the attesters.
 
 | Who | Their problem | What RIFT gives them |
 |---|---|---|
-| Tokenization platforms | Tokens can't reflect what happens to the asset | An auditable state for every asset |
+| **Tokenization platforms -- the buyer** | Tokens can't reflect what happens to the asset | An auditable state for every asset |
 | Lenders and DeFi protocols | Can't see physical damage | A state their contract checks: no `ACTIVE`, no operation |
 | Attesters (inspectors, surveyors) | Reports nobody can act on automatically | Paid signatures with a recorded on-chain effect |
 | Investors | Can't see how decisions were made | A public trail of who claimed, with what evidence, who confirmed |
