@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Independent verifier | RIFT</title>
+    <meta
+      name="description"
+      content="Read a RIFT asset's state straight from the Cardano preprod ledger and decode its datum by hand, without the RIFT off-chain library or any wallet."
+    />
+    <meta name="theme-color" content="#0a1633" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32">
+            <path d="M7 22 16 10l9 12" fill="none" stroke="#c5cfe8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="7" cy="22" r="3" fill="#ffffff" />
+            <circle cx="16" cy="10" r="3" fill="#ffffff" />
+            <circle cx="25" cy="22" r="3" fill="#6f93ff" />
+          </svg>
+          RIFT
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./app.html">Product demo</a></li>
+            <li><a href="./verify.html" aria-current="page">Verifier</a></li>
+            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-intro">
+        <div class="container">
+          <p class="eyebrow">Cardano preprod</p>
+          <h1>Independent verifier</h1>
+          <p class="lede">
+            This page imports no code from RIFT's own off-chain library and needs no wallet.
+            It talks to a Blockfrost-compatible endpoint directly and decodes the inline
+            datum's CBOR bytes by hand against the fixed <code>RiftDatum</code> shape in
+            <code>rift.ak</code>, so you do not have to trust this codebase to know an
+            asset's real state &mdash; only the ledger and the decoder you can read below.
+            Command-line equivalent: <code>scripts/verify-preprod.mjs</code> in the repo.
+          </p>
+        </div>
+      </div>
+
+      <div class="container app-layout">
+        <div>
+          <section class="panel" aria-labelledby="step-check">
+            <h2 id="step-check"><span class="step-number" aria-hidden="true">1</span>Check an asset</h2>
+
+            <p class="muted">Load one of the two instances deployed for this entry, or enter your own.</p>
+            <div class="button-row">
+              <button id="preset-house-001" type="button">RIFT-HOUSE-001 (1h window)</button>
+              <button id="preset-house-demo" type="button">RIFT-HOUSE-DEMO (90s window)</button>
+            </div>
+
+            <form id="verify-form" novalidate>
+              <div class="field">
+                <label for="provider">Provider key (preprod)</label>
+                <input
+                  id="provider"
+                  aria-describedby="provider-hint"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+                <p class="hint" id="provider-hint">
+                  A Blockfrost project id, or a Blockfrost-compatible base URL (e.g. a Demeter
+                  port). Used only to call that provider from your browser; never stored or
+                  sent anywhere else.
+                </p>
+                <p class="field-error" id="provider-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="address">Script address</label>
+                <input id="address" autocomplete="off" spellcheck="false" />
+                <p class="field-error" id="address-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="unit">Asset unit (policy id + asset name, hex)</label>
+                <input id="unit" autocomplete="off" spellcheck="false" />
+                <p class="field-error" id="unit-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="txHashes">Transaction hashes (optional)</label>
+                <textarea
+                  id="txHashes"
+                  rows="4"
+                  aria-describedby="txHashes-hint"
+                  autocomplete="off"
+                  spellcheck="false"
+                ></textarea>
+                <p class="hint" id="txHashes-hint">
+                  One per line (or comma-separated). Each is looked up and reported with its
+                  block, slot and <code>valid_contract</code> status.
+                </p>
+                <p class="field-error" id="txHashes-error" hidden></p>
+              </div>
+
+              <div class="button-row">
+                <button id="verify-submit" type="submit" class="btn-primary">Verify</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <div class="status-column">
+          <section class="panel" aria-labelledby="status-heading">
+            <h2 id="status-heading">Result</h2>
+            <div id="verify-status" class="verdict" role="status">
+              <p class="verdict-label">Enter an address and unit, then Verify.</p>
+            </div>
+            <div id="verify-details"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Specification</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Business model</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/verify/main.ts"></script>
+  </body>
+</html>

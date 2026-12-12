@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product demo | RIFT</title>
+    <meta
+      name="description"
+      content="Drive the RIFT asset state machine on Cardano preprod from the browser with a Lace wallet."
+    />
+    <meta name="theme-color" content="#0a1633" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32">
+            <path d="M7 22 16 10l9 12" fill="none" stroke="#c5cfe8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="7" cy="22" r="3" fill="#ffffff" />
+            <circle cx="16" cy="10" r="3" fill="#ffffff" />
+            <circle cx="25" cy="22" r="3" fill="#6f93ff" />
+          </svg>
+          RIFT
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./app.html" aria-current="page">Product demo</a></li>
+            <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-intro">
+        <div class="container">
+          <p class="eyebrow">Cardano preprod</p>
+          <h1>Product demo</h1>
+          <p class="lede">
+            Drive the RIFT asset state machine with a Lace wallet. Every transaction is built
+            in this page and signed by your wallet. The web demo signs with one wallet, so it
+            runs the quorum with a single signer.
+          </p>
+        </div>
+      </div>
+
+      <div class="container app-layout">
+        <div>
+          <section class="panel" aria-labelledby="step-connect">
+            <h2 id="step-connect"><span class="step-number" aria-hidden="true">1</span>Connect wallet (Lace)</h2>
+            <div class="field">
+              <label for="blockfrostProjectId">Provider key (preprod)</label>
+              <input
+                id="blockfrostProjectId"
+                placeholder="preprod... or https://...blockfrost-m1...host"
+                aria-describedby="blockfrostProjectId-hint"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <p class="hint" id="blockfrostProjectId-hint">
+                A Blockfrost project id, or a Demeter Blockfrost-port URL. It is used only to
+                call that provider from your browser and is not stored by this page.
+              </p>
+            </div>
+            <div class="button-row">
+              <button id="connect" type="button" class="btn-primary">Connect Lace</button>
+            </div>
+            <div id="wallet-info"></div>
+            <div id="network-info">Provider network: Cardano Preprod (not connected)</div>
+          </section>
+
+          <section class="panel" aria-labelledby="step-instance">
+            <h2 id="step-instance"><span class="step-number" aria-hidden="true">2</span>Asset instance</h2>
+            <div class="field-grid">
+              <div class="field">
+                <label for="assetId">Asset id</label>
+                <input id="assetId" value="RIFT-HOUSE-001" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="tokenName">Token name</label>
+                <input id="tokenName" value="RiftHouse001" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="quorumMembers">Quorum members</label>
+              <input id="quorumMembers" aria-describedby="quorumMembers-hint" autocomplete="off" spellcheck="false" />
+              <p class="hint" id="quorumMembers-hint">
+                Comma-separated hex verification-key hashes. Filled with your own key hash on
+                connect if left empty.
+              </p>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="quorumThreshold">Quorum threshold</label>
+                <input id="quorumThreshold" value="1" inputmode="numeric" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="challengeWindow">Challenge window (ms)</label>
+                <input id="challengeWindow" value="3600000" inputmode="numeric" autocomplete="off" />
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="seedTxHash">Seed UTxO tx hash</label>
+                <input id="seedTxHash" aria-describedby="seedTxHash-hint" autocomplete="off" spellcheck="false" />
+                <p class="hint" id="seedTxHash-hint">Only needed to Register.</p>
+              </div>
+              <div class="field">
+                <label for="seedIndex">Seed UTxO index</label>
+                <input id="seedIndex" value="0" inputmode="numeric" autocomplete="off" />
+              </div>
+            </div>
+            <div class="button-row">
+              <button id="refresh" type="button">Load script + current state</button>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="step-actions">
+            <h2 id="step-actions"><span class="step-number" aria-hidden="true">3</span>Actions</h2>
+            <h3 id="actions-asset">Asset</h3>
+            <div class="button-row" role="group" aria-labelledby="actions-asset">
+              <button id="register" type="button">Register (mint, Active)</button>
+              <button id="financialOp" type="button">Request financial operation</button>
+            </div>
+            <h3 id="actions-determination">Determination</h3>
+            <div class="field">
+              <label for="evidenceHash">Evidence hash (for Propose)</label>
+              <input id="evidenceHash" value="ipfs://evidence" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="button-row" role="group" aria-labelledby="actions-determination">
+              <button id="propose" type="button">Propose attestation (-&gt; Impaired)</button>
+              <button id="confirm" type="button">Quorum confirm</button>
+              <button id="dispute" type="button">Dispute (-&gt; Active)</button>
+              <button id="finalize" type="button">Finalize transition</button>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="step-gate">
+            <h2 id="step-gate"><span class="step-number" aria-hidden="true">4</span>Credit gate (composability demo)</h2>
+            <p class="muted">
+              A separate escrow validator that releases a deposit only while the RIFT asset
+              above is Active, read as a reference input. See
+              <a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">spec/credit-gate.md</a>.
+            </p>
+            <p class="muted">Beneficiary is always the connected wallet in this demo.</p>
+            <div class="field">
+              <label for="gateDepositAmount">Deposit amount (lovelace)</label>
+              <input id="gateDepositAmount" value="3000000" inputmode="numeric" autocomplete="off" />
+            </div>
+            <div class="button-row">
+              <button id="gateDeposit" type="button">Deposit escrow</button>
+              <button id="gateRelease" type="button">Release escrow</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="status-column">
+          <section class="panel" aria-labelledby="status-heading">
+            <h2 id="status-heading">Status</h2>
+            <div id="status" role="status">Not connected.</div>
+            <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
+            <h3 id="operations-heading">Submitted transactions</h3>
+            <ul id="operations" aria-labelledby="operations-heading"></ul>
+            <p class="hint">
+              "Submitted" is not "confirmed". Check a transaction against the ledger with the
+              <a href="./verify.html">independent verifier</a> before treating it as final.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Specification</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Business model</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

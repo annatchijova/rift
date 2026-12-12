@@ -3,110 +3,210 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RIFT</title>
-    <style>
-      :root { color-scheme: light dark; }
-      body {
-        font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
-        max-width: 720px;
-        margin: 2rem auto;
-        padding: 0 1rem;
-        line-height: 1.5;
-      }
-      h1 { margin-bottom: 0; }
-      .tagline { opacity: 0.7; margin-top: 0.25rem; }
-      fieldset { margin-bottom: 1.25rem; border-radius: 8px; }
-      label { display: block; margin-top: 0.5rem; font-size: 0.85rem; }
-      input { width: 100%; box-sizing: border-box; padding: 0.35rem; font-family: inherit; }
-      button {
-        margin: 0.25rem 0.5rem 0.25rem 0;
-        padding: 0.5rem 0.9rem;
-        font-family: inherit;
-        cursor: pointer;
-      }
-      #status { white-space: pre-wrap; border: 1px solid currentColor; border-radius: 8px; padding: 0.75rem; min-height: 3rem; }
-      #wallet-info { white-space: pre-wrap; font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.85; }
-      #network-info { white-space: pre-wrap; font-size: 0.85rem; margin-top: 0.5rem; }
-      #operations { overflow-wrap: anywhere; padding-left: 1.25rem; }
-      .ok { color: #1a7f37; }
-      .err { color: #c92a2a; }
-    </style>
+    <title>RIFT: asset state for tokenized real-world assets on Cardano</title>
+    <meta
+      name="description"
+      content="RIFT ties what a financial operation may do with a tokenized real-world asset to that asset's verified physical state. Product demo, independent verifier, business model research and source code."
+    />
+    <meta name="theme-color" content="#0a1633" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <h1>RIFT</h1>
-    <p class="tagline">Real-world Integrity &amp; Financial Transitions -- Cardano DevX Hackathon 2026</p>
+    <a class="skip-link" href="#main">Skip to main content</a>
 
-    <fieldset>
-      <legend>1. Connect wallet (Lace)</legend>
-      <button id="connect">Connect Lace</button>
-      <div id="wallet-info"></div>
-      <div id="network-info">Provider network: Cardano Preprod (not connected)</div>
-    </fieldset>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32">
+            <path d="M7 22 16 10l9 12" fill="none" stroke="#c5cfe8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="7" cy="22" r="3" fill="#ffffff" />
+            <circle cx="16" cy="10" r="3" fill="#ffffff" />
+            <circle cx="25" cy="22" r="3" fill="#6f93ff" />
+          </svg>
+          RIFT
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="./index.html" aria-current="page">Overview</a></li>
+            <li><a href="./app.html">Product demo</a></li>
+            <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
 
-    <fieldset>
-      <legend>2. Asset instance</legend>
-      <label>Blockfrost project id, OR a Demeter Blockfrost-port URL (preprod)
-        <input id="blockfrostProjectId" placeholder="preprod... or https://...blockfrost-m1...host" />
-      </label>
-      <label>Asset id
-        <input id="assetId" value="RIFT-HOUSE-001" />
-      </label>
-      <label>Token name
-        <input id="tokenName" value="RiftHouse001" />
-      </label>
-      <label>Quorum members (comma-separated hex verification-key hashes)
-        <input id="quorumMembers" />
-      </label>
-      <label>Quorum threshold
-        <input id="quorumThreshold" value="1" />
-      </label>
-      <label>Challenge window (ms)
-        <input id="challengeWindow" value="3600000" />
-      </label>
-      <label>Seed UTxO tx hash (only needed to Register)
-        <input id="seedTxHash" />
-      </label>
-      <label>Seed UTxO index
-        <input id="seedIndex" value="0" />
-      </label>
-      <button id="refresh">Load script + current state</button>
-    </fieldset>
+    <main id="main">
+      <div class="hero">
+        <div class="container">
+          <p class="eyebrow">Real-world Integrity &amp; Financial Transitions</p>
+          <h1>The state of a real-world asset, enforced on Cardano.</h1>
+          <p class="lede">
+            RIFT ties what a financial operation may do with a tokenized real-world asset
+            (a house, in the demo) to that asset's verified physical state.
+          </p>
+          <blockquote>
+            The chain never decides what happened in the world. It decides what follows once an
+            authorized determination says what happened.
+          </blockquote>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./app.html">Open the product demo</a>
+            <a class="btn btn-ghost" href="./verify.html">Verify a deployed asset</a>
+          </div>
+        </div>
+      </div>
 
-    <fieldset>
-      <legend>3. Actions</legend>
-      <button id="register">Register (mint, Active)</button>
-      <button id="financialOp">Request financial operation</button>
-      <br />
-      <label>Evidence hash (for Propose)
-        <input id="evidenceHash" value="ipfs://evidence" />
-      </label>
-      <button id="propose">Propose attestation (-&gt; Impaired)</button>
-      <button id="confirm">Quorum confirm</button>
-      <button id="dispute">Dispute (-&gt; Active)</button>
-      <button id="finalize">Finalize transition</button>
-    </fieldset>
+      <section aria-labelledby="explore-heading">
+        <div class="container">
+          <h2 id="explore-heading">Explore RIFT</h2>
+          <ul class="card-grid">
+            <li>
+              <div class="card">
+                <h3><a href="./app.html">Product demo</a></h3>
+                <p>
+                  Connect a Lace wallet and drive the asset state machine from the browser:
+                  register, propose, confirm, dispute, finalize, and the credit-gate escrow.
+                </p>
+                <p class="card-meta">Cardano preprod. Needs a Lace wallet and a provider key.</p>
+              </div>
+            </li>
+            <li>
+              <div class="card">
+                <h3><a href="./verify.html">Independent verifier</a></h3>
+                <p>
+                  Read a deployed asset's state straight from the ledger and decode its datum
+                  by hand, without the RIFT library or any wallet.
+                </p>
+                <p class="card-meta">Cardano preprod. Needs a provider key only.</p>
+              </div>
+            </li>
+            <li>
+              <div class="card">
+                <h3><a href="./docs/rift-business-model-research.pdf">Business model research</a></h3>
+                <p>
+                  Each hypothesis of the proposed business model checked against sourced data
+                  from analogous markets: what holds, what needs correction, and what is not
+                  validated.
+                </p>
+                <p class="card-meta">PDF, 11 pages, 83 KB. Not legal or financial advice.</p>
+              </div>
+            </li>
+            <li>
+              <div class="card">
+                <h3><a href="https://github.com/annatchijova/rift">Source code on GitHub</a></h3>
+                <p>
+                  The Aiken validators, the off-chain library, the tests, the specification
+                  and the record of security review rounds.
+                </p>
+                <p class="card-meta">github.com/annatchijova/rift. Apache-2.0.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <fieldset>
-      <legend>4. Credit gate (composability demo)</legend>
-      <p class="tagline">A separate escrow validator that releases a deposit
-        only while the RIFT asset above is Active, read as a reference input.
-        See <a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">spec/credit-gate.md</a>.</p>
-      <p class="tagline">Beneficiary is always the connected wallet in this demo.</p>
-      <label>Deposit amount (lovelace)
-        <input id="gateDepositAmount" value="3000000" />
-      </label>
-      <button id="gateDeposit">Deposit escrow</button>
-      <button id="gateRelease">Release escrow</button>
-    </fieldset>
+      <section aria-labelledby="how-heading">
+        <div class="container">
+          <h2 id="how-heading">How it works</h2>
+          <p class="lede muted">
+            A house is registered on Cardano as a unique token that carries a state. The state
+            decides whether a financial operation on it is accepted.
+          </p>
+          <ol class="state-strip">
+            <li class="state-active">
+              <span class="state-name">ACTIVE</span>
+              <span class="state-consequence">Financial operation allowed</span>
+              <p>The asset is registered and healthy. An operation on it is accepted.</p>
+            </li>
+            <li class="state-review">
+              <span class="state-name">UNDER_REVIEW</span>
+              <span class="state-consequence">Financial operation refused</span>
+              <p>
+                An authorized attester reports an event with a hash of the evidence. A quorum
+                must confirm it, and then a challenge window opens. During that window the
+                quorum can dispute the claim and return the asset to ACTIVE.
+              </p>
+            </li>
+            <li class="state-impaired">
+              <span class="state-name">IMPAIRED</span>
+              <span class="state-consequence">Financial operation rejected</span>
+              <p>
+                The window closed with no dispute, so the claim is final. The validator
+                rejects the operation it used to accept.
+              </p>
+            </li>
+          </ol>
 
-    <fieldset>
-      <legend>Status</legend>
-      <div id="status">Not connected.</div>
-      <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
-      <h2>Submitted transactions</h2>
-      <ul id="operations"></ul>
-    </fieldset>
+          <h3 id="decides-heading" class="subsection-heading">Who decides what</h3>
+          <div class="table-wrap">
+            <table aria-labelledby="decides-heading">
+              <thead>
+                <tr>
+                  <th scope="col">Question</th>
+                  <th scope="col">Who answers it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Did the event happen (fire, earthquake, occupation, war damage)?</td>
+                  <td>Human attesters, off-chain</td>
+                </tr>
+                <tr>
+                  <td>How many must agree, and how long can it be disputed?</td>
+                  <td>Rules fixed in the contract</td>
+                </tr>
+                <tr>
+                  <td>Once it is settled, what is no longer allowed?</td>
+                  <td>The Cardano validator, deterministically</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-    <script type="module" src="/src/main.ts"></script>
+      <section aria-labelledby="scope-heading">
+        <div class="container">
+          <h2 id="scope-heading">What this is, and what it is not</h2>
+          <ul class="note-list">
+            <li>
+              <strong>Testnet only.</strong> Everything here runs on Cardano preprod. No real
+              asset and no real value is involved.
+            </li>
+            <li>
+              <strong>Single-signer demo quorum.</strong> The contract supports M-of-N signers;
+              the web demo signs with one wallet, so it runs the quorum with a single signer.
+            </li>
+            <li>
+              <strong>No lending product.</strong> The demo shows the gate: an operation accepted
+              while the asset is ACTIVE is rejected once it is IMPAIRED. Lending and mortgages
+              are outside it.
+            </li>
+            <li>
+              <strong>The business model is a proposal.</strong> Revenue lines are hypotheses,
+              not yet priced or validated.
+            </li>
+            <li>
+              <strong>Known open issues are published.</strong> They are listed in
+              <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">section 8 of the specification</a>.
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Specification</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Business model</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
   </body>
 </html>
