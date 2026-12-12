@@ -46,11 +46,52 @@
             authorized determination says what happened.
           </blockquote>
           <div class="cta-row">
-            <a class="btn btn-primary" href="./app.html">Open the product demo</a>
+            <a class="btn btn-primary" href="#escrow-replay">Replay the escrow decision</a>
+            <a class="btn btn-ghost" href="./app.html">Open the product demo</a>
             <a class="btn btn-ghost" href="./verify.html">Verify a deployed asset</a>
           </div>
         </div>
       </div>
+
+      <section aria-labelledby="escrow-replay">
+        <div class="container">
+          <h2 id="escrow-replay">One house, two escrow withdrawals</h2>
+          <p class="lede">The first withdrawal succeeded. By the second attempt, the house
+            was marked impaired and the same contract blocked the payout.</p>
+          <p>Replay of RIFT-HOUSE-DEMO on Cardano preprod, December 11, 2026.
+            Open each step to inspect the evidence.</p>
+          <ol class="state-strip">
+            <li class="state-active">
+              <strong>Active · First deposit released</strong>
+              <details open>
+                <summary>Inspect the payout</summary>
+                <p>The escrow contract read the house's active state and released the
+                  first deposit to its beneficiary.</p>
+                <a href="https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b">View the confirmed withdrawal</a>
+              </details>
+            </li>
+            <li class="state-review">
+              <strong>Under review · Withdrawals paused</strong>
+              <details>
+                <summary>Inspect the claim</summary>
+                <p>An authorized attester filed a claim. The quorum then confirmed it,
+                  opening a 90-second challenge window.</p>
+                <a href="https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7">View the quorum confirmation</a>
+              </details>
+            </li>
+            <li class="state-impaired">
+              <strong>Impaired · Second withdrawal blocked</strong>
+              <details>
+                <summary>Inspect the rejection</summary>
+                <p>After <a href="https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23">finalization</a>,
+                  the escrow received a <a href="https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235">second deposit</a>.
+                  Script evaluation rejected its withdrawal before submission.</p>
+                <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11">Read the recorded evaluation failure</a>
+              </details>
+            </li>
+          </ol>
+        </div>
+      </section>
 
       <section aria-labelledby="explore-heading">
         <div class="container">
