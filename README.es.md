@@ -4,9 +4,12 @@
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
-**Real-world Integrity & Financial Transitions.** RIFT ata lo que una
-operación financiera puede hacer con un activo del mundo real tokenizado (una
-casa, en la demo) al estado físico verificado de ese activo.
+RIFT es una capa de estado on-chain para activos del mundo real tokenizados.
+Los protocolos financieros pueden comprobar si un activo está `ACTIVE` antes
+de operar, y el validador bloquea la operación cuando una determinación
+autorizada queda confirmada en Cardano.
+
+El nombre completo es **Real-world Integrity & Financial Transitions**.
 
 > La cadena nunca decide qué pasó en el mundo. Decide qué se sigue una vez que
 > una determinación autorizada dice qué pasó.
