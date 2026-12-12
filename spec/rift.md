@@ -287,6 +287,13 @@ retain the rules of their original policy (R2-6).
   requires an agreed format and independently checked content (see §3.1).
 - **F5. `Impaired` is terminal in the demo.** Any recovery transition needs a
   separate decision on who can authorize it and under which conditions.
+- **F6. No automatic timeout if the quorum never acts.** `QuorumConfirm`
+  requires `threshold` signatures; so does `Dispute`, including to withdraw
+  an unconfirmed proposal. If the quorum never reaches threshold for
+  either, the asset stays `UnderReview` (financial operations refused)
+  indefinitely, with no abstain/expiry path back to `Active`. Raised by an
+  external reviewer; confirmed by reading the validator, not yet
+  exercised by a test.
 - **R2-2. A member can repeatedly re-propose after withdrawal.** An Aiken
   evaluator PoC accepted the sequence “quorum withdraws, same member proposes
   again”; the quorum can withdraw each instance, but each repeat re-locks the
