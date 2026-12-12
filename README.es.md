@@ -87,13 +87,38 @@ stateDiagram-v2
   [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings) (en
   inglés).
 
-## Probalo
+## Para empezar
+
+Prerequisitos: [Node.js](https://nodejs.org) 20+,
+[`just`](https://github.com/casey/just#installation), y
+[Aiken](https://aiken-lang.org/installation-instructions) v1.1.24 (hace
+falta solo para recompilar la parte on-chain -- el blueprint compilado ya
+está commiteado, ver el atajo abajo).
 
 ```bash
+git clone https://github.com/annatchijova/rift.git
+cd rift
 just build              # compila el contrato y el TypeScript
 just test               # todos los tests; el end-to-end en devnet necesita yaci-devkit
 just frontend           # demo web contra preprod con una wallet Lace
 ```
+
+**¿Solo querés correr el frontend, sin tener Aiken instalado?** El
+blueprint compilado (`blueprint/plutus.json`) ya está commiteado, así que
+podés saltear por completo el build on-chain:
+
+```bash
+npm install --prefix off-chain && npm run build --prefix off-chain
+npm install --prefix frontend && npm run dev --prefix frontend
+```
+
+Después abrí la URL que imprime Vite (típicamente `http://localhost:5173`),
+o usá la copia alojada que está más abajo -- de cualquier forma vas a
+necesitar tu propia clave de proveedor para preprod y una wallet Lace para
+manejar la demo (ver abajo); la sección estática "Live on preprod" de la
+portada no necesita ninguna de las dos.
+
+## Probalo
 
 La demo web te pide un project id de Blockfrost para preprod en la misma
 página; no hay ninguna clave guardada en el repo.

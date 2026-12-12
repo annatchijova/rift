@@ -84,13 +84,36 @@ stateDiagram-v2
   with one wallet, so it runs the quorum with a single signer.
 - **Known open issues:** listed in [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).
 
-## Try it
+## Getting started
+
+Prerequisites: [Node.js](https://nodejs.org) 20+, [`just`](https://github.com/casey/just#installation),
+and [Aiken](https://aiken-lang.org/installation-instructions) v1.1.24 (only
+needed to rebuild the on-chain component -- the compiled blueprint is
+already committed, see the shortcut below).
 
 ```bash
+git clone https://github.com/annatchijova/rift.git
+cd rift
 just build              # compile the contract and the TypeScript
 just test               # all tests; the devnet end-to-end run needs yaci-devkit
 just frontend           # web demo against preprod with a Lace wallet
 ```
+
+**Just want to run the frontend, no Aiken installed?** The compiled
+blueprint (`blueprint/plutus.json`) is already committed, so you can skip
+the on-chain build entirely:
+
+```bash
+npm install --prefix off-chain && npm run build --prefix off-chain
+npm install --prefix frontend && npm run dev --prefix frontend
+```
+
+Then open the URL Vite prints (typically `http://localhost:5173`), or use
+the hosted copy linked below -- either way you'll need your own preprod
+provider key and a Lace wallet to drive the demo (see below); the static
+"Live on preprod" section on the landing page needs neither.
+
+## Try it
 
 The web demo asks for a preprod provider key in the page — a bare Blockfrost
 project id, or a full Demeter Blockfrost-port URL (create one at
