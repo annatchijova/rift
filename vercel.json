@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm install --prefix off-chain && npm run build --prefix off-chain && npm install --prefix frontend && NODE_OPTIONS=--max-old-space-size=4096 npm run build --prefix frontend",
+  "installCommand": "echo 'install folded into buildCommand (off-chain must build before frontend installs it)'",
+  "outputDirectory": "frontend/dist",
+  "framework": null
+}
