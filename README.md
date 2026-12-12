@@ -115,8 +115,11 @@ provider key and a Lace wallet to drive the demo (see below); the static
 
 ## Try it
 
-The web demo asks for a preprod provider key in the page — a bare Blockfrost
-project id, or a full Demeter Blockfrost-port URL (create one at
+`just frontend` opens the landing page; click through to **Product demo**
+(`/app.html`) to drive the state machine, or **Verifier** (`/verify.html`)
+to read chain state directly. Both ask for a preprod provider key in the
+page — a bare Blockfrost project id, or a full Demeter Blockfrost-port URL
+(create one at
 [console.demeter.run](https://console.demeter.run), network preprod, since
 Blockfrost stopped accepting new accounts and closes its preprod API on
 2026-12-30). No key is ever hardcoded or stored in the repo.

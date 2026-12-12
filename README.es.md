@@ -120,8 +120,11 @@ portada no necesita ninguna de las dos.
 
 ## Probalo
 
-La demo web te pide un project id de Blockfrost para preprod en la misma
-página; no hay ninguna clave guardada en el repo.
+`just frontend` abre la portada; desde ahí entrá a **Product demo**
+(`/app.html`) para manejar la máquina de estados, o a **Verifier**
+(`/verify.html`) para leer el estado de la cadena directo. Las dos te piden
+un project id de Blockfrost para preprod en la misma página; no hay
+ninguna clave guardada en el repo.
 
 El popup de confirmación de Lace a veces abre en una ventana de Chrome
 separada en lugar de flotar sobre la página -- si parece desaparecer después

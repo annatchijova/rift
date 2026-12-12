@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | `on-chain/` | Aiken v1.1.24, Plutus V3 | `rift_asset` multivalidator (mint + spend); produces the blueprint |
 | `off-chain/` | TypeScript, MeshJS | `RiftContract` transaction builders, datum codec, CLI |
-| `frontend/` | Vite, vanilla TS, CIP-30 | Browser demo against preprod |
+| `frontend/` | Vite, vanilla TS, CIP-30 | Three-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`) |
 | `devnet/` | Yaci DevKit | Throwaway local chain for integration tests |
 | `spec/` | Markdown | Specification the code is reviewed against |
 | `docs/` | Markdown | This document; AI authority matrix (`TOOLS.md`) |
@@ -82,6 +82,9 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 
 ```
 .
+├── .github
+│   └── workflows
+│       └── ci.yml
 ├── blueprint
 │   ├── .gitkeep
 │   └── plutus.json
@@ -96,20 +99,34 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   ├── AI_ASSISTANCE.es.md
 │   ├── AI_ASSISTANCE.md
 │   ├── BUSINESS_MODEL.md
+│   ├── JUDGE.md
 │   ├── MODELO_DE_NEGOCIO.md
 │   ├── RED_TEAM_ROUNDS.md
 │   ├── TECHNICAL.md
 │   └── TOOLS.md
 ├── frontend
+│   ├── public
+│   │   ├── docs
+│   │   │   └── rift-business-model-research.pdf
+│   │   └── favicon.svg
 │   ├── src
+│   │   ├── verify
+│   │   │   ├── cbor.ts
+│   │   │   ├── ledger.ts
+│   │   │   ├── main.ts
+│   │   │   ├── page.ts
+│   │   │   └── rift-datum.ts
 │   │   ├── main.ts
+│   │   ├── styles.css
 │   │   └── vite-env.d.ts
 │   ├── .env.example
 │   ├── Justfile
+│   ├── app.html
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── tsconfig.json
+│   ├── verify.html
 │   └── vite.config.ts
 ├── off-chain
 │   ├── scripts
@@ -150,8 +167,37 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 ├── Justfile
 ├── LICENSE
 ├── README.es.md
-└── README.md
+├── README.md
+└── vercel.json
 ```
+
+### 2.3 The hosted site
+
+Three static pages, one Vite multi-entry build
+(`frontend/vite.config.ts`), deployed to
+[rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app) via
+`vercel.json` at the repo root:
+
+- **`index.html`** -- landing page. Static only, no script tag: the "Live on
+  preprod" section links every real transaction directly to Cardanoscan, so
+  it needs no wallet and no provider key to prove anything.
+- **`app.html`** -- the product demo (originally the project's only page;
+  moved here when the landing page was added). Needs a Lace wallet and a
+  provider key, same as before.
+- **`verify.html`** -- the independent verifier, also runnable from the
+  terminal as `scripts/verify-preprod.mjs`. Its logic
+  (`frontend/src/verify/{cbor,ledger,rift-datum,page,main}.ts`) imports
+  nothing from `rift-off-chain` or Mesh -- own hand-rolled CBOR reader,
+  own fetch calls to a Blockfrost-compatible endpoint. It compiles to its
+  own ~15 KB JS chunk, entirely separate from `app.html`'s Mesh-heavy
+  bundle, so visiting the verifier never downloads the wallet/transaction-
+  building code at all.
+
+No preprod provider key is baked into the hosted build or into
+`vercel.json`: both `app.html` and `verify.html` ask for one in the page.
+Baking a real key into a public production bundle would expose it (and
+whatever it's rate-limited or billed against) to anyone who opens the
+site.
 
 ### 2.2 Security review
 
@@ -361,6 +407,12 @@ just clean                      # remove artifacts and blueprint/plutus.json
 just -f devnet/Justfile dev     # persistent devnet, writes INDEXER_URL to .env
 just frontend                   # browser demo
 ```
+
+**Hosting:** `vercel.json` at the repo root builds `off-chain` then
+`frontend` in that order (Vercel's default single-directory build is not
+enough, since `frontend` depends on `rift-off-chain` as a local `file:`
+package that must already be built) and deploys `frontend/dist` as a
+three-page static site -- see §2.3.
 
 ## 9. Scope and known limitations
 
