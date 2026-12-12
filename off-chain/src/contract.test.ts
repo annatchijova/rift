@@ -22,12 +22,20 @@ const SEED_UTXO = {
 
 const MEMBER_A = "00000000000000000000000000000000000000000000000001";
 const MEMBER_B = "00000000000000000000000000000000000000000000000002";
+const CHALLENGER_X = "00000000000000000000000000000000000000000000000004";
+const CHALLENGER_Y = "00000000000000000000000000000000000000000000000005";
 
 const TEST_PARAMS: RiftAssetParams = {
   seedUtxo: SEED_UTXO,
   assetId: "RIFT-HOUSE-001",
   tokenName: "rift-house-001",
-  quorum: { members: [MEMBER_A, MEMBER_B], threshold: 2, challengeWindowMs: 3_600_000 },
+  quorum: {
+    members: [MEMBER_A, MEMBER_B],
+    threshold: 2,
+    challengers: [CHALLENGER_X, CHALLENGER_Y],
+    challengeThreshold: 2,
+    challengeWindowMs: 3_600_000,
+  },
 };
 
 describe("RIFT off-chain", () => {

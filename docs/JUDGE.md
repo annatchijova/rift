@@ -74,12 +74,15 @@ provider key.
   keeping the state NFT) and `R2-3` (an empty evidence hash could reach
   confirmation) -- see the tests named in [`spec/rift.md`
   §8](../spec/rift.md#8-known-limitations-and-open-findings).
-- Open findings are published, not hidden, with a next-priority call made
-  explicit: `F3` (no independent challenger -- the same quorum confirms
-  and disputes) is flagged as the one to close first, with a concrete
+- `F3` (no independent challenger -- the same quorum confirmed and
+  disputed) was flagged as the one to close first, with a concrete
   precedent (the March 2025 UMA/Polymarket $7M mis-resolution) cited as
-  the reason -- [`docs/BUSINESS_MODEL.md`
-  §8](BUSINESS_MODEL.md#8-risks).
+  the reason, and is now resolved: `rift_asset` takes a separate
+  `challengers`/`challenge_threshold` pair, deliberately disjoint from
+  `members`/`threshold`, and `Dispute` requires it to reverse a confirmed
+  claim -- [`spec/rift.md`
+  §8](../spec/rift.md#8-known-limitations-and-open-findings),
+  [`docs/BUSINESS_MODEL.md` §8](BUSINESS_MODEL.md#8-risks).
 - A real bug found *while building*, not injected for the hackathon: a
   frontend "submitted" transaction that never actually confirmed on-chain
   (dropped from mempool), caught by re-polling the ledger instead of

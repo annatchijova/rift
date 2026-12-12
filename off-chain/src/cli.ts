@@ -21,9 +21,13 @@ import { createRiftContractFromEnv, loadEnv, topupOnDevnet } from "./node.js";
 //   npx tsx src/cli.ts dispute  <assetId> <tokenName> <seedTxHash> <seedIndex>
 //   npx tsx src/cli.ts finalize <assetId> <tokenName> <seedTxHash> <seedIndex>
 //
-// Quorum (members, threshold, challenge window) is read from RIFT_QUORUM_MEMBERS
-// (comma-separated hex verification-key hashes), RIFT_QUORUM_THRESHOLD, and
-// RIFT_CHALLENGE_WINDOW_MS in .env.local -- see .env.example.
+// Quorum (members, threshold, challengers, challenge threshold, challenge
+// window) is read from RIFT_QUORUM_MEMBERS (comma-separated hex
+// verification-key hashes), RIFT_QUORUM_THRESHOLD, RIFT_CHALLENGERS,
+// RIFT_CHALLENGE_THRESHOLD, and RIFT_CHALLENGE_WINDOW_MS in .env.local --
+// see .env.example. `members` and `challengers` are deliberately separate
+// sets: the quorum that confirms a claim is not the quorum authorized to
+// dispute it (spec/rift.md, F3).
 
 function printStatus(): void {
   if (!hasBundledBlueprint()) {
@@ -73,15 +77,20 @@ function requireEnv() {
 function requireQuorum() {
   const membersRaw = (process.env.RIFT_QUORUM_MEMBERS ?? "").trim();
   const thresholdRaw = (process.env.RIFT_QUORUM_THRESHOLD ?? "").trim();
+  const challengersRaw = (process.env.RIFT_CHALLENGERS ?? "").trim();
+  const challengeThresholdRaw = (process.env.RIFT_CHALLENGE_THRESHOLD ?? "").trim();
   const windowRaw = (process.env.RIFT_CHALLENGE_WINDOW_MS ?? "").trim();
-  if (!membersRaw || !thresholdRaw || !windowRaw) {
+  if (!membersRaw || !thresholdRaw || !challengersRaw || !challengeThresholdRaw || !windowRaw) {
     throw new Error(
-      "Missing RIFT_QUORUM_MEMBERS / RIFT_QUORUM_THRESHOLD / RIFT_CHALLENGE_WINDOW_MS. See .env.example.",
+      "Missing RIFT_QUORUM_MEMBERS / RIFT_QUORUM_THRESHOLD / RIFT_CHALLENGERS / " +
+        "RIFT_CHALLENGE_THRESHOLD / RIFT_CHALLENGE_WINDOW_MS. See .env.example.",
     );
   }
   return {
     members: membersRaw.split(",").map((m) => m.trim()),
     threshold: Number(thresholdRaw),
+    challengers: challengersRaw.split(",").map((c) => c.trim()),
+    challengeThreshold: Number(challengeThresholdRaw),
     challengeWindowMs: Number(windowRaw),
   };
 }

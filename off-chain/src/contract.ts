@@ -131,8 +131,18 @@ export type AssetState = "Active" | "UnderReview" | "Impaired";
 export type Quorum = {
   /** Hex-encoded verification-key hashes of the authorized attesters. */
   members: string[];
-  /** Number of member signatures required to confirm or dispute; proposals need one. */
+  /** Number of member signatures required to confirm, or to withdraw an unconfirmed proposal; proposals need one. */
   threshold: number;
+  /**
+   * Hex-encoded verification-key hashes of the independent challengers.
+   * Disjoint from `members` by design: the quorum that confirms a claim is
+   * deliberately not the same quorum authorized to dispute it (spec/rift.md,
+   * F3). Only used once a claim is confirmed -- withdrawing an unconfirmed
+   * proposal still goes through `members`/`threshold`.
+   */
+  challengers: string[];
+  /** Number of challenger signatures required to dispute a confirmed claim. */
+  challengeThreshold: number;
   /** Challenge window, in milliseconds, added to the confirm transaction's validity upper bound. */
   challengeWindowMs: number;
 };
@@ -298,7 +308,7 @@ export class RiftContract {
     this.riftAssetCompiledCode = getBundledValidators().riftAsset;
   }
 
-  /** Apply the six validator parameters, in the blueprint's declared order. */
+  /** Apply the eight validator parameters, in the blueprint's declared order. */
   private riftAssetCbor(params: RiftAssetParams): string {
     return applyParamsToScript(
       this.riftAssetCompiledCode,
@@ -308,6 +318,8 @@ export class RiftContract {
         byteString(stringToHex(params.tokenName)),
         list(params.quorum.members.map((m) => byteString(m))),
         integer(params.quorum.threshold),
+        list(params.quorum.challengers.map((c) => byteString(c))),
+        integer(params.quorum.challengeThreshold),
         integer(params.quorum.challengeWindowMs),
       ],
       "JSON",

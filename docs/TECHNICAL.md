@@ -225,7 +225,7 @@ stateDiagram-v2
     }
 
     PROPOSED --> ACTIVE: Dispute (withdraw)<br/>threshold members sign
-    CONFIRMED --> ACTIVE: Dispute<br/>threshold members sign
+    CONFIRMED --> ACTIVE: Dispute<br/>challenge_threshold challengers sign
     CONFIRMED --> IMPAIRED: FinalizeTransition<br/>anyone, lower bound >= deadline
 
     IMPAIRED --> [*]: terminal in this version
@@ -247,7 +247,9 @@ Fixed at deployment. Changing any of them yields a different script hash.
 | `asset_id` | `ByteArray` | Off-chain identifier, e.g. `RIFT-HOUSE-001` |
 | `token_name` | `AssetName` | Name of the asset NFT |
 | `members` | `List<VerificationKeyHash>` | Authorized attesters |
-| `threshold` | `Int` | Distinct member signatures for quorum actions |
+| `threshold` | `Int` | Distinct member signatures to confirm, or to withdraw an unconfirmed proposal |
+| `challengers` | `List<VerificationKeyHash>` | Independent challengers, disjoint from `members` by design (spec/rift.md, F3) |
+| `challenge_threshold` | `Int` | Distinct challenger signatures to dispute a *confirmed* claim |
 | `challenge_window` | `Int` (ms) | Length of the dispute window |
 
 ### 4.2 Datum (`RiftDatum`, inline)
@@ -272,8 +274,9 @@ Ogmios.
 | Redeemer | Precondition | Signers | Time check | Effect |
 |---|---|---|---|---|
 | `ProposeAttestation{h, s}` | `Active`, `s = Impaired`, `h ≠ ""` | ≥ 1 member | — | `UnderReview`, stores `h` and `s` |
-| `QuorumConfirm` | `UnderReview`, not confirmed, `h ≠ ""` | ≥ `threshold` | finite upper bound `t` | `confirmed`, `deadline = t + window` |
-| `Dispute` | `UnderReview`, confirmed or not | ≥ `threshold` | confirmed: strictly before deadline | back to resting `Active` |
+| `QuorumConfirm` | `UnderReview`, not confirmed, `h ≠ ""` | ≥ `threshold` members | finite upper bound `t` | `confirmed`, `deadline = t + window` |
+| `Dispute` | `UnderReview`, unconfirmed | ≥ `threshold` members | — | back to resting `Active` |
+| `Dispute` | `UnderReview`, confirmed | ≥ `challenge_threshold` challengers | strictly before deadline | back to resting `Active` |
 | `FinalizeTransition` | `UnderReview`, confirmed | none | lower bound ≥ `deadline` | `state = requested_state`, fields reset |
 | `RequestFinancialOperation` | `Active` | none | — | datum unchanged |
 
@@ -295,6 +298,14 @@ source: it de-duplicates `members`, counts each member at most once whatever
 unless `0 < threshold <= |unique members|`. This is the only ContractsLibrary
 piece used; [`docs/TOOLS.md`](TOOLS.md) explains why the library's other
 primitives (Event-Triggered Assets, Settings, Vesting) do not fit this slice.
+
+`Dispute` calls `members_signed` with two different quorums depending on
+`old_datum.confirmed`: `(members, threshold, ...)` to withdraw an
+unconfirmed proposal, or `(challengers, challenge_threshold, ...)` to
+reverse a confirmed claim. Confirming and disputing a confirmed claim
+therefore require disjoint signer sets by construction -- the same
+`members`/`threshold` quorum that calls `QuorumConfirm` cannot also satisfy
+the confirmed branch of `Dispute` (spec/rift.md, F3).
 
 ## 5. Transaction flow
 

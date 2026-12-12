@@ -112,6 +112,8 @@ validator rift_asset(
   token_name: AssetName,
   members: List<VerificationKeyHash>,
   threshold: Int,
+  challengers: List<VerificationKeyHash>,
+  challenge_threshold: Int,
   challenge_window: Int,
 ) {
   mint(redeemer: MintAction, own_policy: PolicyId, tx: Transaction) {
@@ -201,14 +203,29 @@ validator rift_asset(
       // `confirmed == True` here (as before) left an unconfirmed proposal,
       // opened by one attester, with no exit: the asset stayed UnderReview
       // and the financial gate stayed closed (spec/rift.md, F1).
+      //
+      // Withdrawing an unconfirmed claim is still a `members` quorum
+      // decision -- nothing has been attested to yet. Reversing a confirmed
+      // claim is different: letting the same `members`/`threshold` quorum
+      // that just confirmed it also dispute it means Confirm and Dispute
+      // share one authority rule, so no independent challenger exists
+      // (spec/rift.md, F3; UMA/Polymarket's $7M precedent). A confirmed
+      // claim can only be disputed by the separate `challengers` quorum.
       Dispute ->
         and {
           old_datum.state == UnderReview,
-          !old_datum.confirmed || dispute_before_deadline(
-            self.validity_range,
-            old_datum.challenge_deadline,
-          ),
-          members_signed(members, threshold, self.extra_signatories),
+          if old_datum.confirmed {
+            dispute_before_deadline(
+              self.validity_range,
+              old_datum.challenge_deadline,
+            ) && members_signed(
+              challengers,
+              challenge_threshold,
+              self.extra_signatories,
+            )
+          } else {
+            members_signed(members, threshold, self.extra_signatories)
+          },
           continuation_matches(
             own_input,
             own_hash,
@@ -309,6 +326,18 @@ const test_members = [member_a, member_b, member_c]
 
 const test_threshold = 2
 
+const challenger_x = #"00000000000000000000000000000000000000000000000004"
+
+const challenger_y = #"00000000000000000000000000000000000000000000000005"
+
+const challenger_z = #"00000000000000000000000000000000000000000000000006"
+
+// Disjoint from `test_members` -- F3's whole point is that the quorum
+// authorized to confirm a claim is not the quorum authorized to dispute it.
+const test_challengers = [challenger_x, challenger_y, challenger_z]
+
+const test_challenge_threshold = 2
+
 const test_challenge_window = 3_600_000
 
 const test_asset_id = "RIFT-HOUSE-001"
@@ -387,6 +416,8 @@ test register_mints_and_locks_active() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Register,
     test_policy_id,
@@ -418,6 +449,8 @@ test propose_attestation_success() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     ProposeAttestation { evidence_hash: "ipfs://evidence", requested_state: Impaired },
@@ -450,6 +483,8 @@ test propose_attestation_fails_without_any_signer() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     ProposeAttestation { evidence_hash: "ipfs://evidence", requested_state: Impaired },
@@ -473,6 +508,8 @@ test propose_attestation_fails_when_not_active() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     ProposeAttestation { evidence_hash: "ipfs://evidence", requested_state: Impaired },
@@ -505,6 +542,8 @@ test quorum_confirm_success() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     QuorumConfirm,
@@ -537,6 +576,8 @@ test quorum_confirm_fails_below_threshold() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     QuorumConfirm,
@@ -545,13 +586,16 @@ test quorum_confirm_fails_below_threshold() fail {
   )
 }
 
+// A confirmed claim is disputed by the independent `challengers` quorum,
+// not by `members` (spec/rift.md, F3) -- see
+// `dispute_confirmed_fails_for_members_quorum` below for the negative case.
 fn confirmed_dispute(range: interval.Interval) -> Bool {
   let old_datum = in_review_datum(True, 1_000_000)
   let tx =
     Transaction {
       ..placeholder,
       inputs: [asset_input(old_datum)],
-      extra_signatories: [member_a, member_c],
+      extra_signatories: [challenger_x, challenger_z],
       validity_range: range,
       outputs: [asset_output(resting_datum(Active))],
     }
@@ -561,6 +605,8 @@ fn confirmed_dispute(range: interval.Interval) -> Bool {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     Dispute,
@@ -589,6 +635,63 @@ test confirmed_dispute_requires_upper_bound() fail {
   confirmed_dispute(interval.everything)
 }
 
+// F3 (spec/rift.md §8): the quorum that confirmed the claim is not, on its
+// own, an independent challenger. Full `members` quorum signatures on a
+// confirmed claim -- with zero `challengers` among them -- must not pass.
+test dispute_confirmed_fails_for_members_quorum() fail {
+  let old_datum = in_review_datum(True, 1_000_000)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [member_a, member_b, member_c],
+      validity_range: interval.before(999_999),
+      outputs: [asset_output(resting_datum(Active))],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challengers,
+    test_challenge_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    Dispute,
+    test_seed,
+    tx,
+  )
+}
+
+// F3 (spec/rift.md §8): a single challenger (below `challenge_threshold`)
+// must not be able to dispute a confirmed claim alone.
+test dispute_confirmed_fails_below_challenge_threshold() fail {
+  let old_datum = in_review_datum(True, 1_000_000)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [challenger_x],
+      validity_range: interval.before(999_999),
+      outputs: [asset_output(resting_datum(Active))],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    test_challengers,
+    test_challenge_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    Dispute,
+    test_seed,
+    tx,
+  )
+}
+
 // F1 (spec/rift.md §8): an unconfirmed proposal opened by a single attester
 // must not be able to hold the asset in UnderReview indefinitely. The quorum
 // can withdraw it with the same Dispute redeemer.
@@ -607,6 +710,8 @@ test dispute_withdraws_unconfirmed_proposal() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     Dispute,
@@ -632,6 +737,8 @@ test dispute_unconfirmed_fails_below_threshold() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     Dispute,
@@ -656,6 +763,8 @@ test finalize_transition_fails_before_deadline() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     FinalizeTransition,
@@ -680,6 +789,8 @@ test finalize_transition_succeeds_after_deadline() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     FinalizeTransition,
@@ -702,6 +813,8 @@ test financial_operation_allowed_when_active() {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     RequestFinancialOperation,
@@ -724,6 +837,8 @@ test financial_operation_rejected_when_impaired() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     RequestFinancialOperation,
@@ -746,6 +861,8 @@ test request_financial_operation_rejects_lovelace_drain() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     RequestFinancialOperation,
@@ -770,6 +887,8 @@ test finalize_transition_rejects_lovelace_drain() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     FinalizeTransition,
@@ -802,6 +921,8 @@ test propose_attestation_rejects_empty_evidence() fail {
     test_token_name,
     test_members,
     test_threshold,
+    test_challengers,
+    test_challenge_threshold,
     test_challenge_window,
     Some(old_datum),
     ProposeAttestation { evidence_hash: "", requested_state: Impaired },

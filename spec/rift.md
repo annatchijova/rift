@@ -277,11 +277,26 @@ bound, or an unbounded interval is rejected. An unconfirmed proposal can
 still be withdrawn by quorum at any time. Previously registered instances
 retain the rules of their original policy (R2-6).
 
+**F3 resolved for this script version.** `rift_asset` now takes two new
+parameters, `challengers: List<VerificationKeyHash>` and
+`challenge_threshold: Int`, deliberately disjoint from `members`/`threshold`.
+`Dispute` branches on `old_datum.confirmed`: withdrawing an *unconfirmed*
+proposal is still a `members`/`threshold` decision (nothing has been
+attested to yet), but disputing a *confirmed* claim now requires
+`members_signed(challengers, challenge_threshold, self.extra_signatories)`
+instead of reusing `members`/`threshold`. Confirm and dispute-of-a-confirmed-
+claim no longer share an authorization rule, closing the independent-
+challenger gap (the UMA/Polymarket $7M precedent this finding cites). Two
+regression tests cover it: `dispute_confirmed_fails_for_members_quorum` (full
+`members` quorum signatures on a confirmed claim, zero `challengers` among
+them, must fail) and `dispute_confirmed_fails_below_challenge_threshold` (a
+single challenger alone, below `challenge_threshold`, must fail). Withdrawing
+an unconfirmed proposal is unaffected and still covered by
+`dispute_withdraws_unconfirmed_proposal` /
+`dispute_unconfirmed_fails_below_threshold`.
+
 **Open findings:**
 
-- **F3. Confirm and dispute share an authorization rule.** Both use the same
-  member list and threshold. Different subsets can satisfy that threshold.
-  An independent challenger would require a new authority rule.
 - **F4. Evidence references are opaque.** The validator requires a non-empty
   value at proposal and confirmation. Evidence verification by consumers
   requires an agreed format and independently checked content (see §3.1).

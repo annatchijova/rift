@@ -135,7 +135,7 @@ What exists today and what a paying customer would need:
 | M-of-N quorum check in the validator | Multi-party signing flow: each attester signs from their own wallet |
 | A modelled financial operation that is gated | A real lending or collateral contract that reads RIFT state |
 | One asset per deployment | Many assets under shared, updatable quorum settings |
-| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). Open F3–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | An independent challenger (F3), controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
+| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). F3 (independent challenger) resolved. Open F4–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
 | — | Legal framework: attester liability, recognition of the on-chain state by courts and registries |
 
 ## 8. Risks
@@ -147,10 +147,14 @@ What exists today and what a paying customer would need:
   in March 2025 a $7M Polymarket (UMA optimistic-oracle) market on a
   US-Ukraine minerals deal resolved "yes" with no such deal having happened,
   with users attributing roughly 25% of the deciding vote to a single
-  holder. RIFT's `Dispute` today is authorized by the *same* quorum that
-  confirms the claim (open finding F3, no independent challenger) -- this
-  UMA precedent is the concrete reason to move F3 up the roadmap rather
-  than treat it as a someday item.
+  holder. This UMA precedent was the concrete reason F3 (RIFT's `Dispute`
+  being authorized by the *same* quorum that confirms the claim) was moved
+  to the top of the roadmap rather than treated as a someday item; it is
+  now resolved -- disputing a confirmed claim requires a separate
+  `challengers` quorum, disjoint from the `members` quorum that confirms it
+  (`spec/rift.md`, F3). Collusion *within* the challenger set is still
+  possible, same as for any fixed committee; only who sits on each quorum
+  and their legal liability bounds that risk, not the code.
 - **Legal recognition.** An on-chain `IMPAIRED` state has effect only on
   contracts that choose to read it. Its weight outside the chain depends on
   contracts and jurisdictions. No jurisdiction surveyed (Arizona, Tennessee,

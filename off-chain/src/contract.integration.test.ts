@@ -178,12 +178,21 @@ async function findProducedOutput(
 
     // A short challenge window (5s) so the test can wait it out on a 1s-block
     // devnet without running long; the single wallet is also the sole quorum
-    // member (threshold 1).
+    // member (threshold 1) and, for this single-key demo, the sole
+    // challenger too -- a real deployment keeps `challengers` disjoint from
+    // `members` (spec/rift.md, F3), which a one-mnemonic devnet test can't
+    // exercise.
     const params = {
       seedUtxo: { txHash: seed!.input.txHash, outputIndex: seed!.input.outputIndex },
       assetId: "RIFT-HOUSE-001",
       tokenName: "IntegrationHouse",
-      quorum: { members: [walletKeyHash], threshold: 1, challengeWindowMs: 5_000 },
+      quorum: {
+        members: [walletKeyHash],
+        threshold: 1,
+        challengers: [walletKeyHash],
+        challengeThreshold: 1,
+        challengeWindowMs: 5_000,
+      },
     };
     const { address: scriptAddress, unit } = contract.getScripts(params);
     const gateParams: CreditGateParams = {
