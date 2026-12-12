@@ -8,6 +8,13 @@
 
 **El edificio se incendió. Su token sigue cotizando.**
 
+> One house. Two withdrawals.<br>
+> Two different outcomes.<br>
+> The same smart contract. The same property. A different asset state.
+
+Una casa. Dos retiros. Dos resultados diferentes. El mismo smart contract. La
+misma propiedad. Un estado distinto del activo.
+
 ¿Qué pasa cuando un activo del mundo real deja de ser lo que su token
 representa? RIFT permite que los protocolos financieros hagan valer un
 cambio en la condición de un activo del mundo real, autorizado de forma

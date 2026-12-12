@@ -8,6 +8,10 @@
 
 **The building burned down. Its token is still trading.**
 
+> One house. Two withdrawals.<br>
+> Two different outcomes.<br>
+> The same smart contract. The same property. A different asset state.
+
 What happens when a real-world asset stops being what its token represents?
 RIFT lets financial protocols enforce an independently authorized change in
 a real-world asset's condition. Financial protocols can check whether an
