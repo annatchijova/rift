@@ -167,6 +167,64 @@
         </div>
       </section>
 
+      <section aria-labelledby="live-heading">
+        <div class="container">
+          <h2 id="live-heading">Live on preprod</h2>
+          <p class="lede muted">
+            Not a mock. Two deployed instances, each transaction independently
+            re-verified against the ledger &mdash; check them yourself with the
+            <a href="./verify.html">independent verifier</a> or on Cardanoscan.
+          </p>
+
+          <h3 class="subsection-heading">RIFT-HOUSE-001 &mdash; 1-hour challenge window</h3>
+          <p class="hint">
+            Script address <code>addr_test1wp5…lasfnhamr</code> &middot;
+            reached <code>UnderReview</code> (confirmed)
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Step</th><th scope="col">Transaction</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Register</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/1ec4c07bedc9ba15ca8baa27431c021ccb98337b96a2f8fc0181b5763d30386e">1ec4c07b…</a></td></tr>
+                <tr><td>Financial op (accepted)</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/f493ee2d961c99ec35d8b207fb0071a1be6f96f591e8bfd01d0e7f9c40008fb9">f493ee2d…</a></td></tr>
+                <tr><td>Propose attestation</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/d0cfaa142d71264b0920918196fbae6291d8c890e46d97eb0738d71f14803546">d0cfaa14…</a></td></tr>
+                <tr><td>Quorum confirm</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/21a053cc2815f3581ca3ef2d6855d250bbaa96ed1b21e88aef30b22d85173bba">21a053cc…</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="subsection-heading">RIFT-HOUSE-DEMO &mdash; 90-second challenge window</h3>
+          <p class="hint">
+            Script address <code>addr_test1wzz…keryr5gy27veu</code> &middot;
+            completed the full cycle to <code>Impaired</code>, including the credit gate
+            on both sides of Active
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Step</th><th scope="col">Transaction</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Register</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02">98345f27…</a></td></tr>
+                <tr><td>Credit gate: deposit</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90">aa62ec16…</a></td></tr>
+                <tr><td>Credit gate: release (Active, accepted)</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b">1d424e9b…</a></td></tr>
+                <tr><td>Propose attestation</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df">ff4c93c5…</a></td></tr>
+                <tr><td>Quorum confirm</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7">aaa05187…</a></td></tr>
+                <tr><td>Finalize (&rarr; Impaired)</td><td><a class="mono" href="https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23">8ac62c30…</a></td></tr>
+                <tr><td>Credit gate: release while Impaired</td><td>rejected by the validator &mdash; no tx hash, see <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">spec/rift.md §8.4</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">
+            Full history, the honest write-up of what went wrong along the way (a dropped
+            mempool transaction, a dev-server build-drift bug) and the complete deployment
+            record are in <a href="https://github.com/annatchijova/rift#deployment-preprod">README.md § Deployment (preprod)</a>.
+          </p>
+        </div>
+      </section>
+
       <section aria-labelledby="scope-heading">
         <div class="container">
           <h2 id="scope-heading">What this is, and what it is not</h2>
