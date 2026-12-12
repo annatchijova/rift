@@ -160,6 +160,8 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
   redeemers, invariants, limitations.
 - [`docs/TOOLS.md`](docs/TOOLS.md): what AI tooling may and may never do in
   RIFT.
+- [`docs/JUDGE.md`](docs/JUDGE.md): one page, five judging criteria, three
+  concrete linked proofs each -- the fastest way to check a claim.
 
 ## Deployment (preprod)
 

@@ -164,6 +164,9 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
   actores, datum, redeemers, invariantes, limitaciones.
 - [`docs/TOOLS.md`](docs/TOOLS.md) (en inglés): qué puede y qué nunca puede
   hacer una herramienta de IA dentro de RIFT.
+- [`docs/JUDGE.md`](docs/JUDGE.md) (en inglés): una página, cinco
+  criterios de evaluación, tres pruebas concretas con links en cada uno --
+  la forma más rápida de chequear una afirmación.
 
 ## Despliegue (preprod)
 
