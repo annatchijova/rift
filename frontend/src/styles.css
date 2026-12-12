@@ -171,6 +171,12 @@ code,
 }
 .brand svg { flex: none; }
 
+.brand-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
