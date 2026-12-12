@@ -204,3 +204,7 @@ Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0, Copyright Input Output (Hong Kong) Ltd.), used only for the
 attester quorum. Everything else under `on-chain/validators/` and
 `off-chain/src/` is new work for this hackathon.
+
+Transactions are built with [MeshJS](https://meshjs.dev) and signed by a
+[Lace](https://www.lace.io) wallet over CIP-30 -- every real transaction
+referenced in this README was signed from Lace on preprod, not simulated.
