@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | `on-chain/` | Aiken v1.1.24, Plutus V3 | `rift_asset` multivalidator (mint + spend); produces the blueprint |
 | `off-chain/` | TypeScript, MeshJS | `RiftContract` transaction builders, datum codec, CLI |
-| `frontend/` | Vite, vanilla TS, CIP-30 | Four-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`), and judge Q&A (`questions.html`) |
+| `frontend/` | Vite, vanilla TS, CIP-30 | Bilingual static site: landing, product demo, independent verifier and FAQ, in English at the root and in Spanish under `es/`; `questions.html` is kept as a redirect to the FAQ |
 | `devnet/` | Yaci DevKit | Throwaway local chain for integration tests |
 | `spec/` | Markdown | Specification the code is reviewed against |
 | `docs/` | Markdown | This document; AI authority matrix (`TOOLS.md`) |
@@ -103,28 +103,50 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   ├── MODELO_DE_NEGOCIO.md
 │   ├── RED_TEAM_ROUNDS.md
 │   ├── TECHNICAL.md
+│   ├── TECHNICAL.es.md
 │   └── TOOLS.md
 ├── frontend
 │   ├── public
 │   │   ├── docs
 │   │   │   └── rift-business-model-research.pdf
-│   │   └── favicon.svg
+│   │   ├── fonts
+│   │   │   ├── OFL-IBMPlexMono.txt
+│   │   │   ├── OFL-Inter.txt
+│   │   │   ├── OFL-SourceSerif4.txt
+│   │   │   ├── README.md
+│   │   │   ├── ibm-plex-mono-400.woff2
+│   │   │   ├── ibm-plex-mono-500.woff2
+│   │   │   ├── inter.woff2
+│   │   │   └── source-serif-4.woff2
+│   │   ├── favicon.svg
+│   │   └── logo-on-navy.png
 │   ├── src
 │   │   ├── verify
 │   │   │   ├── cbor.ts
 │   │   │   ├── ledger.ts
 │   │   │   ├── main.ts
 │   │   │   ├── page.ts
-│   │   │   └── rift-datum.ts
+│   │   │   ├── rift-datum.ts
+│   │   │   └── strings.ts
+│   │   ├── faq.ts
+│   │   ├── fonts.css
 │   │   ├── main.ts
+│   │   ├── strings.ts
 │   │   ├── styles.css
 │   │   └── vite-env.d.ts
+│   ├── es
+│   │   ├── app.html
+│   │   ├── faq.html
+│   │   ├── index.html
+│   │   └── verify.html
 │   ├── .env.example
 │   ├── Justfile
 │   ├── app.html
+│   ├── faq.html
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
+│   ├── questions.html
 │   ├── tsconfig.json
 │   ├── verify.html
 │   └── vite.config.ts
@@ -175,18 +197,48 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 
 ### 2.3 The hosted site
 
-Four static pages, one Vite multi-entry build
+Four content pages in two languages plus one redirect, one Vite multi-entry build
 (`frontend/vite.config.ts`), deployed to
 [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app) via
 `vercel.json` at the repo root:
 
-- **`index.html`** -- landing page. Static only, no script tag: the "Live on
-  preprod" section links every real transaction directly to Cardanoscan, so
-  it needs no wallet and no provider key to prove anything.
+- **`index.html`** -- landing page. Static only, no script tag: the
+  "Execution evidence" walkthrough links every real transaction directly to
+  Cardanoscan and is built from `<details>` elements, so it needs no wallet,
+  no provider key and no JavaScript to prove anything.
 - **`app.html`** -- the product demo (originally the project's only page;
   moved here when the landing page was added). Needs a Lace wallet and a
   provider key, same as before.
-- **`questions.html`** covers escrow, trust, proposed pricing and evidence. It opens without credentials.
+- **`faq.html`** -- 64 adversarial judge questions answered from this
+  repository's own documents, with local search, per-question deep links and
+  an expand-all control (`frontend/src/faq.ts`, ~1.6 KB). The questions and
+  answers are plain markup; the script is progressive enhancement only. Opens
+  without credentials.
+
+  The page is **generated, not hand-written**: `frontend/scripts/build-faq.mjs`
+  renders four outputs from `frontend/content/faq.{en,es}.json` -- this page,
+  its Spanish counterpart, and the two Markdown exports
+  [`docs/FAQ_ADVERSARIALES.md`](FAQ_ADVERSARIALES.md) and
+  [`docs/FAQ_ADVERSARIALES_ES.md`](FAQ_ADVERSARIALES_ES.md), which are also
+  copied into `public/docs/` so the site serves them at `/docs/faq.en.md` and
+  `/docs/faq.es.md`. Edit the JSON, then `just -f frontend/Justfile faq`; the
+  npm `build` script runs the generator first, so a deploy cannot ship an
+  output that disagrees with the content. `npm run faq:check` fails if the
+  committed outputs are stale.
+- **`questions.html`** -- the previous Q&A page, kept as a redirect to
+  `faq.html` because `README.md` and earlier submissions link to that route.
+- **`es/index.html`, `es/app.html`, `es/verify.html`, `es/faq.html`** -- the
+  Spanish mirror. Separate static pages rather than a runtime language
+  switch, for one reason: `index.html` carries no script tag, and the
+  evidence it presents has to stand without one. Each page declares its own
+  `lang`, links its counterpart with `hreflang`, and offers it in the nav.
+  The text the scripts generate at runtime follows the page's `lang` through
+  two small locale tables -- `src/strings.ts` for the demo and
+  `src/verify/strings.ts` for the verifier, deliberately separate so the
+  verifier keeps importing nothing the application also imports. State
+  names, redeemer names, datum field names and every identifier stay in
+  English in both languages: they are literal on-chain values, and
+  translating them would break a reader checking them against an explorer.
 - **`verify.html`** -- the independent verifier, also runnable from the
   terminal as `scripts/verify-preprod.mjs`. Its logic
   (`frontend/src/verify/{cbor,ledger,rift-datum,page,main}.ts`) imports
@@ -200,7 +252,19 @@ No preprod provider key is baked into the hosted build or into
 `vercel.json`: both `app.html` and `verify.html` ask for one in the page.
 Baking a real key into a public production bundle would expose it (and
 whatever it's rate-limited or billed against) to anyone who opens the
-site.
+site. Note the one way a key *can* reach a bundle: `VITE_BLOCKFROST_PROJECT_ID`
+in a local `frontend/.env.local` is inlined by Vite at build time, in
+production builds as well as `dev`. That file is gitignored and never
+reaches Vercel, so the hosted build is unaffected -- but a `dist/` built
+locally with it set does contain the key, and must not be deployed or
+published.
+
+Typography and the wordmark are served from this origin as well: the three
+font families live in `frontend/public/fonts/` with their SIL Open Font
+License texts beside them (see that directory's `README.md`), and the navy
+header uses a recoloured copy of the wordmark, `logo-on-navy.png`, rather
+than an SVG filter applied to the light-background one. No page makes a
+third-party request of any kind.
 
 ### 2.2 Security review
 
@@ -378,6 +442,7 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 | Escrow unit tests | `on-chain/validators/rift_credit_gate.ak` | Release with an authenticated Active reference, review and impairment states, NFT identity, missing reference, wrong address, beneficiary signature and multiple script inputs | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
 | Attester availability unit tests | `off-chain/src/attester-availability.test.ts` | Deterministic regional capacity, relief assignment, duplicate incident handling, SLA boundaries, service credits and finding-independent pay | `just test-off-chain` |
+| Attester availability replay | `off-chain/src/attester-availability-demo.ts` | Deterministic JSON fixture showing primary assignment, relief reassignment, overflow and finding-independent completion pay | `npm run demo:availability --prefix off-chain` |
 | End-to-end | `off-chain/src/contract.integration.test.ts` | Register, release a funded escrow while Active, reject release under review, confirm, wait, finalize, and reject release while Impaired on a Yaci devnet | `just test-integration` |
 
 Caveats on the evidence:

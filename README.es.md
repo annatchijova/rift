@@ -2,7 +2,7 @@
 
 <p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="Logo de RIFT"></p>
 
-[English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md)
+[English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md) | [Técnico (español)](docs/TECHNICAL.es.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
@@ -23,11 +23,13 @@ está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
 
-[Replay sin wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verificador](https://rift-beta-lac.vercel.app/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [Preguntas y respuestas (inglés)](https://rift-beta-lac.vercel.app/questions.html)
+[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html) · [FAQ adversarial](docs/FAQ_ADVERSARIALES_ES.md)
+
+El sitio está en inglés y en español: la versión en español vive bajo `/es/` y cada página enlaza su contrapartida desde la navegación.
 
 En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAIRED`, el mismo contrato rechazó el segundo retiro durante la evaluación.
 
-[![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
+[![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence)
 
 El nombre completo es **Real-world Integrity & Financial Transitions**.
 
@@ -276,8 +278,21 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
   hipótesis necesitaron corrección (la cifra de US$4T de tokenización citada
   seguido es sobre todo deuda, no inmuebles on-chain), y esas correcciones
   están en el modelo de negocio, no escondidas.
-- [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): arquitectura, diseño
-  del contrato, flujo de transacciones, tests, configuración.
+- [`docs/TECHNICAL.es.md`](docs/TECHNICAL.es.md): arquitectura, diseño del
+  contrato, flujo de transacciones, tests y configuración en español.
+- [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): la versión técnica
+  completa en inglés.
+- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md) y
+  [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md): 64 preguntas
+  adversariales del jurado y respuestas acotadas por la evidencia, en español
+  y en inglés. Es el mismo contenido que la
+  [página de FAQ](https://rift-beta-lac.vercel.app/es/faq.html) y su
+  [versión inglesa](https://rift-beta-lac.vercel.app/faq.html), generado desde
+  una sola fuente para que los cuatro no puedan divergir. El sitio también
+  sirve el Markdown, en
+  [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md) y
+  [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md), así las
+  respuestas siguen legibles (y se le pueden pasar a un modelo) sin el sitio.
 - [`spec/rift.md`](spec/rift.md) (en inglés): la especificación formal:
   actores, datum, redeemers, invariantes, limitaciones.
 - [`docs/TOOLS.md`](docs/TOOLS.md) (en inglés): qué puede y qué nunca puede

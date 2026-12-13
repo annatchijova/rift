@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RIFT: estado de activos del mundo real tokenizados en Cardano</title>
+    <meta
+      name="description"
+      content="RIFT hace que el estado registrado de un activo del mundo real tokenizado sea exigible por contratos financieros en Cardano. Ejecución registrada en preprod, demo del producto, verificador independiente e investigación del modelo de negocio."
+    />
+    <meta name="theme-color" content="#09162e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://rift-beta-lac.vercel.app/index.html" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
+        </a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+            <li><a href="./index.html" aria-current="page">Resumen</a></li>
+            <li><a href="./app.html">Demo del producto</a></li>
+            <li><a href="./verify.html">Verificador</a></li>
+            <li><a href="./index.html#business">Negocio</a></li>
+            <li><a href="./faq.html">FAQ</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+            <li class="nav-lang"><a href="../index.html" lang="en" hreflang="en">English</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Real-world Integrity &amp; Financial Transitions</p>
+            <h1>
+              <span class="line">Una casa.</span>
+              <span class="line">Dos retiros.</span>
+              <span class="line">Dos resultados distintos.</span>
+            </h1>
+            <p class="lede">
+              RIFT hace que el estado registrado de un activo del mundo real tokenizado sea
+              exigible por los contratos financieros en Cardano.
+            </p>
+            <p>
+              Un attestador autorizado reporta que una propiedad cambió. Un quórum lo confirma,
+              corre una ventana de impugnación y el estado queda firme. Desde ese momento, un
+              contrato de escrow aparte que lee ese estado rechaza el pago que antes permitía.
+            </p>
+            <p class="hero-claim">
+              La cadena nunca decide qué pasó en el mundo. Decide qué se sigue una vez que una
+              determinación autorizada dice qué pasó.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#execution-evidence">Ver la evidencia de ejecución</a>
+              <a class="btn btn-ghost" href="./app.html">Abrir la demo del producto</a>
+              <a class="btn btn-ghost" href="./verify.html">Verificador independiente</a>
+            </div>
+          </div>
+
+          <div class="recorded-panel">
+            <header>
+              <p class="eyebrow">Ejecución registrada &middot; Cardano Preprod</p>
+            </header>
+            <ol>
+              <li>
+                <span class="outcome outcome-accepted">Liberación aceptada</span>
+                <p>
+                  El escrow leyó <code>RIFT-HOUSE-DEMO</code> como <code>Active</code> a través de
+                  un reference input y pagó su primer depósito al beneficiario.
+                  <a href="https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b">Transacción <span class="mono">1d424e9b…</span></a>
+                </p>
+              </li>
+              <li>
+                <span class="outcome">Estado finalizado a Impaired</span>
+                <p>
+                  Después de una propuesta, una confirmación por quórum y una ventana de
+                  impugnación de 90 segundos ya vencida, el estado registrado del activo pasó a
+                  <code>Impaired</code>.
+                  <a href="https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23">Transacción <span class="mono">8ac62c30…</span></a>
+                </p>
+              </li>
+              <li>
+                <span class="outcome outcome-rejected">Liberación rechazada</span>
+                <p>
+                  Un segundo depósito en la misma dirección de escrow no se pudo liberar: la
+                  comprobación de <code>Active</code> del validador falló durante la evaluación del
+                  script, así que la transacción nunca entró en un bloque y no tiene hash.
+                  <a href="#stage-8">Cómo se evidencia esto</a>
+                </p>
+              </li>
+            </ol>
+            <p class="note">
+              Las dos liberaciones son dos depósitos distintos
+              (<a href="https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90"><span class="mono">aa62ec16…</span></a>
+              y <a href="https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235"><span class="mono">85bbf685…</span></a>)
+              en el mismo escrow, contra el mismo activo y el mismo mecanismo de control. Solo
+              testnet; no hay ningún activo real ni ningún valor real involucrado.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section id="execution-evidence" aria-labelledby="execution-heading">
+        <div class="container">
+          <p class="eyebrow">Ejecución registrada &middot; Cardano Preprod</p>
+          <h2 id="execution-heading">Evidencia de ejecución</h2>
+          <p class="section-lede">
+            Cada etapa de abajo se ejecutó desde el navegador contra preprod real el 2026-12-11
+            y después se re-verificó contra el ledger con <code>scripts/verify-preprod.mjs</code>,
+            en vez de tomarse del reporte de la propia aplicación. Abrí una etapa para inspeccionar
+            qué produjo.
+          </p>
+
+          <div class="evidence">
+            <nav class="evidence-nav" aria-labelledby="stage-index-heading">
+              <h3 id="stage-index-heading" class="subsection-heading">Etapas</h3>
+              <ol>
+                <li><a href="#stage-1"><span class="idx">01</span> Registro del activo</a></li>
+                <li><a href="#stage-2"><span class="idx">02</span> Operación financiera aceptada</a></li>
+                <li><a href="#stage-3"><span class="idx">03</span> Depósito en escrow</a></li>
+                <li><a href="#stage-4"><span class="idx">04</span> Liberación del escrow aceptada</a></li>
+                <li><a href="#stage-5"><span class="idx">05</span> Propuesta de attestación</a></li>
+                <li><a href="#stage-6"><span class="idx">06</span> Confirmación por quórum</a></li>
+                <li><a href="#stage-7"><span class="idx">07</span> Finalización</a></li>
+                <li><a href="#stage-8"><span class="idx">08</span> Liberación del escrow rechazada</a></li>
+                <li><a href="#stage-9"><span class="idx">09</span> Verificación independiente</a></li>
+              </ol>
+            </nav>
+
+            <div class="evidence-stages">
+              <!-- Stage 1 -->
+              <details class="evidence-stage" id="stage-1" open>
+                <summary><h3>01 &middot; Registro del activo</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-active">Estado resultante: ACTIVE</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  Gastar un UTxO semilla elegido acuña exactamente un NFT de activo bajo la policy
+                  del propio validador y lo bloquea en la dirección del script con un datum inline en
+                  su estado de reposo <code>Active</code>. La semilla se puede gastar una sola vez,
+                  así que la policy nunca puede acuñar un segundo token para este activo.
+                </p>
+                <!-- HUECO DE CAPTURA. Para poner una captura real: guardá el archivo en
+                     public/evidence/stage-1.png, reemplazá el div .shot-empty por
+                     <img src="/evidence/stage-1.png" alt="..." width="" height="" />
+                     y dejá el figcaption. Si la captura es de una interfaz anterior,
+                     decilo en el figcaption:
+                     "Capturada durante la ejecución en preprod. La interfaz se actualizó desde entonces." -->
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02">98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02</a></dd>
+                  <dt>Policy ID</dt>
+                  <dd>85c7d9918aba6717b0c394de2fa52628ea0662ee133600e8b64641d1</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11">Ciclo registrado, spec §8.4</a></li>
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/docs/DEPLOYMENT_MANIFEST.md">Manifiesto de despliegue (inglés)</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 2 -->
+              <details class="evidence-stage" id="stage-2">
+                <summary><h3>02 &middot; Operación financiera aceptada</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-001</li>
+                  <li class="tag tag-active">Estado: ACTIVE</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  La compuerta propia del validador, <code>RequestFinancialOperation</code>, solo
+                  tiene éxito mientras el estado del activo es <code>Active</code>, y deja el datum
+                  intacto. Esta quedó registrada en la instancia anterior de ventana de una hora,
+                  <code>RIFT-HOUSE-001</code> &mdash; un despliegue distinto del que sigue el resto de
+                  este recorrido, y por eso su policy ID es diferente.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/f493ee2d961c99ec35d8b207fb0071a1be6f96f591e8bfd01d0e7f9c40008fb9">f493ee2d961c99ec35d8b207fb0071a1be6f96f591e8bfd01d0e7f9c40008fb9</a></dd>
+                  <dt>Policy ID</dt>
+                  <dd>68f02ed3ffd8927f99f17b45326834c98628e75a995577c669be9ff6</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#83-live-preprod-run-on-2026-12-11">Corrida registrada, spec §8.3</a></li>
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#85-a-dev-server-build-drift-finding-on-the-main-instance">Por qué esta instancia no se llevó hasta el final, spec §8.5</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 3 -->
+              <details class="evidence-stage" id="stage-3">
+                <summary><h3>03 &middot; Depósito en escrow</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-active">Estado: ACTIVE</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  Un depósito queda bloqueado en <code>rift_credit_gate</code>, un validador
+                  independiente de RIFT que solo conoce el activo por su policy ID, su nombre de token
+                  y su identificador lógico. Depositar no tiene condición; la condición está a la
+                  salida.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90">aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90</a></dd>
+                  <dt>Dirección del escrow</dt>
+                  <dd>addr_test1wqxtmqermhmwev7jpl8ftd4l5nnxk7s4wnwfry8mz2294ms09uqlp</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">Reglas de gasto del escrow</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 4 -->
+              <details class="evidence-stage" id="stage-4">
+                <summary><h3>04 &middot; Liberación del escrow aceptada</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-active">Estado: ACTIVE</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  La transacción de liberación lleva el UTxO de estado de RIFT como reference input.
+                  El validador del escrow lo autentica por policy ID y nombre de activo, lee el datum
+                  inline, encuentra <code>Active</code> y paga el depósito completo al beneficiario.
+                  El UTxO de RIFT solo se lee &mdash; no se gasta ni se recrea, así que queda
+                  disponible para cualquier otro consumidor en el mismo bloque.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b">1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b</a></dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md">Comprobaciones de reference input e identidad</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 5 -->
+              <details class="evidence-stage" id="stage-5">
+                <summary><h3>05 &middot; Propuesta de attestación</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-review">Estado resultante: UNDER REVIEW (sin confirmar)</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  Un attestador autorizado firma un reclamo de que el activo debería pasar a
+                  <code>Impaired</code>, comprometiendo en el datum una referencia de evidencia no
+                  vacía. El estado pasa a <code>UnderReview</code> en el acto, lo que ya rechaza la
+                  operación financiera &mdash; una sola firma puede pausar, pero no puede decidir.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df">ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df</a></dd>
+                  <dt>Evidencia</dt>
+                  <dd>Una cadena de bytes opaca. El validador solo comprueba que no esté vacía (hallazgo abierto F4).</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#31-evidence-references">Qué prueba y qué no prueba la referencia de evidencia</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 6 -->
+              <details class="evidence-stage" id="stage-6">
+                <summary><h3>06 &middot; Confirmación por quórum</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-review">Estado: UNDER REVIEW (confirmado)</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  Un quórum de attestadores confirma el reclamo y el plazo de impugnación se escribe
+                  en el datum como el límite superior de validez de la transacción más la ventana
+                  configurada &mdash; 90 segundos en esta instancia. Usar el límite superior implica
+                  que el plazo nunca puede quedar antes del momento real de la confirmación.
+                </p>
+                <p>
+                  <strong>Limitación, dicha sin vueltas:</strong> el validador exige M-de-N, pero
+                  esta corrida registrada fue firmada por una sola wallet actuando como todo el
+                  quórum. No se hizo ninguna corrida con varios firmantes independientes.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7">aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7</a></dd>
+                  <dt>Ventana de impugnación</dt>
+                  <dd>90 segundos</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#42-spend--state-transitions">Reglas de redeemer y límites temporales</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 7 -->
+              <details class="evidence-stage" id="stage-7">
+                <summary><h3>07 &middot; Finalización</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-impaired">Estado resultante: IMPAIRED</li>
+                  <li class="tag">Confirmada en la cadena</li>
+                </ul>
+                <p>
+                  La ventana cerró sin impugnación, así que cualquiera podía finalizar &mdash; esta
+                  rama no requiere firma, solo un límite inferior de validez igual o posterior al
+                  plazo, que es lo que impide una finalización anticipada. El reclamo pasa a ser el
+                  estado registrado del activo.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa se evidencia con la transacción confirmada de abajo, no con una captura.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23">8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23</a></dd>
+                  <dt>Nota</dt>
+                  <dd>IMPAIRED es terminal en esta versión (hallazgo abierto F5).</dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">Limitaciones conocidas y hallazgos abiertos</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 8 -->
+              <details class="evidence-stage" id="stage-8">
+                <summary><h3>08 &middot; Liberación del escrow rechazada</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-DEMO</li>
+                  <li class="tag tag-impaired">Estado: IMPAIRED</li>
+                  <li class="tag">Sin hash de transacción</li>
+                </ul>
+                <p>
+                  Un segundo depósito (<a href="https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235"><span class="mono">85bbf685…</span></a>)
+                  fue confirmado en la misma dirección de escrow. Después se intentó liberarlo y
+                  fue rechazado: la comprobación <code>state == Active</code> del validador del escrow
+                  devolvió falso, Ogmios respondió <code>EvaluationFailure</code> con una lista
+                  <code>ScriptFailures</code> vacía, y la transacción nunca se envió.
+                </p>
+                <p>
+                  <strong>Por eso esta etapa no tiene hash de transacción, y no puede tenerlo.</strong>
+                  Un rechazo durante la evaluación del script ocurre antes de que exista una
+                  transacción en la cadena; lo que queda registrado es el intento fallido, en la
+                  especificación, no una transacción confirmada. El depósito sigue bloqueado en la
+                  dirección del escrow &mdash; una ilustración en vivo de la limitación documentada:
+                  un depósito queda bloqueado cuando el activo que referencia se vuelve terminal.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Esta etapa no tiene transacción que enlazar. Su evidencia es el registro escrito del fallo de evaluación, abajo.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transacción</dt>
+                  <dd>Ninguna. Rechazada durante la evaluación del script, nunca incluida en un bloque.</dd>
+                  <dt>Segundo depósito</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235">85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235</a></dd>
+                </dl>
+                <ul class="evidence-links">
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11">El fallo de evaluación registrado, spec §8.4</a></li>
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/docs/DEPLOYMENT_MANIFEST.md">Manifiesto de despliegue (inglés)</a></li>
+                </ul>
+              </details>
+
+              <!-- Stage 9 -->
+              <details class="evidence-stage" id="stage-9">
+                <summary><h3>09 &middot; Verificación independiente</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">Las dos instancias</li>
+                  <li class="tag">Sin transacción</li>
+                </ul>
+                <p>
+                  Todas las etapas de arriba fueron releídas del ledger por una segunda
+                  implementación que no comparte código con la aplicación: su propio lector de CBOR,
+                  sus propias llamadas a un endpoint compatible con Blockfrost, cero imports de la
+                  biblioteca off-chain de RIFT. Podés correrla vos mismo, en el navegador o desde una
+                  terminal, y solo necesitás una clave de proveedor &mdash; sin wallet.
+                </p>
+                <p>
+                  Lo que esto establece es qué contiene el ledger y qué decodifica el datum de una
+                  transacción. No establece nada sobre la condición física de un edificio: un estado
+                  registrado es una determinación autorizada, no una inspección.
+                </p>
+                <figure class="shot">
+                  <div class="shot-empty">
+                    <strong>No hay captura de la interfaz</strong>
+                    <span>Corré el verificador vos mismo; lee el estado vivo de la cadena.</span>
+                  </div>
+                  <figcaption>Captura de la interfaz pendiente.</figcaption>
+                </figure>
+                <ul class="evidence-links">
+                  <li><a href="./verify.html">Abrir el verificador independiente</a></li>
+                  <li><a href="https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs">Equivalente por línea de comandos</a></li>
+                </ul>
+              </details>
+            </div>
+          </div>
+
+          <h3 class="subsection-heading">Instancias desplegadas</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Dos instancias en Cardano preprod. Identificá un activo por policy ID además de por
+                su identificador lógico: un cambio de script produce una policy nueva y no retira la
+                vieja (hallazgo abierto R2-6).
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Instancia</th>
+                  <th scope="col">Ventana de impugnación</th>
+                  <th scope="col">Último estado observado</th>
+                  <th scope="col">Dirección del script</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">RIFT-HOUSE-DEMO</th>
+                  <td>90 segundos</td>
+                  <td>IMPAIRED (ciclo completo, incluido el escrow de los dos lados)</td>
+                  <td class="mono">addr_test1wzzu0kv332axw9ascw2duta9yc5w5pnzacfnvq8gkeryr5gy27veu</td>
+                </tr>
+                <tr>
+                  <th scope="row">RIFT-HOUSE-001</th>
+                  <td>1 hora</td>
+                  <td>UNDER REVIEW, reclamo confirmado</td>
+                  <td class="mono">addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">
+            <code>RIFT-HOUSE-001</code> no se llevó hasta el final: el servidor de desarrollo de
+            larga duración que la registró tenía un build del validador que ya se había desviado del
+            repositorio, así que un build nuevo no reproduce su hash de script. La causa raíz está
+            escrita en vez de escondida, en
+            <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#85-a-dev-server-build-drift-finding-on-the-main-instance">spec/rift.md §8.5</a>.
+          </p>
+        </div>
+      </section>
+
+      <section id="how-it-works" aria-labelledby="how-heading">
+        <div class="container">
+          <p class="eyebrow">El mecanismo</p>
+          <h2 id="how-heading">Cómo funciona</h2>
+          <p class="section-lede">
+            Una propiedad se registra en Cardano como un token único que lleva un estado. El estado
+            decide si una operación financiera sobre ese activo se acepta. Todo lo de abajo es
+            explicación conceptual del validador desplegado &mdash; no lee datos de la cadena y no
+            necesita wallet.
+          </p>
+
+          <ol class="state-strip">
+            <li class="state-active">
+              <span class="state-name">ACTIVE</span>
+              <span class="state-consequence">Operación financiera permitida</span>
+              <p>
+                El estado de reposo después del registro, y al que vuelve un reclamo impugnado.
+              </p>
+            </li>
+            <li class="state-review">
+              <span class="state-name">UNDER REVIEW</span>
+              <span class="state-consequence">Operación financiera en pausa</span>
+              <p>
+                Hay un reclamo abierto. Alcanza la firma de un attestador para llegar a este
+                estado, así que una sola parte autorizada puede pausar un pago pero no puede
+                resolver nada.
+              </p>
+            </li>
+            <li class="state-impaired">
+              <span class="state-name">IMPAIRED</span>
+              <span class="state-consequence">Operación financiera rechazada</span>
+              <p>
+                Un reclamo confirmado, no impugnado y con su ventana ya vencida. Terminal en esta
+                versión: ninguna rama lo acepta como estado de partida (hallazgo abierto F5).
+              </p>
+            </li>
+          </ol>
+
+          <div class="diagram">
+            <svg viewBox="0 0 900 300" role="img" aria-labelledby="sm-title sm-desc">
+              <title id="sm-title">La máquina de estados del activo RIFT</title>
+              <desc id="sm-desc">
+                El registro deja el activo en ACTIVE, donde la operación financiera está permitida.
+                La propuesta de un attestador lo mueve a UNDER REVIEW, donde la operación queda en
+                pausa; una confirmación por quórum ahí abre la ventana de impugnación. Desde UNDER
+                REVIEW el activo vuelve a ACTIVE si el quórum de attestadores retira una propuesta no
+                confirmada o si el quórum de impugnadores revierte un reclamo confirmado antes del
+                plazo. Si la ventana vence sin impugnación, la finalización mueve el activo a
+                IMPAIRED, donde la operación se rechaza. IMPAIRED es terminal en esta versión.
+              </desc>
+
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #4f5b73" />
+                </marker>
+              </defs>
+
+              <!-- entry -->
+              <circle cx="14" cy="142" r="5" style="fill: #4f5b73" />
+              <line x1="19" y1="142" x2="24" y2="142" style="stroke: #4f5b73; stroke-width: 1.5" marker-end="url(#arrow)" />
+              <text x="16" y="170" style="fill: #4f5b73; font: 400 11px Inter, sans-serif">Registro</text>
+
+              <!-- ACTIVE -->
+              <rect x="30" y="100" width="210" height="84" rx="8" style="fill: #e7f5ec; stroke: #156c2f; stroke-width: 2" />
+              <text x="48" y="131" style="fill: #156c2f; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.04em">ACTIVE</text>
+              <text x="48" y="156" style="fill: #152238; font: 600 12px Inter, sans-serif">Operación</text>
+              <text x="48" y="171" style="fill: #152238; font: 600 12px Inter, sans-serif">permitida</text>
+
+              <!-- UNDER REVIEW -->
+              <rect x="335" y="100" width="210" height="84" rx="8" style="fill: #fdf3e1; stroke: #8a4b00; stroke-width: 2" />
+              <text x="353" y="131" style="fill: #8a4b00; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.04em">UNDER REVIEW</text>
+              <text x="353" y="156" style="fill: #152238; font: 600 12px Inter, sans-serif">Operación</text>
+              <text x="353" y="171" style="fill: #152238; font: 600 12px Inter, sans-serif">en pausa</text>
+
+              <!-- IMPAIRED -->
+              <rect x="640" y="100" width="210" height="84" rx="8" style="fill: #fdecea; stroke: #b3261e; stroke-width: 2" />
+              <text x="658" y="131" style="fill: #b3261e; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.04em">IMPAIRED</text>
+              <text x="658" y="156" style="fill: #152238; font: 600 12px Inter, sans-serif">Operación</text>
+              <text x="658" y="171" style="fill: #152238; font: 600 12px Inter, sans-serif">rechazada</text>
+
+              <!-- ACTIVE -> UNDER REVIEW -->
+              <line x1="240" y1="142" x2="333" y2="142" style="stroke: #4f5b73; stroke-width: 1.5" marker-end="url(#arrow)" />
+              <text x="287" y="128" text-anchor="middle" style="fill: #152238; font: 600 11px Inter, sans-serif">Determinación</text>
+              <text x="287" y="166" text-anchor="middle" style="fill: #4f5b73; font: 400 11px Inter, sans-serif">autorizada</text>
+
+              <!-- UNDER REVIEW -> IMPAIRED -->
+              <line x1="545" y1="142" x2="638" y2="142" style="stroke: #4f5b73; stroke-width: 1.5" marker-end="url(#arrow)" />
+              <text x="592" y="128" text-anchor="middle" style="fill: #152238; font: 600 11px Inter, sans-serif">Finalización</text>
+              <text x="592" y="166" text-anchor="middle" style="fill: #4f5b73; font: 400 11px Inter, sans-serif">ventana vencida</text>
+
+              <!-- self loop: quorum confirmation opens the challenge window -->
+              <path d="M 385 100 L 385 54 L 495 54 L 495 98" fill="none" style="stroke: #4f5b73; stroke-width: 1.5" marker-end="url(#arrow)" />
+              <text x="440" y="42" text-anchor="middle" style="fill: #152238; font: 600 11px Inter, sans-serif">La confirmación por quórum abre la ventana de impugnación</text>
+
+              <!-- return to ACTIVE -->
+              <path d="M 420 184 L 420 248 L 135 248 L 135 186" fill="none" style="stroke: #4f5b73; stroke-width: 1.5; stroke-dasharray: 5 4" marker-end="url(#arrow)" />
+              <text x="278" y="268" text-anchor="middle" style="fill: #152238; font: 600 11px Inter, sans-serif">Impugnación independiente, o retiro de una propuesta no confirmada</text>
+              <text x="278" y="284" text-anchor="middle" style="fill: #4f5b73; font: 400 11px Inter, sans-serif">devuelven el activo a ACTIVE</text>
+            </svg>
+          </div>
+          <p class="diagram-caption">
+            La misma máquina que corre el validador desplegado. El retorno punteado es la única
+            vuelta posible desde una revisión; desde IMPAIRED no hay vuelta en esta versión.
+          </p>
+
+          <h3 class="subsection-heading">Qué exige cada paso</h3>
+          <ol class="process-list">
+            <li>
+              <strong>Determinación autorizada</strong>
+              <span>Una clave de la lista <code>members</code> configurada firma un reclamo. Nadie fuera de esa lista puede abrir una revisión.</span>
+            </li>
+            <li>
+              <strong>Compromiso de evidencia</strong>
+              <span>El reclamo tiene que llevar una referencia de evidencia no vacía, escrita en el datum antes de que pueda haber cualquier confirmación.</span>
+            </li>
+            <li>
+              <strong>Confirmación por quórum</strong>
+              <span>Un umbral de firmas de miembros distintos. Cada miembro cuenta una vez, sin importar qué contenga la lista de firmantes de la transacción.</span>
+            </li>
+            <li>
+              <strong>Ventana de impugnación</strong>
+              <span>Se calcula desde el límite superior de validez de la transacción que confirma, así que nunca puede empezar antes de la confirmación real.</span>
+            </li>
+            <li>
+              <strong>Impugnación independiente</strong>
+              <span>Revertir un reclamo confirmado exige un quórum de <code>challengers</code> aparte, deliberadamente disjunto del que lo confirmó.</span>
+            </li>
+            <li>
+              <strong>Finalización</strong>
+              <span>Sin permisos: ninguna firma, solo un límite inferior de validez igual o posterior al plazo. Nadie puede finalizar antes de tiempo.</span>
+            </li>
+            <li>
+              <strong>Cumplimiento financiero</strong>
+              <span>Un contrato consumidor lee el UTxO de estado como reference input y decide. El escrow de la evidencia de arriba es uno de esos consumidores.</span>
+            </li>
+          </ol>
+
+          <h3 class="subsection-heading" id="decides-heading">Quién decide qué</h3>
+          <div class="table-wrap">
+            <table aria-labelledby="decides-heading">
+              <thead>
+                <tr>
+                  <th scope="col">Pregunta</th>
+                  <th scope="col">Quién la responde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>¿Ocurrió el hecho (incendio, terremoto, ocupación, daño de guerra)?</td>
+                  <td>Attestadores humanos, fuera de la cadena</td>
+                </tr>
+                <tr>
+                  <td>¿Cuántos tienen que estar de acuerdo, y cuánto tiempo se puede impugnar?</td>
+                  <td>Reglas fijadas en el contrato en el despliegue</td>
+                </tr>
+                <tr>
+                  <td>Una vez resuelto, ¿qué deja de estar permitido?</td>
+                  <td>El validador de Cardano, de forma determinista</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="business" aria-labelledby="business-heading">
+        <div class="container">
+          <p class="eyebrow">Negocio</p>
+          <h2 id="business-heading">¿Quién se beneficia con RIFT?</h2>
+          <p class="section-lede">
+            Varias partes se benefician de que exista el mismo estado registrado. Una sola es el
+            comprador &mdash; el responsable de riesgo u operaciones de una plataforma de
+            tokenización, porque la credibilidad de sus propios tokens es su problema.
+          </p>
+
+          <ul class="card-grid">
+            <li>
+              <div class="card">
+                <h3>Plataformas de tokenización</h3>
+                <p>Mantienen un registro auditable de las determinaciones sobre sus activos: quién reclamó qué, contra qué referencia de evidencia, quién lo confirmó y cuándo quedó firme.</p>
+                <p class="card-meta">El comprador propuesto.</p>
+              </div>
+            </li>
+            <li>
+              <div class="card">
+                <h3>Prestamistas y protocolos financieros</h3>
+                <p>Hacen cumplir condiciones de elegibilidad antes de liberar fondos, leyendo el estado del activo en la misma transacción que mueve el dinero.</p>
+                <p class="card-meta">Demostrado con el consumidor escrow. Una integración de préstamos es un hito futuro.</p>
+              </div>
+            </li>
+            <li>
+              <div class="card">
+                <h3>Inversores y auditores</h3>
+                <p>Inspeccionan las transiciones de estado registradas y los compromisos que las respaldan directamente en el ledger, sin pedirle a la plataforma su versión.</p>
+                <p class="card-meta">Público, y legible con el verificador independiente.</p>
+              </div>
+            </li>
+          </ul>
+
+          <ul class="note-list">
+            <li>
+              <strong>El modelo es una propuesta.</strong> Las líneas de ingresos son hipótesis. No
+              se hizo ninguna entrevista con clientes ni ninguna prueba de precio.
+              <a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Leé el modelo de negocio</a>.
+            </li>
+            <li>
+              <strong>Las cifras de mercado fueron contrastadas, y algunas había que corregirlas.</strong>
+              Cada hipótesis se contrasta con un número fechado y con fuente, incluidas las que no
+              sobrevivieron la comprobación.
+              <a href="../docs/rift-business-model-research.pdf">Investigación de mercado (PDF, 11 páginas, inglés)</a>.
+            </li>
+            <li>
+              <strong>La disponibilidad de attestadores, los SLA y la gestión de capacidad son solo
+              hipótesis comerciales futuras.</strong> Existe un prototipo de planificador determinista
+              fuera de cadena; no hay una red de profesionales con turnos cubiertos, ni padrón en
+              cadena, ni garantía de servicio.
+              <a href="https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md">Diseño del servicio propuesto (inglés)</a>.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="why-cardano" aria-labelledby="cardano-heading">
+        <div class="container">
+          <p class="eyebrow">Plataforma</p>
+          <h2 id="cardano-heading">Por qué Cardano</h2>
+          <p class="section-lede">
+            Seis propiedades de la plataforma, y lo concreto que hace cada una dentro de RIFT. Son
+            razones por las que este diseño encaja acá, no afirmaciones de que otras plataformas no
+            podrían alojar algo comparable.
+          </p>
+
+          <ul class="feature-list">
+            <li>
+              <h3>Representación de estado en eUTxO</h3>
+              <p>El estado vive en el datum de una salida concreta, no en el almacenamiento global del contrato, y cada transacción consume y recrea exactamente una.</p>
+              <span class="in-rift">En RIFT: un UTxO guarda el estado de un activo y una transacción hace una transición &mdash; el modelo del ledger ya es la máquina de estados.</span>
+            </li>
+            <li>
+              <h3>Identidad de activo nativo</h3>
+              <p>Los tokens son objetos de primera clase del ledger, con policy ID, y no saldos dentro de un contrato.</p>
+              <span class="in-rift">En RIFT: la policy de un solo uso acuña exactamente un NFT, que identifica la salida de estado del activo. Un consumidor lo autentica por policy ID y nombre de token antes de confiar en el datum.</span>
+            </li>
+            <li>
+              <h3>Reference inputs</h3>
+              <p>Una transacción puede leer una salida sin gastarla, así que leer el estado no compite por él.</p>
+              <span class="in-rift">En RIFT: el escrow lee el UTxO de estado y libera su propio depósito. El estado queda intacto y disponible para cualquier otro consumidor en el mismo bloque.</span>
+            </li>
+            <li>
+              <h3>Ejecución determinista del validador</h3>
+              <p>La validez de una transacción se decide solo con la transacción y sus entradas; el resultado se puede calcular antes de enviarla.</p>
+              <span class="in-rift">En RIFT: la liberación rechazada falló en la evaluación, antes de cualquier envío &mdash; que es exactamente por qué esa etapa no tiene hash de transacción que mostrar.</span>
+            </li>
+            <li>
+              <h3>Componibilidad entre contratos independientes</h3>
+              <p>Validadores separados se encuentran dentro de una transacción sin importar el código del otro.</p>
+              <span class="in-rift">En RIFT: <code>rift_credit_gate</code> no comparte código con <code>rift_asset</code>. Conoce el activo solo por policy ID, nombre de token e identificador lógico.</span>
+            </li>
+            <li>
+              <h3>Historial de transacciones inspeccionable</h3>
+              <p>Cada transición es una transacción firmada, con sus límites temporales y su datum, legible por cualquiera.</p>
+              <span class="in-rift">En RIFT: todas las etapas de arriba se pueden releer del ledger con una segunda implementación que no comparte código con esta.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="scope" aria-labelledby="scope-heading">
+        <div class="container">
+          <p class="eyebrow">Alcance</p>
+          <h2 id="scope-heading">Qué es esto, y qué no es</h2>
+          <ul class="note-list">
+            <li>
+              <strong>Solo testnet.</strong> Todo esto corre en Cardano preprod. No hay ningún
+              activo real ni ningún valor real involucrado.
+            </li>
+            <li>
+              <strong>Un estado registrado no es una condición física verificada.</strong> RIFT
+              registra lo que determinó un quórum autorizado. No inspecciona edificios y no
+              establece que la evidencia de base sea verdadera.
+            </li>
+            <li>
+              <strong>Quórum de demo con un solo firmante.</strong> El contrato exige M-de-N
+              firmantes; las corridas registradas firmaron con una sola wallet, así que el camino
+              del quórum se ejercitó con un único firmante.
+            </li>
+            <li>
+              <strong>No hay producto de préstamos.</strong> Lo que se demuestra es la compuerta:
+              una operación aceptada mientras el activo está ACTIVE se rechaza una vez que está
+              IMPAIRED. Los préstamos y las hipotecas quedan afuera.
+            </li>
+            <li>
+              <strong>El modelo de negocio es una propuesta.</strong> Las líneas de ingresos son
+              hipótesis, todavía sin precio ni validación.
+            </li>
+            <li>
+              <strong>Los problemas abiertos conocidos están publicados.</strong> Están listados en
+              <a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">la sección 8 de la especificación</a>,
+              junto con las dos rondas internas de red team en
+              <a href="https://github.com/annatchijova/rift/blob/master/docs/RED_TEAM_ROUNDS.md">docs/RED_TEAM_ROUNDS.md</a>.
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="../docs/rift-business-model-research.pdf">Investigación (PDF, inglés)</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Especificación</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Documento técnico</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md">Modelo de negocio</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

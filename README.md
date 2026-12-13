@@ -2,7 +2,7 @@
 
 <p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="RIFT logo"></p>
 
-**English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md)
+**English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md) | [Technical README en español](docs/TECHNICAL.es.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
@@ -19,11 +19,13 @@ asset is `ACTIVE` before they act, and the validator blocks the operation
 the moment an attester's claim puts the asset under review -- not only once
 it is confirmed.
 
-[Replay without a wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [Questions & answers](https://rift-beta-lac.vercel.app/questions.html)
+[Execution evidence](https://rift-beta-lac.vercel.app/#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [FAQ](https://rift-beta-lac.vercel.app/faq.html)
+
+The site is published in English and Spanish; the Spanish version lives under [`/es/`](https://rift-beta-lac.vercel.app/es/index.html) and every page links its counterpart from the navigation.
 
 On preprod, the first withdrawal released the deposit. Once the house reached `IMPAIRED`, the same contract rejected the second withdrawal during evaluation.
 
-[![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
+[![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#execution-evidence)
 
 The name stands for **Real-world Integrity & Financial Transitions**.
 
@@ -264,6 +266,18 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
   estate), and the corrections are in the business model, not hidden.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md): architecture, contract design,
   transaction flow, tests, configuration.
+- [`docs/TECHNICAL.es.md`](docs/TECHNICAL.es.md): the same technical overview
+  in Spanish.
+- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md) and
+  [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): 64
+  adversarial judge questions and evidence-bounded answers, in English and
+  Spanish. Same content as the [FAQ page](https://rift-beta-lac.vercel.app/faq.html)
+  and its [Spanish counterpart](https://rift-beta-lac.vercel.app/es/faq.html),
+  generated from one source so the four cannot drift. The hosted site serves
+  the Markdown too, at
+  [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md) and
+  [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md), so the
+  answers stay readable (and feedable to a model) without the site.
 - [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,
   redeemers, invariants, limitations.
 - [`docs/TOOLS.md`](docs/TOOLS.md): what AI tooling may and may never do in

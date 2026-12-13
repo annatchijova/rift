@@ -6,6 +6,7 @@ import {
   RiftAssetParams,
   RiftContract,
 } from "rift-off-chain";
+import { S } from "./strings";
 
 // Demo frontend: a CIP-30 wallet (Lace) connects in the browser, signs every
 // transaction itself, and RiftContract (unchanged from the off-chain library,
@@ -26,6 +27,24 @@ const networkEl = $<HTMLDivElement>("network-info");
 const operationsEl = $<HTMLUListElement>("operations");
 const countdownPanel = $<HTMLParagraphElement>("challenge-countdown-panel");
 
+// Context bar: what the page is currently pointed at. Purely a readout of
+// state this module already holds -- it reads nothing extra from the chain
+// and changes no transaction.
+type ContextTone = "true" | "false" | "pending" | "unknown";
+function setContext(id: string, text: string, tone: ContextTone = "unknown"): void {
+  const el = $<HTMLElement>(id);
+  el.textContent = text;
+  el.dataset.ok = tone;
+}
+
+function resetContext(): void {
+  setContext("ctx-network", S.ctxNetworkUnverified);
+  setContext("ctx-wallet", S.ctxWalletNone);
+  setContext("ctx-state", S.ctxStateUnread);
+  setContext("ctx-eligibility", S.eligibilityUnknown);
+  setContext("ctx-last-tx", S.ctxNoTx);
+}
+
 let countdownTimer: number | undefined;
 let latestDeadline = 0;
 let refreshGeneration = 0;
@@ -33,14 +52,29 @@ let instanceGeneration = 0;
 
 const stateEl = $<HTMLOutputElement>("asset-state");
 const stateLabels: Record<AssetState, string> = {
-  Active: "ACTIVE · Withdrawals enabled",
-  UnderReview: "UNDER_REVIEW · Withdrawals paused",
-  Impaired: "IMPAIRED · Withdrawals blocked",
+  Active: S.stateActive,
+  UnderReview: S.stateUnderReview,
+  Impaired: S.stateImpaired,
+};
+
+// What each state means for a financial operation, per the validator: the
+// gate succeeds only while the state is Active.
+const eligibilityLabels: Record<AssetState, { text: string; tone: ContextTone }> = {
+  Active: { text: S.eligibilityAllowed, tone: "true" },
+  UnderReview: { text: S.eligibilityPaused, tone: "pending" },
+  Impaired: { text: S.eligibilityRejected, tone: "false" },
 };
 
 function showAssetState(message: string, state?: AssetState): void {
   stateEl.textContent = message;
   stateEl.dataset.state = state ?? "";
+  if (state) {
+    setContext("ctx-state", state, state === "Active" ? "true" : state === "Impaired" ? "false" : "pending");
+    setContext("ctx-eligibility", eligibilityLabels[state].text, eligibilityLabels[state].tone);
+  } else {
+    setContext("ctx-state", message);
+    setContext("ctx-eligibility", S.eligibilityUnknown);
+  }
 }
 
 const explorerTxUrl = (txHash: string): string =>
@@ -49,19 +83,19 @@ const explorerTxUrl = (txHash: string): string =>
 function renderCountdown(): void {
   const countdownEl = $<HTMLSpanElement>("challenge-countdown");
   if (latestDeadline <= 0) {
-    countdownEl.textContent = "No confirmed challenge window";
+    countdownEl.textContent = S.noWindow;
     return;
   }
   const remaining = Math.max(0, latestDeadline - Date.now());
   if (remaining === 0) {
-    countdownEl.textContent = "Challenge window elapsed";
+    countdownEl.textContent = S.windowElapsed;
     return;
   }
   const totalSeconds = Math.ceil(remaining / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  countdownEl.textContent = `${hours}h ${minutes}m ${seconds}s remaining`;
+  countdownEl.textContent = S.remaining(hours, minutes, seconds);
 }
 
 function setChallengeDeadline(deadline: number): void {
@@ -74,33 +108,84 @@ function setChallengeDeadline(deadline: number): void {
 
 function clearConnectionState(): void {
   ++instanceGeneration;
-  showAssetState("Awaiting ledger read");
+  showAssetState(S.awaitingRead);
   ++refreshGeneration;
   contract = undefined;
   gateContract = undefined;
   wallet = undefined;
   provider = undefined;
-  networkEl.textContent = "Provider network: not verified";
+  networkEl.textContent = S.providerUnverified;
   $("wallet-info").textContent = "";
   setChallengeDeadline(0);
   operationsEl.replaceChildren();
+  resetContext();
 }
 
 function clearAssetIdentity(): void {
-  showAssetState("Awaiting ledger read");
-  networkEl.textContent = contract ? "Provider network: Cardano Preprod" : "Provider network: not verified";
+  showAssetState(S.awaitingRead);
+  setContext("ctx-state", S.ctxStateUnread);
+  setContext("ctx-eligibility", S.eligibilityUnknown);
+  networkEl.textContent = contract ? S.providerPreprod : S.providerUnverified;
   setChallengeDeadline(0);
 }
 
-function recordOperation(label: string, txHash: string): void {
+// A transaction's observed phase. The page may only claim what it has
+// actually seen: the wallet returning a signed transaction is "submitted",
+// and only the provider reporting it in a block makes it "confirmed". A
+// submitted transaction that is never seen in a block becomes "unknown",
+// never "confirmed" -- that exact case happened on preprod during this
+// project's own run (spec/rift.md section 8.4).
+type Phase = "awaiting" | "submitted" | "confirmed" | "rejected" | "unknown";
+
+const phaseLabels: Record<Phase, string> = {
+  awaiting: S.phaseAwaiting,
+  submitted: S.phaseSubmitted,
+  confirmed: S.phaseConfirmed,
+  rejected: S.phaseRejected,
+  unknown: S.phaseUnknown,
+};
+
+interface OperationEntry {
+  setPhase: (phase: Phase, note?: string) => void;
+  setTxHash: (txHash: string) => void;
+}
+
+function recordOperation(label: string): OperationEntry {
   const item = document.createElement("li");
-  const link = document.createElement("a");
-  link.href = explorerTxUrl(txHash);
-  link.target = "_blank";
-  link.rel = "noreferrer";
-  link.textContent = `${label}: ${txHash}`;
-  item.append(link);
+  const head = document.createElement("div");
+  head.className = "op-head";
+  const name = document.createElement("span");
+  name.className = "op-label";
+  name.textContent = label;
+  const badge = document.createElement("span");
+  badge.className = "lifecycle";
+  badge.dataset.phase = "awaiting";
+  badge.textContent = phaseLabels.awaiting;
+  head.append(name, badge);
+  const hash = document.createElement("span");
+  hash.className = "op-hash";
+  const note = document.createElement("span");
+  note.className = "op-note";
+  note.hidden = true;
+  item.append(head, hash, note);
   operationsEl.prepend(item);
+
+  return {
+    setPhase(phase, text) {
+      badge.dataset.phase = phase;
+      badge.textContent = phaseLabels[phase];
+      note.textContent = text ?? "";
+      note.hidden = !text;
+    },
+    setTxHash(txHash) {
+      const link = document.createElement("a");
+      link.href = explorerTxUrl(txHash);
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = txHash;
+      hash.replaceChildren(link);
+    },
+  };
 }
 
 function setStatus(text: string, kind: "ok" | "err" | "" = ""): void {
@@ -140,12 +225,12 @@ function readParams(): RiftAssetParams {
 }
 
 function requireContract(): RiftContract {
-  if (!contract) throw new Error("Connect the wallet first.");
+  if (!contract) throw new Error(S.connectFirst);
   return contract;
 }
 
 function requireGateContract(): CreditGateContract {
-  if (!gateContract) throw new Error("Connect the wallet first.");
+  if (!gateContract) throw new Error(S.connectFirst);
   return gateContract;
 }
 
@@ -175,30 +260,32 @@ if (prefilledProjectId) {
 $("connect").addEventListener("click", async () => {
   clearConnectionState();
   try {
-    setStatus("Connecting to Lace...");
+    setStatus(S.connecting);
     const candidateWallet = await BrowserWallet.enable("lace");
     const projectId = $<HTMLInputElement>("blockfrostProjectId").value.trim();
     if (!projectId) {
-      throw new Error("Enter a Blockfrost project id or a Demeter port URL first.");
+      throw new Error(S.needProjectId);
     }
     const candidateProvider = new BlockfrostProvider(projectId);
     const genesis = (await candidateProvider.get("genesis")) as { network_magic?: number };
     if (genesis.network_magic !== 1) {
-      throw new Error("The provider is not Cardano Preprod (network_magic must be 1).");
+      throw new Error(S.notPreprod);
     }
     const walletNetworkId = await candidateWallet.getNetworkId();
     if (walletNetworkId !== 0) {
-      throw new Error("Connect a Cardano testnet wallet for Preprod.");
+      throw new Error(S.needTestnetWallet);
     }
     wallet = candidateWallet;
     provider = candidateProvider;
     contract = new RiftContract({ provider, network: "preprod", wallet });
     gateContract = new CreditGateContract({ provider, network: "preprod", wallet });
-    networkEl.textContent = "Provider network: Cardano Preprod";
+    networkEl.textContent = S.providerPreprod;
+    setContext("ctx-network", S.ctxNetworkVerified, "true");
     const address = await wallet.getChangeAddress();
     const keyHash = await contract.getWalletKeyHash();
-    $("wallet-info").textContent = `Connected: ${address}\nYour key hash: ${keyHash}`;
-    setStatus(`Connected as ${address}`, "ok");
+    setContext("ctx-wallet", S.walletShort(address), "true");
+    $("wallet-info").textContent = S.connectedInfo(address, keyHash);
+    setStatus(S.connectedAs(address), "ok");
     const membersField = $<HTMLInputElement>("quorumMembers");
     if (!membersField.value.trim()) membersField.value = keyHash;
   } catch (e) {
@@ -210,20 +297,20 @@ $("connect").addEventListener("click", async () => {
 function challengerError(): string {
   const { members, challengers, challengeThreshold } = readParams().quorum;
   if (challengers.some(key => !/^[0-9a-f]{56}$/.test(key))) {
-    return "Enter a 56-character lowercase hex key hash for each challenger.";
+    return S.challengerHex;
   }
   if (challengers.some(key => members.some(member => member.toLowerCase() === key)) || new Set(challengers).size !== challengers.length) {
-    return "Use distinct challenger keys separate from the attesters.";
+    return S.challengerDistinct;
   }
   if (!Number.isInteger(challengeThreshold) || challengeThreshold < 1 || challengeThreshold > challengers.length) {
-    return "Choose a challenger threshold between 1 and the number of challengers.";
+    return S.challengerThreshold;
   }
   return "";
 }
 
 for (const id of ["refresh", "register", "financialOp", "propose", "confirm", "dispute", "finalize", "gateDeposit", "gateRelease"]) {
   $(id).addEventListener("click", (event) => {
-    const error = contract ? challengerError() : "Connect the wallet first.";
+    const error = contract ? challengerError() : S.connectFirst;
     if (error) {
       event.stopImmediatePropagation();
       setStatus(error, "err");
@@ -236,31 +323,34 @@ for (const id of ["assetId", "tokenName", "seedTxHash", "seedIndex", "quorumMemb
     ++instanceGeneration;
     ++refreshGeneration;
     clearAssetIdentity();
-    setStatus("Load the updated asset instance.");
+    setStatus(S.reloadInstance);
   });
 }
 
+$("assetId").addEventListener("input", () => {
+  setContext("ctx-asset", $<HTMLInputElement>("assetId").value.trim() || S.ctxUnnamed);
+});
+
 $("blockfrostProjectId").addEventListener("input", () => {
   clearConnectionState();
-  setStatus("Connect to verify the provider.");
+  setStatus(S.reconnectProvider);
 });
 
 async function refreshAsset(): Promise<void> {
   const refreshId = ++refreshGeneration;
   clearAssetIdentity();
-  showAssetState("Reading the ledger…");
+  showAssetState(S.readingLedger);
   try {
     const c = requireContract();
     const params = readParams();
     const scripts = c.getScripts(params);
-    networkEl.textContent =
-      `Provider network: Cardano Preprod\nScript address: ${scripts.address}\nPolicy ID: ${scripts.policyId}`;
-    setStatus(`Script address: ${scripts.address}\nPolicy ID: ${scripts.policyId}`);
+    networkEl.textContent = S.networkScriptInfo(scripts.address, scripts.policyId);
+    setStatus(S.scriptInfo(scripts.address, scripts.policyId));
     const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
     if (refreshId !== refreshGeneration) return;
     if (!utxo) {
-      showAssetState("Asset not found");
-      appendStatus("No asset UTxO found for these instance parameters.");
+      showAssetState(S.assetNotFound);
+      appendStatus(S.noAssetUtxoForParams);
       return;
     }
     const datum = c.readDatum(utxo);
@@ -271,42 +361,64 @@ async function refreshAsset(): Promise<void> {
           (datum.confirmed ? `, deadline=${datum.challengeDeadline}` : "") +
           ")"
         : "";
-    appendStatus(`Current state: ${datum.state}${reviewDetails}`, "ok");
+    appendStatus(S.currentState(`${datum.state}${reviewDetails}`), "ok");
     setChallengeDeadline(
       datum.state === "UnderReview" && datum.confirmed ? datum.challengeDeadline : 0,
     );
   } catch (e) {
     if (refreshId !== refreshGeneration) return;
     clearAssetIdentity();
-    showAssetState("Ledger read unavailable");
+    showAssetState(S.readUnavailable);
     setStatus(String(e instanceof Error ? e.message : e), "err");
   }
 }
 
 $("refresh").addEventListener("click", refreshAsset);
 
+// How long onTxConfirmed polls before giving up: it checks every 5 s and
+// stops silently at the attempt limit, so the entry is moved to "unknown"
+// rather than being left claiming "submitted" forever.
+const CONFIRM_POLL_ATTEMPTS = 36;
+const CONFIRM_TIMEOUT_MS = CONFIRM_POLL_ATTEMPTS * 5000;
+
 async function submit(build: () => Promise<{ sign: () => Promise<unknown>; submit: () => Promise<unknown>; txHash: string }>, label: string) {
+  const entry = recordOperation(label);
   try {
     const submittedInstance = instanceGeneration;
     const submittedProvider = provider;
-    setStatus(`Building ${label}...`);
+    setStatus(S.building(label));
     const built = await build();
     await built.sign();
     await built.submit();
-    setStatus(`${label} submitted: ${built.txHash}`, "ok");
-    recordOperation(label, built.txHash);
+    // Only now is the hash worth showing: a transaction that was built but
+    // never sent (a declined signature, say) has a hash that exists nowhere,
+    // and linking it to an explorer would be a dead end dressed as evidence.
+    entry.setTxHash(built.txHash);
+    entry.setPhase("submitted", S.submittedNote);
+    setStatus(S.submitted(label, built.txHash), "ok");
+
+    let settled = false;
     submittedProvider?.onTxConfirmed(built.txHash, () => {
+      settled = true;
+      entry.setPhase("confirmed");
+      setContext("ctx-last-tx", S.lastTx(label, built.txHash), "true");
       if (submittedInstance === instanceGeneration) void refreshAsset();
-    }, 36);
+    }, CONFIRM_POLL_ATTEMPTS);
+    window.setTimeout(() => {
+      if (settled) return;
+      entry.setPhase("unknown", S.unknownNote);
+    }, CONFIRM_TIMEOUT_MS);
   } catch (e) {
-    setStatus(String(e instanceof Error ? e.message : e), "err");
+    const message = String(e instanceof Error ? e.message : e);
+    entry.setPhase("rejected", message);
+    setStatus(message, "err");
   }
 }
 
 $("register").addEventListener("click", () => {
   const c = requireContract();
   const params = readParams();
-  void submit(() => c.registerAsset(params), "register");
+  void submit(() => c.registerAsset(params), S.opRegister);
 });
 
 $("financialOp").addEventListener("click", async () => {
@@ -314,8 +426,8 @@ $("financialOp").addEventListener("click", async () => {
   const params = readParams();
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
-  if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
-  void submit(() => c.requestFinancialOperation(params, utxo), "financial operation");
+  if (!utxo) return setStatus(S.noAssetUtxo, "err");
+  void submit(() => c.requestFinancialOperation(params, utxo), S.opFinancial);
 });
 
 $("propose").addEventListener("click", async () => {
@@ -323,7 +435,7 @@ $("propose").addEventListener("click", async () => {
   const params = readParams();
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
-  if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
+  if (!utxo) return setStatus(S.noAssetUtxo, "err");
   const evidenceHash = $<HTMLInputElement>("evidenceHash").value.trim();
   const requestedState: AssetState = "Impaired";
   // The connected wallet signs as the attester -- fine for this
@@ -332,7 +444,7 @@ $("propose").addEventListener("click", async () => {
   const attesterKeyHash = await c.getWalletKeyHash();
   void submit(
     () => c.proposeAttestation(params, utxo, evidenceHash, requestedState, attesterKeyHash),
-    "propose attestation",
+    S.opPropose,
   );
 });
 
@@ -341,11 +453,11 @@ $("confirm").addEventListener("click", async () => {
   const params = readParams();
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
-  if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
+  if (!utxo) return setStatus(S.noAssetUtxo, "err");
   // The contract sets the transaction's own validity upper bound and
   // computes the resulting challenge_deadline to match -- no guessing here.
   const signerKeyHash = await c.getWalletKeyHash();
-  void submit(() => c.quorumConfirm(params, utxo, [signerKeyHash]), "quorum confirm");
+  void submit(() => c.quorumConfirm(params, utxo, [signerKeyHash]), S.opConfirm);
 });
 
 $("dispute").addEventListener("click", async () => {
@@ -353,9 +465,9 @@ $("dispute").addEventListener("click", async () => {
   const params = readParams();
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
-  if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
+  if (!utxo) return setStatus(S.noAssetUtxo, "err");
   const signerKeyHash = await c.getWalletKeyHash();
-  void submit(() => c.dispute(params, utxo, [signerKeyHash]), "dispute");
+  void submit(() => c.dispute(params, utxo, [signerKeyHash]), S.opDispute);
 });
 
 $("finalize").addEventListener("click", async () => {
@@ -363,29 +475,29 @@ $("finalize").addEventListener("click", async () => {
   const params = readParams();
   const scripts = c.getScripts(params);
   const utxo = await c.getAssetUtxo(scripts.address, scripts.unit);
-  if (!utxo) return setStatus("No asset UTxO found -- register first.", "err");
-  void submit(() => c.finalizeTransition(params, utxo), "finalize transition");
+  if (!utxo) return setStatus(S.noAssetUtxo, "err");
+  void submit(() => c.finalizeTransition(params, utxo), S.opFinalize);
 });
 
 $("gateDeposit").addEventListener("click", async () => {
   const gate = requireGateContract();
   const gp = await gateParams();
   const quantity = $<HTMLInputElement>("gateDepositAmount").value.trim() || "3000000";
-  void submit(() => gate.deposit(gp, [{ unit: "lovelace", quantity }]), "deposit escrow");
+  void submit(() => gate.deposit(gp, [{ unit: "lovelace", quantity }]), S.opDeposit);
 });
 
 $("gateRelease").addEventListener("click", async () => {
   const c = requireContract();
   const gate = requireGateContract();
-  if (!provider) throw new Error("Connect the wallet first.");
+  if (!provider) throw new Error(S.connectFirst);
   const gp = await gateParams();
   const params = readParams();
   const riftScripts = c.getScripts(params);
   const riftUtxo = await c.getAssetUtxo(riftScripts.address, riftScripts.unit);
-  if (!riftUtxo) return setStatus("No RIFT asset UTxO found -- register first.", "err");
+  if (!riftUtxo) return setStatus(S.noRiftUtxo, "err");
   const gateAddress = gate.getScripts(gp).address;
   const escrowUtxos = await provider.fetchAddressUTxOs(gateAddress);
   const escrowUtxo = escrowUtxos[0];
-  if (!escrowUtxo) return setStatus("No escrow UTxO found -- deposit first.", "err");
-  void submit(() => gate.release(gp, escrowUtxo, riftUtxo), "release escrow");
+  if (!escrowUtxo) return setStatus(S.noEscrowUtxo, "err");
+  void submit(() => gate.release(gp, escrowUtxo, riftUtxo), S.opRelease);
 });
