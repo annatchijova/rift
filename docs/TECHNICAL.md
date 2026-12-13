@@ -378,6 +378,7 @@ one. Builders live in `RiftContract` (`off-chain/src/contract.ts`); the CLI in
 | Escrow unit tests | `on-chain/validators/rift_credit_gate.ak` | Release with an authenticated Active reference, review and impairment states, NFT identity, missing reference, wrong address, beneficiary signature and multiple script inputs | `just test-on-chain` |
 | Off-chain unit tests | `off-chain/src/contract.test.ts` | Datum encoding: field order, constructor tags, sentinels | `just test-off-chain` |
 | Attester availability unit tests | `off-chain/src/attester-availability.test.ts` | Deterministic regional capacity, relief assignment, duplicate incident handling, SLA boundaries, service credits and finding-independent pay | `just test-off-chain` |
+| Attester availability replay | `off-chain/src/attester-availability-demo.ts` | Deterministic JSON fixture showing primary assignment, relief reassignment, overflow and finding-independent completion pay | `npm run demo:availability --prefix off-chain` |
 | End-to-end | `off-chain/src/contract.integration.test.ts` | Register, release a funded escrow while Active, reject release under review, confirm, wait, finalize, and reject release while Impaired on a Yaci devnet | `just test-integration` |
 
 Caveats on the evidence:
