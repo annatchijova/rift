@@ -174,6 +174,27 @@ entorno. Para ejecutar el ciclo completo:
 CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration
 ```
 
+**Los tests prueban que el código hace lo que dice. No encuentran lo que
+no promete cubrir.** Antes de esta entrega, RIFT pasó por dos rondas
+internas de red team buscando específicamente ese hueco -- 13 hallazgos en
+total (`F1`-`F6`, `R2-1`-`R2-7`), con disposición actual registrada en
+[`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md) (en inglés) y
+[`spec/rift.md` §8](spec/rift.md#8-known-limitations-and-open-findings)
+(en inglés), no descartados en silencio una vez encontrados:
+
+- **Dos hallazgos se arreglaron con un test de regresión que falló antes
+  del parche y pasó después**, no solo declarados arreglados: `R2-1` (una
+  continuación podía drenar lovelace conservando el NFT de estado) y `R2-3`
+  (un hash de evidencia vacío podía llegar a confirmación).
+- **`F3` -- sin impugnador independiente** (el mismo quorum que confirma un
+  reclamo también podía revertirlo) se marcó citando un precedente real, la
+  resolución fallida de UMA/Polymarket por US$7M en marzo de 2025, y ya está
+  resuelto.
+- **Lo que sigue abierto está publicado, no escondido:** `F4`-`F6` y cuatro
+  ítems `R2-*` siguen abiertos con su alcance exacto en `spec/rift.md` §8 --
+  un hallazgo abierto documentado con honestidad vale más que una
+  afirmación sin verificar de "totalmente seguro".
+
 ## Para empezar
 
 Prerequisitos: [Node.js](https://nodejs.org) 20+,

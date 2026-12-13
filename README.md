@@ -162,6 +162,27 @@ and is not counted as passed in this environment. Run the full lifecycle with:
 CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration
 ```
 
+**Tests prove the code does what it claims. They don't find what it
+doesn't claim to guard against.** Before this submission, RIFT went through
+two internal red-team rounds looking specifically for that gap -- 13
+findings total (`F1`-`F6`, `R2-1`-`R2-7`), tracked to a current disposition
+in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md) and
+[`spec/rift.md` §8](spec/rift.md#8-known-limitations-and-open-findings),
+not quietly dropped once found:
+
+- **Two findings were fixed with a regression test red before the patch
+  and green after**, not just asserted fixed: `R2-1` (a continuation could
+  drain lovelace while keeping the state NFT) and `R2-3` (an empty evidence
+  hash could reach confirmation).
+- **`F3` -- no independent challenger** (the same quorum that confirms a
+  claim could also reverse it) was flagged citing a real precedent, the
+  March 2025 UMA/Polymarket $7M mis-resolution, and is now resolved: see
+  [`spec/rift.md` §8, F3](spec/rift.md#8-known-limitations-and-open-findings).
+- **What's still open is published, not hidden:** `F4`-`F6` and four `R2-*`
+  items remain open with their exact scope stated in `spec/rift.md` §8 --
+  an open finding documented honestly is worth more than an unverified
+  claim of "fully secure."
+
 ## Getting started
 
 Prerequisites: [Node.js](https://nodejs.org) 20+, [`just`](https://github.com/casey/just#installation),
