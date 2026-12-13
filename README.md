@@ -34,33 +34,20 @@ On preprod, the first withdrawal released the deposit. Once the house reached `I
 
 [![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#execution-evidence)
 
-## Old frontend (historical)
+## Real preprod run, captured live (2026-12-13)
 
-The hosted site above is the current frontend. These eleven screenshots are
-from the earlier, unstyled form-based UI used for the first preprod runs on
-2026-12-11 -- kept here for before/after context while fresh screenshots of
-real runs on the current frontend are still being captured. Blockfrost/Demeter
-project tokens are redacted; everything else (addresses, tx hashes, Lace
-confirmations) is real preprod data, already public on-chain.
+Both of us drove this one end to end on the hosted frontend -- Anna
+confirming every transaction in her own Lace wallet, screenshots pulled from
+both of our screens. Full stage-by-stage breakdown with transaction hashes is
+on the site: [execution evidence](https://rift-beta-lac.vercel.app/#execution-evidence).
+All screenshots below: [full gallery](https://rift-beta-lac.vercel.app/gallery.html).
 
 <table>
 <tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Old frontend: register form"><p align="center">Register</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Old frontend: wallet connected"><p align="center">Connected</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Old frontend with Lace panel open"><p align="center">Lace overview</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Old frontend: Lace connected, tADA balance"><p align="center">Lace connected</p></td>
-</tr>
-<tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Old frontend: register building"><p align="center">Register (building)</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Lace transaction confirmation popup"><p align="center">Lace confirm</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace showing raw unsigned transaction CBOR"><p align="center">Lace CBOR</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transaction signed successfully"><p align="center">Lace signed</p></td>
-</tr>
-<tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Old frontend: financial operation submitted"><p align="center">Financial operation</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Old frontend: credit gate deposit escrow submitted"><p align="center">Credit gate deposit</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Old frontend: UnderReview state with challenge-window countdown"><p align="center">Challenge countdown</p></td>
-<td width="25%"></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/wallet-connected.png" alt="Lace wallet connected to the live frontend, address and balance visible"><p align="center">Wallet connected</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/lace-confirm-register.png" alt="Lace asking to confirm the register transaction, fee and collateral shown"><p align="center">Lace confirmation popup</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/finalize-impaired-house002.png" alt="RIFT-HOUSE-002 finalize transition confirmed, state now Impaired"><p align="center">Finalize &rarr; Impaired</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/cardanoscan-tx-history.png" alt="Independent confirmation of the wallet's transaction history on Cardanoscan"><p align="center">Independent confirmation</p></td>
 </tr>
 </table>
 
@@ -377,6 +364,35 @@ lifecycle including the credit gate, on both sides of `Active`:
 - Register: [`98345f27…`](https://preprod.cardanoscan.io/transaction/98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02) · Propose: [`ff4c93c5…`](https://preprod.cardanoscan.io/transaction/ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df) · Confirm: [`aaa05187…`](https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7) · **Finalize (`Impaired`): [`8ac62c30…`](https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23)**
 - Credit gate script address: `addr_test1wqxtmqermhmwev7jpl8ftd4l5nnxk7s4wnwfry8mz2294ms09uqlp`
 - Credit gate: deposit [`aa62ec16…`](https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90), release while `Active` (accepted) [`1d424e9b…`](https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b), release while `Impaired` (rejected by the validator, no tx hash — see §8.4). A second deposit ([`85bbf685…`](https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235)) is still locked at this address — a live illustration of the documented limitation that a deposit stays locked indefinitely once its referenced asset turns terminal.
+
+## Old frontend (historical)
+
+The hosted site above is the current frontend. These eleven screenshots are
+from the earlier, unstyled form-based UI used for the first preprod runs on
+2026-12-11 -- kept here for before/after context. Blockfrost/Demeter
+project tokens are redacted; everything else (addresses, tx hashes, Lace
+confirmations) is real preprod data, already public on-chain.
+
+<table>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Old frontend: register form"><p align="center">Register</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Old frontend: wallet connected"><p align="center">Connected</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Old frontend with Lace panel open"><p align="center">Lace overview</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Old frontend: Lace connected, tADA balance"><p align="center">Lace connected</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Old frontend: register building"><p align="center">Register (building)</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Lace transaction confirmation popup"><p align="center">Lace confirm</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace showing raw unsigned transaction CBOR"><p align="center">Lace CBOR</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transaction signed successfully"><p align="center">Lace signed</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Old frontend: financial operation submitted"><p align="center">Financial operation</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Old frontend: credit gate deposit escrow submitted"><p align="center">Credit gate deposit</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Old frontend: UnderReview state with challenge-window countdown"><p align="center">Challenge countdown</p></td>
+<td width="25%"></td>
+</tr>
+</table>
 
 ## Team and credits
 

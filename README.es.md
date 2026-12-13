@@ -39,34 +39,20 @@ En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAI
 
 [![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence)
 
-## Frontend anterior (histórico)
+## Corrida real en preprod, capturada en vivo (13-12-2026)
 
-El sitio alojado de arriba es el frontend actual. Estas once capturas son de
-la interfaz anterior, sin estilo y basada en formularios, usada para las
-primeras corridas en preprod el 11-12-2026 -- quedan acá como contexto de
-antes/después mientras se terminan de capturar corridas reales con el
-frontend actual. Los tokens de proyecto de Blockfrost/Demeter están
-censurados; todo lo demás (direcciones, hashes de transacción,
-confirmaciones de Lace) es dato real de preprod, ya público on-chain.
+Esta la manejamos entre las dos de punta a punta en el frontend alojado --
+Anna confirmando cada transacción en su propia wallet Lace, capturas de
+ambas pantallas. El detalle completo por etapa con los hashes de
+transacción está en el sitio: [evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence).
+Todas las capturas de abajo: [galería completa](https://rift-beta-lac.vercel.app/gallery.html).
 
 <table>
 <tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Frontend anterior: formulario de registro"><p align="center">Registro</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Frontend anterior: wallet conectada"><p align="center">Conectada</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Frontend anterior con el panel de Lace abierto"><p align="center">Panel de Lace</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Frontend anterior: Lace conectada, saldo tADA"><p align="center">Lace conectada</p></td>
-</tr>
-<tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Frontend anterior: registro en curso"><p align="center">Registro (en curso)</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Popup de confirmación de transacción de Lace"><p align="center">Confirmación Lace</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace mostrando el CBOR crudo de la transacción sin firmar"><p align="center">CBOR en Lace</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transacción firmada con éxito"><p align="center">Firmada en Lace</p></td>
-</tr>
-<tr>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Frontend anterior: operación financiera enviada"><p align="center">Operación financiera</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Frontend anterior: depósito de escrow del credit gate enviado"><p align="center">Depósito credit gate</p></td>
-<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Frontend anterior: estado UnderReview con cuenta regresiva de la ventana de disputa"><p align="center">Cuenta regresiva</p></td>
-<td width="25%"></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/wallet-connected.png" alt="Wallet Lace conectada al frontend en vivo, dirección y saldo visibles"><p align="center">Wallet conectada</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/lace-confirm-register.png" alt="Lace pidiendo confirmar la transacción de registro, con fee y colateral"><p align="center">Popup de confirmación Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/finalize-impaired-house002.png" alt="RIFT-HOUSE-002, transición finalize confirmada, estado ahora Impaired"><p align="center">Finalize &rarr; Impaired</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/evidence-readme/cardanoscan-tx-history.png" alt="Confirmación independiente del historial de transacciones de la wallet en Cardanoscan"><p align="center">Confirmación independiente</p></td>
 </tr>
 </table>
 
@@ -395,6 +381,36 @@ incluido el credit gate, a los dos lados de `Active`:
 - Register: [`98345f27…`](https://preprod.cardanoscan.io/transaction/98345f2717658fcf835433efe681d131941c40d410c07856becb5f1b54c41b02) · Propose: [`ff4c93c5…`](https://preprod.cardanoscan.io/transaction/ff4c93c5bf0eb98727cf3ad006d3f2dd48837e4f5a88e2a0fd8b5f59be3d75df) · Confirm: [`aaa05187…`](https://preprod.cardanoscan.io/transaction/aaa0518782c60b9cb3cee46106131f5b17529ce07463efe6b5ad211dee3568c7) · **Finalize (`Impaired`): [`8ac62c30…`](https://preprod.cardanoscan.io/transaction/8ac62c3048efcdd055512c37bc9af42efc8a37e01136535a483a7d9c4d0e4b23)**
 - Dirección del script del credit gate: `addr_test1wqxtmqermhmwev7jpl8ftd4l5nnxk7s4wnwfry8mz2294ms09uqlp`
 - Credit gate: depósito [`aa62ec16…`](https://preprod.cardanoscan.io/transaction/aa62ec160401fa6dbb859feb1a70785dfdb2cee825905d93f914e1799a467f90), liberación en `Active` (aceptada) [`1d424e9b…`](https://preprod.cardanoscan.io/transaction/1d424e9be36cf51d8a68c8653b4515bec747f5e19ababdcecd350503d93bcd5b), liberación en `Impaired` (rechazada por el validador, sin tx — ver §8.4). Un segundo depósito ([`85bbf685…`](https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235)) quedó bloqueado en esa dirección — una ilustración en vivo de la limitación ya documentada: un depósito queda bloqueado indefinidamente una vez que el activo que referencia se vuelve terminal.
+
+## Frontend anterior (histórico)
+
+El sitio alojado de arriba es el frontend actual. Estas once capturas son de
+la interfaz anterior, sin estilo y basada en formularios, usada para las
+primeras corridas en preprod el 11-12-2026 -- quedan acá como contexto de
+antes/después. Los tokens de proyecto de Blockfrost/Demeter están
+censurados; todo lo demás (direcciones, hashes de transacción,
+confirmaciones de Lace) es dato real de preprod, ya público on-chain.
+
+<table>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Frontend anterior: formulario de registro"><p align="center">Registro</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Frontend anterior: wallet conectada"><p align="center">Conectada</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Frontend anterior con el panel de Lace abierto"><p align="center">Panel de Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Frontend anterior: Lace conectada, saldo tADA"><p align="center">Lace conectada</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Frontend anterior: registro en curso"><p align="center">Registro (en curso)</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Popup de confirmación de transacción de Lace"><p align="center">Confirmación Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace mostrando el CBOR crudo de la transacción sin firmar"><p align="center">CBOR en Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transacción firmada con éxito"><p align="center">Firmada en Lace</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Frontend anterior: operación financiera enviada"><p align="center">Operación financiera</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Frontend anterior: depósito de escrow del credit gate enviado"><p align="center">Depósito credit gate</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Frontend anterior: estado UnderReview con cuenta regresiva de la ventana de disputa"><p align="center">Cuenta regresiva</p></td>
+<td width="25%"></td>
+</tr>
+</table>
 
 ## Equipo y créditos
 

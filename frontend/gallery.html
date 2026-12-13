@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screenshot gallery | RIFT</title>
+    <meta
+      name="description"
+      content="Every screenshot from RIFT's preprod runs: the live wallet-connected demo, Lace confirmation popups, independent Cardanoscan verification, and the earlier form-based frontend, in one place."
+    />
+    <meta name="theme-color" content="#09162e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <style>
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+      }
+      .gallery-grid figure.shot { margin: 0; }
+      .gallery-source {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
+          <span class="brand-subtitle">Real-world Integrity &amp; Financial Transitions</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./app.html">Product demo</a></li>
+            <li><a href="./verify.html">Verifier</a></li>
+            <li><a href="./docs/rift-business-model-research.pdf">Business</a></li>
+            <li><a href="./faq.html">FAQ</a></li>
+            <li><a href="#gallery" aria-current="page">Gallery</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Screenshot gallery</p>
+            <h1><span class="line">Every screenshot,</span><span class="line">in one place.</span></h1>
+            <p class="lede">
+              Both of us captured this run independently -- Anna confirming every transaction in
+              her own Lace wallet, screenshots pulled from both of our screens -- plus the earlier
+              frontend's run. Nothing here is staged: every wallet popup, every chain explorer
+              page, and the one bug we found along the way.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section id="gallery" class="container">
+        <h2>Live run, current frontend (2026-12-13)</h2>
+        <p class="lede">
+          Captured on the hosted site (<a href="https://rift-beta-lac.vercel.app">rift-beta-lac.vercel.app</a>)
+          during the real end-to-end preprod run. Full transaction hashes and the stage-by-stage
+          narrative are on the <a href="./index.html#execution-evidence">execution evidence</a> page.
+        </p>
+
+        <div class="gallery-grid">
+          <figure class="shot">
+            <img src="/evidence-readme/wallet-connected.png" alt="Lace wallet connected to the live frontend, address and balance visible" loading="lazy" />
+            <figcaption>Wallet connected (Lace), provider key redacted<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-1.jpg" alt="RIFT-HOUSE-003 register confirmed, state Active" loading="lazy" />
+            <figcaption>Register confirmed &mdash; state Active<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/lace-confirm-register.png" alt="Lace asking to confirm the register transaction, fee and collateral shown" loading="lazy" />
+            <figcaption>Lace confirmation popup &mdash; register<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-2.jpg" alt="Financial operation accepted and confirmed" loading="lazy" />
+            <figcaption>Financial operation accepted, confirmed<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/lace-confirm-financial-op.png" alt="Lace asking to confirm the financial operation transaction" loading="lazy" />
+            <figcaption>Lace confirmation popup &mdash; financial operation<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/financial-op-confirmed-active.png" alt="Financial operation confirmed, state Active, script address and policy ID shown" loading="lazy" />
+            <figcaption>Financial operation confirmed &mdash; state Active<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-5.jpg" alt="Attestation proposal submitted and confirmed" loading="lazy" />
+            <figcaption>Attestation proposed, requesting Impaired<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-6.jpg" alt="Quorum confirmation submitted and confirmed" loading="lazy" />
+            <figcaption>Quorum confirms the proposal<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/finalize-impaired-house002.png" alt="RIFT-HOUSE-002 finalize transition confirmed, state now Impaired" loading="lazy" />
+            <figcaption>Finalize transition confirmed &mdash; state Impaired (RIFT-HOUSE-002)<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-7.jpg" alt="State finalized to Impaired" loading="lazy" />
+            <figcaption>State finalized to Impaired<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-8.jpg" alt="Financial operation correctly rejected once the asset is Impaired" loading="lazy" />
+            <figcaption>Financial operation rejected while Impaired<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/homepage-wallet-sidebar.png" alt="RIFT homepage with the Lace wallet sidebar open, showing recorded execution" loading="lazy" />
+            <figcaption>Homepage with Lace wallet open alongside the recorded execution<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/cardanoscan-tx-history.png" alt="Cardanoscan transaction history for the connected wallet address" loading="lazy" />
+            <figcaption>Independent confirmation on Cardanoscan<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence/stage-9.jpg" alt="Independent verifier confirming the Impaired state and rejected operation" loading="lazy" />
+            <figcaption>Independent verifier, zero shared code with the main library<br><span class="gallery-source">captured live</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/evidence-readme/stale-utxo-bug-found.png" alt="A release escrow transaction rejected by a stale UTxO reference, a real frontend bug found during this run" loading="lazy" />
+            <figcaption>The one bug we found: a stale UTxO reference after Finalize, documented rather than hidden<br><span class="gallery-source">captured by Anna</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="container">
+        <h2>Old frontend (historical, 2026-12-11)</h2>
+        <p class="lede">
+          The earlier, unstyled form-based UI used for the first preprod runs. Blockfrost/Demeter
+          project tokens are redacted; everything else is real preprod data, already public
+          on-chain.
+        </p>
+
+        <div class="gallery-grid">
+          <figure class="shot"><img src="/old-frontend/01-rift-register-redacted.png" alt="Old frontend: register form" loading="lazy" /><figcaption>Register</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/02-rift-connected-redacted.png" alt="Old frontend: wallet connected" loading="lazy" /><figcaption>Connected</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/03-rift-lace-overview-redacted.png" alt="Old frontend with Lace panel open" loading="lazy" /><figcaption>Lace overview</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/04-rift-lace-connected-redacted.png" alt="Old frontend: Lace connected, tADA balance" loading="lazy" /><figcaption>Lace connected</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/05-rift-lace-register-redacted.png" alt="Old frontend: register building" loading="lazy" /><figcaption>Register (building)</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/06-rift-lace-confirm-redacted.png" alt="Lace transaction confirmation popup" loading="lazy" /><figcaption>Lace confirm</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace showing raw unsigned transaction CBOR" loading="lazy" /><figcaption>Lace CBOR</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transaction signed successfully" loading="lazy" /><figcaption>Lace signed</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/09-rift-financial-operation-redacted.png" alt="Old frontend: financial operation submitted" loading="lazy" /><figcaption>Financial operation</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/10-rift-credit-gate-redacted.png" alt="Old frontend: credit gate deposit escrow submitted" loading="lazy" /><figcaption>Credit gate deposit</figcaption></figure>
+          <figure class="shot"><img src="/old-frontend/11-rift-status-countdown-redacted.png" alt="Old frontend: UnderReview state with challenge-window countdown" loading="lazy" /><figcaption>Challenge countdown</figcaption></figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="./index.html">Overview</a></li>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
