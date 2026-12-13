@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | `on-chain/` | Aiken v1.1.24, Plutus V3 | `rift_asset` multivalidator (mint + spend); produces the blueprint |
 | `off-chain/` | TypeScript, MeshJS | `RiftContract` transaction builders, datum codec, CLI |
-| `frontend/` | Vite, vanilla TS, CIP-30 | Four-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`), and judge Q&A (`questions.html`) |
+| `frontend/` | Vite, vanilla TS, CIP-30 | Four-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`), and FAQ (`faq.html`); `questions.html` is kept as a redirect to the FAQ |
 | `devnet/` | Yaci DevKit | Throwaway local chain for integration tests |
 | `spec/` | Markdown | Specification the code is reviewed against |
 | `docs/` | Markdown | This document; AI authority matrix (`TOOLS.md`) |
@@ -108,7 +108,17 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   ├── public
 │   │   ├── docs
 │   │   │   └── rift-business-model-research.pdf
-│   │   └── favicon.svg
+│   │   ├── fonts
+│   │   │   ├── OFL-IBMPlexMono.txt
+│   │   │   ├── OFL-Inter.txt
+│   │   │   ├── OFL-SourceSerif4.txt
+│   │   │   ├── README.md
+│   │   │   ├── ibm-plex-mono-400.woff2
+│   │   │   ├── ibm-plex-mono-500.woff2
+│   │   │   ├── inter.woff2
+│   │   │   └── source-serif-4.woff2
+│   │   ├── favicon.svg
+│   │   └── logo-on-navy.png
 │   ├── src
 │   │   ├── verify
 │   │   │   ├── cbor.ts
@@ -116,15 +126,19 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   │   │   ├── main.ts
 │   │   │   ├── page.ts
 │   │   │   └── rift-datum.ts
+│   │   ├── faq.ts
+│   │   ├── fonts.css
 │   │   ├── main.ts
 │   │   ├── styles.css
 │   │   └── vite-env.d.ts
 │   ├── .env.example
 │   ├── Justfile
 │   ├── app.html
+│   ├── faq.html
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
+│   ├── questions.html
 │   ├── tsconfig.json
 │   ├── verify.html
 │   └── vite.config.ts
@@ -175,18 +189,26 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 
 ### 2.3 The hosted site
 
-Four static pages, one Vite multi-entry build
+Four content pages plus one redirect, one Vite multi-entry build
 (`frontend/vite.config.ts`), deployed to
 [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app) via
 `vercel.json` at the repo root:
 
-- **`index.html`** -- landing page. Static only, no script tag: the "Live on
-  preprod" section links every real transaction directly to Cardanoscan, so
-  it needs no wallet and no provider key to prove anything.
+- **`index.html`** -- landing page. Static only, no script tag: the
+  "Execution evidence" walkthrough links every real transaction directly to
+  Cardanoscan and is built from `<details>` elements, so it needs no wallet,
+  no provider key and no JavaScript to prove anything.
 - **`app.html`** -- the product demo (originally the project's only page;
   moved here when the landing page was added). Needs a Lace wallet and a
   provider key, same as before.
-- **`questions.html`** covers escrow, trust, proposed pricing and evidence. It opens without credentials.
+- **`faq.html`** -- the 63 questions from [`docs/FAQ.md`](FAQ.md) plus a
+  closing one, answered from this repository's own documents, with local
+  search, per-question deep links and an expand-all control
+  (`frontend/src/faq.ts`, ~1.6 KB). The questions and answers are plain
+  markup; the script is progressive enhancement only. Opens without
+  credentials.
+- **`questions.html`** -- the previous Q&A page, kept as a redirect to
+  `faq.html` because `README.md` and earlier submissions link to that route.
 - **`verify.html`** -- the independent verifier, also runnable from the
   terminal as `scripts/verify-preprod.mjs`. Its logic
   (`frontend/src/verify/{cbor,ledger,rift-datum,page,main}.ts`) imports
@@ -200,7 +222,19 @@ No preprod provider key is baked into the hosted build or into
 `vercel.json`: both `app.html` and `verify.html` ask for one in the page.
 Baking a real key into a public production bundle would expose it (and
 whatever it's rate-limited or billed against) to anyone who opens the
-site.
+site. Note the one way a key *can* reach a bundle: `VITE_BLOCKFROST_PROJECT_ID`
+in a local `frontend/.env.local` is inlined by Vite at build time, in
+production builds as well as `dev`. That file is gitignored and never
+reaches Vercel, so the hosted build is unaffected -- but a `dist/` built
+locally with it set does contain the key, and must not be deployed or
+published.
+
+Typography and the wordmark are served from this origin as well: the three
+font families live in `frontend/public/fonts/` with their SIL Open Font
+License texts beside them (see that directory's `README.md`), and the navy
+header uses a recoloured copy of the wordmark, `logo-on-navy.png`, rather
+than an SVG filter applied to the light-background one. No page makes a
+third-party request of any kind.
 
 ### 2.2 Security review
 

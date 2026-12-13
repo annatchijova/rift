@@ -32,6 +32,9 @@ export default defineConfig({
         index: resolveHere("index.html"),
         app: resolveHere("app.html"),
         verify: resolveHere("verify.html"),
+        faq: resolveHere("faq.html"),
+        // Kept as a redirect to faq.html: README.md and earlier submissions
+        // link to this route.
         questions: resolveHere("questions.html"),
       },
     },

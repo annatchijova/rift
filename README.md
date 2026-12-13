@@ -19,7 +19,7 @@ asset is `ACTIVE` before they act, and the validator blocks the operation
 the moment an attester's claim puts the asset under review -- not only once
 it is confirmed.
 
-[Replay without a wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [Questions & answers](https://rift-beta-lac.vercel.app/questions.html)
+[Replay without a wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [FAQ](https://rift-beta-lac.vercel.app/faq.html)
 
 On preprod, the first withdrawal released the deposit. Once the house reached `IMPAIRED`, the same contract rejected the second withdrawal during evaluation.
 

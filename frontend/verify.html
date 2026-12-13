@@ -8,8 +8,9 @@
       name="description"
       content="Read a RIFT asset's state straight from the Cardano preprod ledger and decode its datum by hand, without the RIFT off-chain library or any wallet."
     />
-    <meta name="theme-color" content="#0a1633" />
+    <meta name="theme-color" content="#09162e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
@@ -18,15 +19,15 @@
     <header class="site-header">
       <div class="container">
         <a class="brand" href="./index.html">
-          <img src="/logo.png" alt="RIFT" class="brand-logo" />
+          <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
         </a>
         <nav class="site-nav" aria-label="Primary">
           <ul>
             <li><a href="./index.html">Overview</a></li>
             <li><a href="./app.html">Product demo</a></li>
             <li><a href="./verify.html" aria-current="page">Verifier</a></li>
-            <li><a href="./questions.html">Q&amp;A</a></li>
-            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="./index.html#business">Business</a></li>
+            <li><a href="./faq.html">FAQ</a></li>
             <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
           </ul>
         </nav>
@@ -39,12 +40,12 @@
           <p class="eyebrow">Cardano preprod</p>
           <h1>Independent verifier</h1>
           <p class="lede">
-            This page imports no code from RIFT's own off-chain library and needs no wallet.
-            It talks to a Blockfrost-compatible endpoint directly and decodes the inline
-            datum's CBOR bytes by hand against the fixed <code>RiftDatum</code> shape in
-            <code>rift.ak</code>, so you do not have to trust this codebase to know an
-            asset's real state &mdash; only the ledger and the decoder you can read below.
-            Command-line equivalent: <code>scripts/verify-preprod.mjs</code> in the repo.
+            This page imports no code from RIFT's own off-chain library and needs no wallet. It
+            talks to a Blockfrost-compatible endpoint directly and decodes the inline datum's
+            CBOR bytes by hand against the fixed <code>RiftDatum</code> shape in
+            <code>rift.ak</code>, so you do not have to trust this codebase to know an asset's
+            recorded state &mdash; only the ledger and the decoder you can read in the
+            repository. Command-line equivalent: <code>scripts/verify-preprod.mjs</code>.
           </p>
         </div>
       </div>
@@ -111,6 +112,15 @@
               </div>
             </form>
           </section>
+
+          <section class="panel" aria-labelledby="scope-heading">
+            <h2 id="scope-heading">What this check does and does not establish</h2>
+            <ul class="note-list">
+              <li><strong>It establishes</strong> what the ledger currently holds at that address for that asset unit, and what its inline datum decodes to.</li>
+              <li><strong>It does not establish</strong> the physical condition of any property. A recorded state is an authorized determination, not an inspection.</li>
+              <li><strong>It depends on the provider</strong> you supply for its view of the chain, and on no other part of RIFT.</li>
+            </ul>
+          </section>
         </div>
 
         <div class="status-column">
@@ -129,6 +139,8 @@
       <div class="container">
         <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
         <ul>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Specification</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Business model</a></li>

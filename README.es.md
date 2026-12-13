@@ -23,7 +23,7 @@ está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
 
-[Replay sin wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verificador](https://rift-beta-lac.vercel.app/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [Preguntas y respuestas (inglés)](https://rift-beta-lac.vercel.app/questions.html)
+[Replay sin wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verificador](https://rift-beta-lac.vercel.app/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ (inglés)](https://rift-beta-lac.vercel.app/faq.html)
 
 En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAIRED`, el mismo contrato rechazó el segundo retiro durante la evaluación.
 

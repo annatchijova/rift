@@ -8,8 +8,9 @@
       name="description"
       content="Drive the RIFT asset state machine on Cardano preprod from the browser with a Lace wallet."
     />
-    <meta name="theme-color" content="#0a1633" />
+    <meta name="theme-color" content="#09162e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
@@ -18,15 +19,15 @@
     <header class="site-header">
       <div class="container">
         <a class="brand" href="./index.html">
-          <img src="/logo.png" alt="RIFT" class="brand-logo" />
+          <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
         </a>
         <nav class="site-nav" aria-label="Primary">
           <ul>
             <li><a href="./index.html">Overview</a></li>
             <li><a href="./app.html" aria-current="page">Product demo</a></li>
             <li><a href="./verify.html">Verifier</a></li>
-            <li><a href="./questions.html">Q&amp;A</a></li>
-            <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
+            <li><a href="./index.html#business">Business</a></li>
+            <li><a href="./faq.html">FAQ</a></li>
             <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
           </ul>
         </nav>
@@ -39,15 +40,42 @@
           <p class="eyebrow">Cardano preprod</p>
           <h1>Product demo</h1>
           <p class="lede">
-            Drive the RIFT asset state machine with a Lace wallet. Every transaction is built
-            in this page and signed by your wallet. The web demo signs with one wallet, so it
-            runs the quorum with a single signer.
+            Drive the RIFT asset state machine with a Lace wallet. Every transaction is built in
+            this page and signed by your wallet. The demo signs with one wallet, so it runs the
+            quorum with a single signer.
           </p>
         </div>
       </div>
 
       <div class="container app-layout">
         <div>
+          <dl class="context-bar" aria-label="Current context">
+            <div>
+              <dt>Asset</dt>
+              <dd id="ctx-asset">RIFT-HOUSE-001</dd>
+            </div>
+            <div>
+              <dt>Network</dt>
+              <dd id="ctx-network" data-ok="unknown">Preprod (provider not verified)</dd>
+            </div>
+            <div>
+              <dt>Wallet</dt>
+              <dd id="ctx-wallet" data-ok="unknown">Not connected</dd>
+            </div>
+            <div>
+              <dt>Asset state</dt>
+              <dd id="ctx-state" data-ok="unknown">Not read yet</dd>
+            </div>
+            <div>
+              <dt>Financial operation</dt>
+              <dd id="ctx-eligibility" data-ok="unknown">Unknown</dd>
+            </div>
+            <div>
+              <dt>Last confirmed tx</dt>
+              <dd id="ctx-last-tx" data-ok="unknown">None in this session</dd>
+            </div>
+          </dl>
+
           <section class="panel" aria-labelledby="step-connect">
             <h2 id="step-connect"><span class="step-number" aria-hidden="true">1</span>Connect wallet (Lace)</h2>
             <div class="field">
@@ -84,46 +112,58 @@
                 <input id="tokenName" value="RiftHouse001" autocomplete="off" spellcheck="false" />
               </div>
             </div>
-            <div class="field">
-              <label for="quorumMembers">Quorum members</label>
-              <input id="quorumMembers" aria-describedby="quorumMembers-hint" autocomplete="off" spellcheck="false" />
-              <p class="hint" id="quorumMembers-hint">
-                Comma-separated hex verification-key hashes. Filled with your own key hash on
-                connect if left empty.
-              </p>
-            </div>
-            <div class="field-grid">
-              <div class="field">
-                <label for="quorumThreshold">Quorum threshold</label>
-                <input id="quorumThreshold" value="1" inputmode="numeric" autocomplete="off" />
+
+            <details class="advanced">
+              <summary>Validator parameters (quorum, challengers, window, seed)</summary>
+              <div class="advanced-body">
+                <p class="hint">
+                  These are fixed at deployment: changing any of them yields a different script
+                  hash, a different policy ID and a different script address. The defaults run
+                  the demo path; change them only to load or create a specific instance.
+                </p>
+                <div class="field">
+                  <label for="quorumMembers">Quorum members</label>
+                  <input id="quorumMembers" aria-describedby="quorumMembers-hint" autocomplete="off" spellcheck="false" />
+                  <p class="hint" id="quorumMembers-hint">
+                    Comma-separated hex verification-key hashes. Filled with your own key hash on
+                    connect if left empty.
+                  </p>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="quorumThreshold">Quorum threshold</label>
+                    <input id="quorumThreshold" value="1" inputmode="numeric" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="challengeWindow">Challenge window (ms)</label>
+                    <input id="challengeWindow" value="3600000" inputmode="numeric" autocomplete="off" />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="challengers">Challenger key hashes</label>
+                    <input id="challengers" required aria-describedby="challengers-hint" autocomplete="off" spellcheck="false" />
+                    <p id="challengers-hint" class="hint">Enter comma-separated key hashes from separate wallets authorized to dispute a confirmed claim.</p>
+                  </div>
+                  <div class="field">
+                    <label for="challengeThreshold">Challenger threshold</label>
+                    <input type="number" id="challengeThreshold" value="1" min="1" required />
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="seedTxHash">Seed UTxO tx hash</label>
+                    <input id="seedTxHash" aria-describedby="seedTxHash-hint" autocomplete="off" spellcheck="false" />
+                    <p class="hint" id="seedTxHash-hint">Use the original seed reference when loading an existing instance.</p>
+                  </div>
+                  <div class="field">
+                    <label for="seedIndex">Seed UTxO index</label>
+                    <input id="seedIndex" value="0" inputmode="numeric" autocomplete="off" />
+                  </div>
+                </div>
               </div>
-              <div class="field">
-                <label for="challengeWindow">Challenge window (ms)</label>
-                <input id="challengeWindow" value="3600000" inputmode="numeric" autocomplete="off" />
-              </div>
-            </div>
-            <div class="field-grid">
-              <div class="field">
-                <label for="challengers">Challenger key hashes</label>
-                <input id="challengers" required aria-describedby="challengers-hint" autocomplete="off" spellcheck="false" />
-                <p id="challengers-hint" class="hint">Enter comma-separated key hashes from separate wallets authorized to dispute a confirmed claim.</p>
-              </div>
-              <div class="field">
-                <label for="challengeThreshold">Challenger threshold</label>
-                <input type="number" id="challengeThreshold" value="1" min="1" required />
-              </div>
-            </div>
-            <div class="field-grid">
-              <div class="field">
-                <label for="seedTxHash">Seed UTxO tx hash</label>
-                <input id="seedTxHash" aria-describedby="seedTxHash-hint" autocomplete="off" spellcheck="false" />
-                <p class="hint" id="seedTxHash-hint">Use the original seed reference when loading an existing instance.</p>
-              </div>
-              <div class="field">
-                <label for="seedIndex">Seed UTxO index</label>
-                <input id="seedIndex" value="0" inputmode="numeric" autocomplete="off" />
-              </div>
-            </div>
+            </details>
+
             <div class="button-row">
               <button id="refresh" type="button">Load script + current state</button>
             </div>
@@ -175,11 +215,16 @@
             <h3>Operation status</h3>
             <div id="status" role="status">Not connected.</div>
             <p id="challenge-countdown-panel" hidden>Challenge countdown (browser-clock estimate): <span id="challenge-countdown"></span></p>
-            <h3 id="operations-heading">Submitted transactions</h3>
+
+            <h3 id="operations-heading">Transactions this session</h3>
             <ul id="operations" aria-labelledby="operations-heading"></ul>
             <p class="hint">
-              "Submitted" is not "confirmed". Check a transaction against the ledger with the
-              <a href="./verify.html">independent verifier</a> before treating it as final.
+              Each entry carries the phase actually observed. <strong>Submitted</strong> means
+              the wallet accepted and sent it; it becomes <strong>Confirmed</strong> only once
+              the provider reports it in a block. A submitted transaction can still be dropped
+              from the mempool and never confirm &mdash; that happened during this project's own
+              preprod run. Check anything that matters with the
+              <a href="./verify.html">independent verifier</a>.
             </p>
           </section>
         </div>
@@ -190,6 +235,8 @@
       <div class="container">
         <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
         <ul>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="./docs/rift-business-model-research.pdf">Research (PDF)</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Specification</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Technical overview</a></li>
           <li><a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md">Business model</a></li>

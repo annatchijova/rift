@@ -26,6 +26,24 @@ const networkEl = $<HTMLDivElement>("network-info");
 const operationsEl = $<HTMLUListElement>("operations");
 const countdownPanel = $<HTMLParagraphElement>("challenge-countdown-panel");
 
+// Context bar: what the page is currently pointed at. Purely a readout of
+// state this module already holds -- it reads nothing extra from the chain
+// and changes no transaction.
+type ContextTone = "true" | "false" | "pending" | "unknown";
+function setContext(id: string, text: string, tone: ContextTone = "unknown"): void {
+  const el = $<HTMLElement>(id);
+  el.textContent = text;
+  el.dataset.ok = tone;
+}
+
+function resetContext(): void {
+  setContext("ctx-network", "Preprod (provider not verified)");
+  setContext("ctx-wallet", "Not connected");
+  setContext("ctx-state", "Not read yet");
+  setContext("ctx-eligibility", "Unknown");
+  setContext("ctx-last-tx", "None in this session");
+}
+
 let countdownTimer: number | undefined;
 let latestDeadline = 0;
 let refreshGeneration = 0;
@@ -38,9 +56,24 @@ const stateLabels: Record<AssetState, string> = {
   Impaired: "IMPAIRED · Withdrawals blocked",
 };
 
+// What each state means for a financial operation, per the validator: the
+// gate succeeds only while the state is Active.
+const eligibilityLabels: Record<AssetState, { text: string; tone: ContextTone }> = {
+  Active: { text: "Allowed", tone: "true" },
+  UnderReview: { text: "Paused", tone: "pending" },
+  Impaired: { text: "Rejected", tone: "false" },
+};
+
 function showAssetState(message: string, state?: AssetState): void {
   stateEl.textContent = message;
   stateEl.dataset.state = state ?? "";
+  if (state) {
+    setContext("ctx-state", state, state === "Active" ? "true" : state === "Impaired" ? "false" : "pending");
+    setContext("ctx-eligibility", eligibilityLabels[state].text, eligibilityLabels[state].tone);
+  } else {
+    setContext("ctx-state", message);
+    setContext("ctx-eligibility", "Unknown");
+  }
 }
 
 const explorerTxUrl = (txHash: string): string =>
@@ -84,23 +117,74 @@ function clearConnectionState(): void {
   $("wallet-info").textContent = "";
   setChallengeDeadline(0);
   operationsEl.replaceChildren();
+  resetContext();
 }
 
 function clearAssetIdentity(): void {
   showAssetState("Awaiting ledger read");
+  setContext("ctx-state", "Not read yet");
+  setContext("ctx-eligibility", "Unknown");
   networkEl.textContent = contract ? "Provider network: Cardano Preprod" : "Provider network: not verified";
   setChallengeDeadline(0);
 }
 
-function recordOperation(label: string, txHash: string): void {
+// A transaction's observed phase. The page may only claim what it has
+// actually seen: the wallet returning a signed transaction is "submitted",
+// and only the provider reporting it in a block makes it "confirmed". A
+// submitted transaction that is never seen in a block becomes "unknown",
+// never "confirmed" -- that exact case happened on preprod during this
+// project's own run (spec/rift.md section 8.4).
+type Phase = "awaiting" | "submitted" | "confirmed" | "rejected" | "unknown";
+
+const phaseLabels: Record<Phase, string> = {
+  awaiting: "Awaiting signature",
+  submitted: "Submitted",
+  confirmed: "Confirmed",
+  rejected: "Rejected",
+  unknown: "Unknown",
+};
+
+interface OperationEntry {
+  setPhase: (phase: Phase, note?: string) => void;
+  setTxHash: (txHash: string) => void;
+}
+
+function recordOperation(label: string): OperationEntry {
   const item = document.createElement("li");
-  const link = document.createElement("a");
-  link.href = explorerTxUrl(txHash);
-  link.target = "_blank";
-  link.rel = "noreferrer";
-  link.textContent = `${label}: ${txHash}`;
-  item.append(link);
+  const head = document.createElement("div");
+  head.className = "op-head";
+  const name = document.createElement("span");
+  name.className = "op-label";
+  name.textContent = label;
+  const badge = document.createElement("span");
+  badge.className = "lifecycle";
+  badge.dataset.phase = "awaiting";
+  badge.textContent = phaseLabels.awaiting;
+  head.append(name, badge);
+  const hash = document.createElement("span");
+  hash.className = "op-hash";
+  const note = document.createElement("span");
+  note.className = "op-note";
+  note.hidden = true;
+  item.append(head, hash, note);
   operationsEl.prepend(item);
+
+  return {
+    setPhase(phase, text) {
+      badge.dataset.phase = phase;
+      badge.textContent = phaseLabels[phase];
+      note.textContent = text ?? "";
+      note.hidden = !text;
+    },
+    setTxHash(txHash) {
+      const link = document.createElement("a");
+      link.href = explorerTxUrl(txHash);
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = txHash;
+      hash.replaceChildren(link);
+    },
+  };
 }
 
 function setStatus(text: string, kind: "ok" | "err" | "" = ""): void {
@@ -195,8 +279,10 @@ $("connect").addEventListener("click", async () => {
     contract = new RiftContract({ provider, network: "preprod", wallet });
     gateContract = new CreditGateContract({ provider, network: "preprod", wallet });
     networkEl.textContent = "Provider network: Cardano Preprod";
+    setContext("ctx-network", "Preprod (verified)", "true");
     const address = await wallet.getChangeAddress();
     const keyHash = await contract.getWalletKeyHash();
+    setContext("ctx-wallet", `Lace ${address.slice(0, 12)}…${address.slice(-6)}`, "true");
     $("wallet-info").textContent = `Connected: ${address}\nYour key hash: ${keyHash}`;
     setStatus(`Connected as ${address}`, "ok");
     const membersField = $<HTMLInputElement>("quorumMembers");
@@ -239,6 +325,10 @@ for (const id of ["assetId", "tokenName", "seedTxHash", "seedIndex", "quorumMemb
     setStatus("Load the updated asset instance.");
   });
 }
+
+$("assetId").addEventListener("input", () => {
+  setContext("ctx-asset", $<HTMLInputElement>("assetId").value.trim() || "(unnamed)");
+});
 
 $("blockfrostProjectId").addEventListener("input", () => {
   clearConnectionState();
@@ -285,7 +375,14 @@ async function refreshAsset(): Promise<void> {
 
 $("refresh").addEventListener("click", refreshAsset);
 
+// How long onTxConfirmed polls before giving up: it checks every 5 s and
+// stops silently at the attempt limit, so the entry is moved to "unknown"
+// rather than being left claiming "submitted" forever.
+const CONFIRM_POLL_ATTEMPTS = 36;
+const CONFIRM_TIMEOUT_MS = CONFIRM_POLL_ATTEMPTS * 5000;
+
 async function submit(build: () => Promise<{ sign: () => Promise<unknown>; submit: () => Promise<unknown>; txHash: string }>, label: string) {
+  const entry = recordOperation(label);
   try {
     const submittedInstance = instanceGeneration;
     const submittedProvider = provider;
@@ -293,13 +390,31 @@ async function submit(build: () => Promise<{ sign: () => Promise<unknown>; submi
     const built = await build();
     await built.sign();
     await built.submit();
+    // Only now is the hash worth showing: a transaction that was built but
+    // never sent (a declined signature, say) has a hash that exists nowhere,
+    // and linking it to an explorer would be a dead end dressed as evidence.
+    entry.setTxHash(built.txHash);
+    entry.setPhase("submitted", "Accepted by the wallet and sent. Not yet seen in a block.");
     setStatus(`${label} submitted: ${built.txHash}`, "ok");
-    recordOperation(label, built.txHash);
+
+    let settled = false;
     submittedProvider?.onTxConfirmed(built.txHash, () => {
+      settled = true;
+      entry.setPhase("confirmed");
+      setContext("ctx-last-tx", `${label}: ${built.txHash.slice(0, 8)}…`, "true");
       if (submittedInstance === instanceGeneration) void refreshAsset();
-    }, 36);
+    }, CONFIRM_POLL_ATTEMPTS);
+    window.setTimeout(() => {
+      if (settled) return;
+      entry.setPhase(
+        "unknown",
+        "Not reported in a block within three minutes. It may still confirm, or it may have been dropped -- check it with the independent verifier.",
+      );
+    }, CONFIRM_TIMEOUT_MS);
   } catch (e) {
-    setStatus(String(e instanceof Error ? e.message : e), "err");
+    const message = String(e instanceof Error ? e.message : e);
+    entry.setPhase("rejected", message);
+    setStatus(message, "err");
   }
 }
 

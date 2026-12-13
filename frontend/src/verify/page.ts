@@ -77,6 +77,18 @@ function stateMeaning(datum: RiftDatum): string {
     : "Financial operation refused. The claim is proposed and not yet confirmed by the quorum.";
 }
 
+const STATE_LABEL: Record<RiftDatum["state"], string> = {
+  Active: "ACTIVE",
+  UnderReview: "UNDER REVIEW",
+  Impaired: "IMPAIRED",
+};
+
+const STATE_EFFECT: Record<RiftDatum["state"], string> = {
+  Active: "Financial operation allowed",
+  UnderReview: "Financial operation paused",
+  Impaired: "Financial operation rejected",
+};
+
 function deadlineText(deadline: bigint): string {
   if (deadline === 0n) return "0 (unset)";
   // Beyond this, Date cannot represent the instant; show the raw value only.
@@ -145,14 +157,70 @@ export function initVerifier(doc: Document, deps: VerifierDeps): void {
     list.append(el("dt", term), el("dd", value));
   }
 
+  // Copy control for a public identifier (an address, a unit, a tx hash).
+  // Nothing secret is ever rendered on this page, so there is nothing here
+  // that should not be copyable.
+  function copyButton(value: string, what: string): HTMLButtonElement {
+    const button = el("button", "Copy", "btn-small copy-btn");
+    button.type = "button";
+    button.setAttribute("aria-label", `Copy ${what}`);
+    button.addEventListener("click", () => {
+      void navigator.clipboard
+        .writeText(value)
+        .then(() => {
+          button.dataset.copied = "true";
+          button.textContent = "Copied";
+        })
+        .catch(() => {
+          button.textContent = "Press Ctrl+C";
+        })
+        .finally(() => {
+          doc.defaultView?.setTimeout(() => {
+            delete button.dataset.copied;
+            button.textContent = "Copy";
+          }, 2000);
+        });
+    });
+    return button;
+  }
+
+  function copyRow(list: HTMLDListElement, term: string, value: string): void {
+    const wrap = el("div", undefined, "copy-row");
+    wrap.append(el("span", value, "copy-value"), copyButton(value, term));
+    const dd = el("dd");
+    dd.append(wrap);
+    list.append(el("dt", term), dd);
+  }
+
+  // The recorded state is the answer most readers came for, so it is stated
+  // once, large, with its consequence -- and with the limit of the claim.
+  function renderStateHeadline(datum: RiftDatum): HTMLElement {
+    const box = el("div", undefined, "state-headline");
+    box.dataset.state = datum.state;
+    box.append(
+      el("span", STATE_LABEL[datum.state], "state-label"),
+      el("span", STATE_EFFECT[datum.state], "state-effect"),
+      el("span", stateMeaning(datum), "state-caveat"),
+      el(
+        "span",
+        "This is the state recorded on-chain by an authorized determination. It is not a verified physical condition of the asset.",
+        "state-caveat",
+      ),
+    );
+    return box;
+  }
+
   function renderUtxo(utxo: UtxoReport): HTMLElement {
     const section = el("section");
     section.append(el("h3", "State UTxO"));
+
+    if (utxo.datum) section.append(renderStateHeadline(utxo.datum));
+
     const list = el("dl", undefined, "datum-list");
-    row(list, "output", `${utxo.txHash}#${utxo.outputIndex}`);
+    copyRow(list, "output", `${utxo.txHash}#${utxo.outputIndex}`);
     if (utxo.datum) {
       const d = utxo.datum;
-      row(list, "asset_id", d.assetId.text ?? `0x${d.assetId.hex}`);
+      copyRow(list, "asset_id", d.assetId.text ?? `0x${d.assetId.hex}`);
       row(list, "state", d.state);
       row(list, "meaning", stateMeaning(d));
       row(list, "evidence_hash", d.evidenceHash.hex === "" ? "(empty)" : (d.evidenceHash.text ?? `0x${d.evidenceHash.hex}`));
@@ -162,13 +230,23 @@ export function initVerifier(doc: Document, deps: VerifierDeps): void {
     } else {
       row(list, "error", utxo.error ?? "Unknown error");
     }
-    section.append(list);
+
+    // The decoded fields and the raw bytes stay one click away rather than
+    // competing with the state for attention. Open by default when there is
+    // no decoded datum, because then the error is the whole result.
+    const details = el("details", undefined, "tech-details");
+    details.open = !utxo.datum;
+    const summary = el("summary", "Decoded datum and raw CBOR");
+    const body = el("div", undefined, "tech-body");
+    body.append(list);
     if (utxo.datumHex) {
-      section.append(
+      body.append(
         el("p", "Raw inline datum (CBOR, hex), so the decoding above can be checked by hand:", "hint"),
         el("pre", utxo.datumHex, "raw-hex"),
       );
     }
+    details.append(summary, body);
+    section.append(details);
     return section;
   }
 
@@ -192,7 +270,9 @@ export function initVerifier(doc: Document, deps: VerifierDeps): void {
       hashCell.scope = "row";
       const link = el("a", tx.hash, "mono");
       link.href = explorerTxUrl(tx.hash);
-      hashCell.append(link);
+      const cellRow = el("div", undefined, "copy-row");
+      cellRow.append(link, copyButton(tx.hash, "transaction hash"));
+      hashCell.append(cellRow);
       tr.append(hashCell);
       if (tx.error) {
         const cell = el("td", `Lookup failed: ${tx.error}`);
