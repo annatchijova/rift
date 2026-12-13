@@ -104,6 +104,23 @@ el [modelo de negocio](docs/MODELO_DE_NEGOCIO.md), contrastado contra la
 (en inglés), con un veredicto y un dato fechado y con fuente para cada
 hipótesis.*
 
+### ¿Por qué usar RIFT en vez de hacerlo a mano?
+
+Una plataforma puede coordinar inspecciones y estados mediante mails, planillas
+y un dashboard privado. Eso se vuelve caro y ambiguo cuando prestamistas,
+inversores, inspectores y otros protocolos necesitan la misma respuesta. RIFT
+ofrece un estado atribuible, un compromiso de evidencia, reglas de quorum, una
+vía de verificación independiente y una consecuencia determinística que un
+contrato consumidor puede comprobar. No reemplaza la tokenización de la
+plataforma ni decide la verdad física; evita que cada contraparte tenga que
+reconciliar manualmente la versión privada de la plataforma.
+
+Por eso el comprador no paga por leer un dato público. El servicio propuesto
+está alrededor del dato: alta de activos, disponibilidad profesional, despacho,
+monitoreo, alertas e integraciones. La capa de disponibilidad actual es un
+prototipo determinista; una red cubierta de profesionales y ahorros medibles
+frente a la coordinación manual son el siguiente paso de validación comercial.
+
 El estado es público. Una plataforma inmobiliaria podría pagar por coordinar inspecciones, recibir alertas y mantener su integración. A modo ilustrativo, 1.000 activos a USD 2 por mes generarían USD 24.000 brutos por año. El precio, los costos y la demanda quedan por validar.
 
 ## La idea en 30 segundos
@@ -177,25 +194,27 @@ Incidente → Se asigna primario → Riesgo de incumplir el SLA → Relevo / des
 El primer planificador determinístico para esto ya existe en
 [`off-chain/src/attester-availability.ts`](off-chain/src/attester-availability.ts),
 cubierto por 8 tests unitarios (capacidad, escalado a relevo, límites de
-SLA, incidentes duplicados, pagos en centavos enteros). **Lo que todavía no
-existe:** ni scheduler on-chain, ni contrato de pago de haberes, ni garantía
-automática de servicio -- es un prototipo off-chain, no una red operativa
-en vivo de inspectores.
+SLA, incidentes duplicados, pagos en centavos enteros). Es la base
+determinística para un futuro servicio operativo de disponibilidad; el límite
+de implementación y los próximos pasos productivos están indexados en
+[`KNOWN_LIMITATIONS.es.md`](KNOWN_LIMITATIONS.es.md).
 
-## Qué muestra esta entrega y qué no
+## Qué demuestra esta entrega
 
 - **Se muestra:** una operación aceptada mientras el activo está `ACTIVE` se
   rechaza una vez que está `IMPAIRED`, y el único camino a `IMPAIRED` pasa por
   la confirmación del quorum más una ventana de disputa vencida. Lo cubren
   tests unitarios on-chain y un test end-to-end contra un devnet local.
 - Un [validador de escrow](spec/credit-gate.md) libera el depósito al
-  beneficiario cuando el activo está activo. Lee el NFT como entrada de
-  referencia, que queda disponible para otros consumidores. La integración con un prestamista real sigue pendiente.
-- **Quorum de la demo:** el contrato soporta M-de-N firmantes; la demo web
-  firma con una sola wallet, así que corre el quorum con un único firmante.
-- **Problemas abiertos conocidos:** están en
-  [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings) (en
-  inglés).
+  beneficiario usando el NFT de estado como entrada de referencia, que queda
+  disponible para otros consumidores.
+- **Capacidad de quorum:** el contrato soporta M-de-N firmantes; la demo web
+  ofrece el camino accesible con una wallet, mientras que la autorización
+  multiparte está cubierta por los tests del validador.
+- **Alcance y transparencia:** el registro completo de limitaciones está en
+  [`KNOWN_LIMITATIONS.es.md`](KNOWN_LIMITATIONS.es.md), con el registro
+  normativo en [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings)
+  (en inglés).
 
 ## Tests y verificación
 
@@ -317,6 +336,9 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
 - [`docs/MODELO_DE_NEGOCIO.md`](docs/MODELO_DE_NEGOCIO.md): problema,
   clientes, hipótesis de ingresos, riesgos y qué falta para pasar de la demo
   al producto.
+- [`KNOWN_LIMITATIONS.es.md`](KNOWN_LIMITATIONS.es.md): registro visible de
+  limitaciones técnicas, comerciales y legales, con enlaces a la evidencia
+  normativa.
 - [Investigación de mercado](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
   (en inglés): cada hipótesis del modelo de negocio contrastada contra un
   dato fechado y con fuente -- tamaño de mercado, competencia directa, peso

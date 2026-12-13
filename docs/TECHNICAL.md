@@ -8,6 +8,10 @@ the normative specification is [`spec/rift.md`](../spec/rift.md). Where this
 document and the validator disagree, the validator
 (`on-chain/validators/rift.ak`) is what runs, and the disagreement is a bug.
 
+For a concise, navigable register of the remaining technical, commercial and
+legal scope, see [`KNOWN_LIMITATIONS.md`](../KNOWN_LIMITATIONS.md). The full
+normative findings and evidence remain in [`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings).
+
 ## 1. Design principle
 
 RIFT separates four layers and gives each one a different authority:

@@ -12,6 +12,11 @@
 > *is* grounded beyond that research is the technical capability this model
 > builds on, described in [`TECHNICAL.md`](TECHNICAL.md).
 
+For the complete limitation register and pending validation work, see
+[`KNOWN_LIMITATIONS.md`](../KNOWN_LIMITATIONS.md). This document keeps the
+commercial narrative focused on the buyer, the operational pain and the path
+from the demonstrated prototype to a paying integration.
+
 ## 1. The problem
 
 Real-world assets are being tokenized so they can be traded, financed or
@@ -62,6 +67,23 @@ RIFT is a **state layer** for tokenized real-world assets. It does not decide
 what happened in the world. It turns an **authorized, auditable
 determination** into an **on-chain state** that other contracts must respect.
 
+**The commercial novelty is not another price feed or an "AI oracle."** RIFT
+governs asset state with an eUTxO consequence: a tokenized asset can move to
+`UNDER_REVIEW` or `IMPAIRED` through a quorum and a challenge window, and a
+downstream escrow or lending contract can refuse to proceed by reading that
+UTxO as a `reference_input`, without spending or locking the state UTxO. The
+novelty is making a change in the physical asset's condition legible to the
+contracts that have economic exposure to it.
+
+**Why now, in Cardano.** Cardano's tokenized RWA market is still only about
+US$55M and Cardano lending is about US$34M in TVL; no surveyed lending
+protocol accepts tokenized real estate as collateral. That small market is
+the opportunity, not a reason to claim adoption that has not happened: the
+missing layer is a credible, verifiable asset state that lenders, trustees
+and secondary markets can check before they act. RIFT's first proof is the
+state transition and reference-input consumer; the first real integration
+still has to be built.
+
 - **Who determines:** a named set of attesters (for example licensed
   inspectors or surveyors), by quorum.
 - **How:** a public process on-chain: claim with an evidence hash, quorum
@@ -99,6 +121,16 @@ problem to solve. Lenders, attesters and investors benefit from the same
 state existing, but none of them has a reason to be the one who registers
 an asset and pays for it -- confusing "who benefits" with "who buys" is
 how a narrow pitch turns into four vague ones.
+
+**Beachhead.** Start with a real-estate tokenization platform or trustee that
+already coordinates periodic inspections and needs a downstream financial
+protocol to verify `ACTIVE` before releasing funds. In Argentina, a structure
+operating within the CNV sandbox (for example, the frameworks associated with
+RG 1069/1081) is a concrete discovery path, not a claim of regulatory
+approval. The first integration candidate is a Cardano P2P lending or
+collateral protocol such as FluidTokens; it is a candidate, not a partner.
+This gives RIFT one buyer, one operational pain and one measurable contract
+boundary instead of trying to sell to every RWA participant at once.
 
 | Segment | Their problem | What RIFT gives them |
 |---|---|---|
@@ -138,6 +170,35 @@ answer by itself: who has agreed to respond when several properties need an
 inspection at the same time? The pilot should measure on-time acknowledgments,
 overflow demand, substitutions, missed coverage, response-to-determination time
 and total spend against the platform's current dispatch process.
+
+**Expansion path: reserved professional capacity.** Part 2 extends the
+availability service from a staffed roster into a bounded capacity product.
+The buyer reserves a defined number of inspection or response units for a
+future regional window, with a price, qualification class, maximum concurrent
+cases, acknowledgment SLA and named primary and relief coverage. Capacity can
+be pooled across professionals who accepted the same terms, so the buyer
+secures readiness without employing every specialist full time or negotiating
+from scratch during an incident. If demand changes, an unused reservation can
+be reassigned before expiry under the agreed rules; it is not an automatic
+resale or refund.
+
+This is a second product, not a claim about what the validator already does.
+The current off-chain planner models shifts, capacity, relief, overflow and
+finding-independent pay. A future service could add a reservation ledger,
+dispatch receipts and a capped service credit for a missed covered response.
+It must not turn availability, collateral or a missed SLA into an automatic
+`IMPAIRED` determination: dispatch and asset condition remain separate
+records and decisions.
+
+**The cleanest first charge.** Charge the platform for asset onboarding and
+ongoing availability/operations, not for the event that discovers impairment.
+A healthy portfolio may have few or no deterioration events, while the
+inspection itself is a professional cost paid through the operating
+arrangement. A registration or per-asset subscription makes the buyer pay for
+the standing service it receives; a determination fee can remain a measured,
+secondary option, and an integration fee can be added when a lender actually
+uses the state. No price is validated yet, and the pilot should measure
+registration, staffing, professional work and integration separately.
 
 **On pricing the determination fee.** A professional appraisal/inspection
 costs roughly $300-500 in the US (or ARS 80,000-250,000 in Argentina) --
@@ -198,7 +259,7 @@ What exists today and what a paying customer would need:
 | M-of-N quorum check in the validator | Multi-party signing flow: each attester signs from their own wallet |
 | A modelled financial operation that is gated | A real lending or collateral contract that reads RIFT state |
 | One asset per deployment | Many assets under shared, updatable quorum settings |
-| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). F3 (independent challenger) resolved. Open F4–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
+| F1 mitigated for one proposal; a member can immediately re-propose (R2-2). F3 is partially addressed: confirmed claims use a separate challenger quorum, but key-list disjointness is not enforced. Open F4–F5 and R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Controls for repeat proposals, deadline horizon, legacy policies and stake/reward routing |
 | — | Legal framework: attester liability, recognition of the on-chain state by courts and registries |
 
 ## 8. Risks
@@ -210,16 +271,14 @@ What exists today and what a paying customer would need:
   in March 2025 a $7M Polymarket (UMA optimistic-oracle) market on a
   US-Ukraine minerals deal resolved "yes" with no such deal having happened,
   with users attributing roughly 25% of the deciding vote to a single
-  holder. This UMA precedent was the concrete reason F3 (RIFT's `Dispute`
-  being authorized by the *same* quorum that confirms the claim) was moved
-  to the top of the roadmap rather than treated as a someday item; it is
-  now **partially** addressed -- disputing a confirmed claim requires a
-  separate `challengers` quorum, intended to be disjoint from the `members`
-  quorum that confirms it, but the validator does not check that the two key
-  lists actually are disjoint (`spec/rift.md`, F3). So the independence this
-  risk turns on is a property of how an instance is configured and of the
-  accountability binding the people holding those keys -- not something the
-  code guarantees. Collusion *within* the challenger set is possible too,
+  holder. That precedent exposed the authority-collapse problem that F3 was
+  meant to prevent. The current validator no longer uses one authorization
+  rule for every dispute: withdrawing an unconfirmed proposal uses
+  `members`/`threshold`, while reversing a confirmed claim before its deadline
+  uses `challengers`/`challenge_threshold`. The validator still does not check
+  that the two key lists are disjoint (`spec/rift.md`, F3), so independence is
+  configured and accountable outside the code, not guaranteed by it. Collusion
+  *within* the challenger set is possible too,
   same as for any fixed committee. This is not a one-off: price/oracle
   manipulation attacks on DeFi protocols went from 12 in all of 2025 to 32
   in 2026 through early September -- nearly tripling in eight months, and

@@ -1,0 +1,44 @@
+# RIFT: known limitations and open validation work
+
+This is the visible limitation register for RIFT. It is linked from the README, the business model and the technical overview so that the main project narrative can explain the value first without hiding unresolved work.
+
+The normative technical record remains [`spec/rift.md` §8](spec/rift.md#8-known-limitations-and-open-findings), and the consolidated adversarial review is in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md). This document is an index and a reader-friendly summary, not a replacement for either source.
+
+## What is implemented
+
+- The RIFT asset state machine and the escrow consumer are implemented on Cardano.
+- A preprod lifecycle demonstrates an accepted withdrawal while `ACTIVE` and a rejected withdrawal after the asset becomes `IMPAIRED`.
+- An independent verifier reads the deployed state without RIFT's off-chain SDK or a connected wallet.
+- Attester availability exists as a deterministic off-chain prototype covering regional capacity, relief assignment, SLA boundaries, overflow and finding-independent pay.
+
+## Technical scope still bounded by the hackathon
+
+- The escrow consumer models the financial gate; there is no production lending, collateral or mortgage integration.
+- The quorum is fixed as validator parameters and the demo uses one wallet with `threshold = 1`; a multi-wallet signing hand-off is not implemented.
+- One asset is deployed per script instance rather than many assets under shared, updatable settings.
+- Recovery states, valuation, photo or document authenticity, land-registry integration and insurance are not implemented.
+- The attester-availability prototype is not a staffed professional network, an on-chain reservation market or a service guarantee.
+
+## Open protocol findings
+
+- **F1 / R2-2:** a quorum can withdraw an unconfirmed proposal, but one member can immediately propose again and re-lock the financial gate.
+- **F3:** confirmed claims use a separate challenger quorum, but the validator does not enforce that challenger keys are disjoint from attester keys. Independence remains a deployment and accountability choice.
+- **F4:** evidence references must be non-empty but remain opaque; format and content require independent consumer checks.
+- **F5:** `IMPAIRED` is terminal in this version. Recovery or resolution requires a separate state and authorization design.
+- **F6:** if the quorum never reaches the required threshold, an asset can remain `UNDER_REVIEW` indefinitely with no automatic abstention path.
+- **R2-5:** the challenge deadline has no maximum horizon.
+- **R2-6:** a new script hash does not retire previously deployed policies; consumers need an explicit migration and cutover plan.
+- **R2-7:** registration stake-credential and concurrent-spend hygiene require a deployment policy and current-version chain evidence before financial integration.
+
+Resolved findings are also recorded rather than silently omitted: R2-1 fixed full-value/lovelace preservation, and R2-3 fixed empty-evidence proposals. See the specification for test names and evidence scope.
+
+## Business and legal validation still required
+
+- No customer interviews or pricing tests have been completed.
+- The first buyer is hypothesized to be a tokenization platform's risk, operations or product lead.
+- The commercial value is expected to come from operating the service around an open state protocol: onboarding, professional availability, dispatch, monitoring, alerts and integrations.
+- The prototype has not yet demonstrated a staffed attester network, a real lender integration or measurable savings against a manual process.
+- The legal force of an `IMPAIRED` state depends on the contract and jurisdiction that adopt it; the chain does not create legal truth by itself.
+- A terminal blocked deposit requires a protocol-specific economic resolution such as recovery, liquidation, indemnity or contractual allocation. That resolution is outside the current escrow demo.
+
+These gaps define the next validation work. They do not negate the demonstrated capability; they define what must be proven before a production deployment.

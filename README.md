@@ -95,6 +95,23 @@ Details, risks and the path from demo to product are in the
 [market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
 with a verdict and a dated, sourced figure for every hypothesis.*
 
+### Why use RIFT instead of doing it manually?
+
+A platform can coordinate inspections and asset status by email, spreadsheets
+and a private dashboard. That becomes expensive and ambiguous when lenders,
+investors, inspectors and other protocols need the same answer. RIFT provides
+one attributable state, an evidence commitment, quorum rules, an independent
+verification path and a deterministic consequence that a consumer contract can
+check. It does not replace the platform's tokenization or decide physical
+truth; it removes the need for every counterparty to reconcile the platform's
+private version by hand.
+
+The buyer is therefore not paying to read a public datum. The proposed service
+is the operation around it: asset onboarding, professional availability,
+dispatch, monitoring, alerts and integrations. The current availability layer
+is a deterministic prototype; a staffed network and measurable savings against
+manual coordination are the next commercial validation step.
+
 The state is public. A real-estate platform could pay for inspection coordination, alerts and integration support. For illustration, 1,000 assets at USD 2 per month would generate USD 24,000 in gross annual revenue. Pricing, costs and demand still need validation.
 
 ## The idea in 30 seconds
@@ -166,23 +183,25 @@ Incident → Primary assigned → SLA at risk → Relief / overflow → Determin
 The first deterministic planner for this exists at
 [`off-chain/src/attester-availability.ts`](off-chain/src/attester-availability.ts),
 covered by 8 unit tests (capacity, relief escalation, SLA boundaries,
-duplicate incidents, integer-cent payments). **What does not exist yet:**
-no on-chain scheduler, no payroll contract, no automated service-credit
-guarantee -- it is an off-chain prototype, not a live operational network of
-inspectors.
+duplicate incidents, integer-cent payments). It is the deterministic foundation
+for a future operated availability service; the implementation boundary and
+next production steps are indexed in [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
 
-## What this entry shows, and what it doesn't
+## What this entry demonstrates
 
 - **Shown:** an operation accepted while the asset is `ACTIVE` is rejected
   once it is `IMPAIRED`, and the only road to `IMPAIRED` goes through quorum
   confirmation plus an elapsed challenge window. Covered by on-chain unit
   tests and by an end-to-end test against a local devnet.
 - A separate [escrow validator](spec/credit-gate.md) releases a deposit to its
-  beneficiary using the state NFT as a reference input. The reference stays
-  available to other consumers. Lending and mortgages are outside the demo.
-- **Demo quorum:** the contract supports M-of-N signers; the web demo signs
-  with one wallet, so it runs the quorum with a single signer.
-- **Known open issues:** listed in [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).
+  beneficiary using the state NFT as a reference input, while leaving that
+  reference available to other consumers.
+- **Quorum capability:** the contract supports M-of-N signers; the web demo
+  provides the accessible single-wallet path, while multi-party authorization
+  is covered in the validator tests.
+- **Scope and transparency:** the complete limitation register is in
+  [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), with the normative record in
+  [`spec/rift.md`](spec/rift.md#8-known-limitations-and-open-findings).
 
 ## Tests and verification
 
@@ -302,6 +321,9 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
 
 - [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md): problem, customers,
   revenue hypotheses, risks, and what is needed to go from demo to product.
+- [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md): the visible register of
+  technical, commercial and legal limitations, with links to the normative
+  evidence.
 - [Market research](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf):
   every hypothesis in the business model checked against a sourced, dated
   figure -- market size, direct competition, legal weight of the `IMPAIRED`

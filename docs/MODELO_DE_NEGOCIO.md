@@ -13,6 +13,11 @@
 > investigación es la capacidad técnica sobre la que se apoya este modelo,
 > descripta en [`TECHNICAL.md`](TECHNICAL.md).
 
+Para el registro completo de limitaciones y el trabajo de validación pendiente,
+ver [`KNOWN_LIMITATIONS.es.md`](../KNOWN_LIMITATIONS.es.md). Este documento
+mantiene el foco comercial en el comprador, el dolor operativo y el camino
+desde el prototipo demostrado hasta una integración paga.
+
 ## 1. El problema
 
 Los activos del mundo real se tokenizan para poder comerciarlos, financiarlos
@@ -68,6 +73,24 @@ RIFT es una **capa de estado** para activos del mundo real tokenizados. No
 decide qué pasó en el mundo. Convierte una **determinación autorizada y
 auditable** en un **estado on-chain** que otros contratos tienen que respetar.
 
+**La novedad comercial no es otro feed de precios ni un «oráculo de IA».**
+RIFT gobierna el estado del activo con una consecuencia eUTxO: un activo
+tokenizado puede pasar a `UNDER_REVIEW` o `IMPAIRED` mediante un quorum y una
+ventana de impugnación, y un contrato downstream de escrow o préstamo puede
+negarse a operar leyendo ese UTxO como `reference_input`, sin gastar ni
+trabar el UTxO de estado. La novedad es volver legible para los contratos
+expuestos económicamente a él un cambio en la condición física del activo.
+
+**Por qué ahora, en Cardano.** El mercado de RWA tokenizados de Cardano sigue
+siendo de unos US$55M y el lending de Cardano ronda los US$34M de TVL; ningún
+protocolo de préstamos relevado acepta inmuebles tokenizados como garantía.
+Ese mercado chico es la oportunidad, no una razón para atribuirnos adopción
+que todavía no ocurrió: lo que falta es un estado del activo creíble y
+verificable que prestamistas, fiduciarios y mercados secundarios puedan
+consultar antes de actuar. La primera prueba de RIFT es la transición de
+estado y el consumidor por reference input; la primera integración real aún
+hay que construirla.
+
 - **Quién determina:** un conjunto identificado de attestadores (por ejemplo
   inspectores o peritos matriculados), por quorum.
 - **Cómo:** un proceso público on-chain: reclamo con hash de la evidencia,
@@ -107,6 +130,17 @@ se benefician de que ese estado exista, pero ninguno tiene un motivo propio
 para ser quien registra un activo y paga por eso — confundir "quién se
 beneficia" con "quién compra" es cómo un pitch acotado termina siendo
 cuatro pitches vagos.
+
+**Cuña inicial.** Empezar con una plataforma de tokenización inmobiliaria o
+un fideicomiso que ya coordina inspecciones periódicas y necesita que un
+protocolo financiero downstream verifique `ACTIVE` antes de liberar fondos.
+En Argentina, una estructura que opere dentro del sandbox de la CNV (por
+ejemplo, los marcos asociados a RG 1069/1081) es un camino concreto de
+descubrimiento, no una afirmación de aprobación regulatoria. El primer
+candidato de integración es un protocolo cardaniano de préstamos P2P o
+garantías como FluidTokens: es candidato, no socio. Eso le da a RIFT un
+comprador, un dolor operativo y un límite contractual medible, en vez de
+intentar venderle a todo participante de RWA al mismo tiempo.
 
 | Segmento | Su problema | Qué le da RIFT |
 |---|---|---|
@@ -150,6 +184,37 @@ propiedades necesitan una inspección al mismo tiempo. El piloto debería medir
 acuse dentro de plazo, demanda desbordada, suplencias, coberturas incumplidas,
 tiempo entre respuesta y determinación y gasto total frente al proceso actual
 de despacho de la plataforma.
+
+**Camino de expansión: capacidad profesional reservada.** La Parte 2 extiende
+el servicio de disponibilidad desde un roster cubierto hacia un producto de
+capacidad acotada. El comprador reserva una cantidad definida de unidades de
+inspección o respuesta para una ventana regional futura, con precio, clase de
+habilitación, máximo de casos simultáneos, SLA de acuse y cobertura titular y
+suplente. La capacidad puede agruparse entre profesionales que aceptaron las
+mismas condiciones: el comprador asegura disponibilidad sin emplear a cada
+especialista a tiempo completo ni negociar desde cero durante el incidente.
+Si cambia la demanda, una reserva no usada puede reasignarse antes de su
+vencimiento según las reglas acordadas; no es una reventa ni un reembolso
+automático.
+
+Es un segundo producto, no una afirmación sobre lo que ya hace el validador.
+El planificador off-chain actual modela turnos, capacidad, suplencias,
+desborde y pago independiente del hallazgo. Un servicio futuro podría sumar
+un registro de reservas, recibos de despacho y un crédito de servicio con tope
+por una cobertura incumplida. No debe convertir disponibilidad, colateral o
+un SLA incumplido en una determinación automática de `IMPAIRED`: despacho y
+condición del activo siguen siendo registros y decisiones separadas.
+
+**El primer cobro más limpio.** Cobrarle a la plataforma por alta del activo
+y disponibilidad/operación continua, no por el evento que descubre un daño.
+Un portafolio sano puede tener pocos o ningún deterioro, mientras que la
+inspección es un costo profesional que se paga dentro del arreglo operativo.
+Una suscripción por activo o un arancel de alta hace que el comprador pague
+por el servicio permanente que recibe; el arancel por determinación puede
+quedar como opción secundaria a medir, y el arancel de integración puede
+sumarse cuando un prestamista use realmente el estado. Todavía no hay un
+precio validado: el piloto debe medir por separado alta, cobertura, trabajo
+profesional e integración.
 
 **Sobre el precio del arancel por determinación.** Una tasación/inspección
 profesional cuesta entre US$300-500 en EE.UU. (o ARS 80.000-250.000 en
@@ -215,7 +280,7 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
 | Chequeo de quorum M-de-N en el validador | Flujo de firma multiparte: cada attestador firma desde su propia wallet |
 | Una operación financiera modelada que queda bloqueada | Un contrato real de préstamo o garantía que lea el estado RIFT |
 | Un activo por despliegue | Muchos activos bajo una configuración de quorum compartida y actualizable |
-| F1 mitigado para una propuesta; un miembro puede volver a proponer de inmediato (R2-2). F3 (impugnador independiente) parcialmente atendido: el validador no comprueba que las listas sean disjuntas. Siguen abiertos F4–F5 y R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Disjunción exigida on-chain, controles contra propuestas repetidas, límites al plazo, políticas legacy y destino de recompensas |
+| F1 mitigado para una propuesta; un miembro puede volver a proponer de inmediato (R2-2). F3 está parcialmente atendido: los reclamos confirmados usan un quorum separado de impugnadores, pero la disyunción de listas no se exige. Siguen abiertos F4–F5 y R2-2, R2-5–R2-7 ([`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings)) | Disyunción exigida on-chain, controles contra propuestas repetidas, límites al plazo, políticas legacy y destino de recompensas |
 | — | Marco legal: responsabilidad de los attestadores, reconocimiento del estado on-chain por tribunales y registros |
 
 ## 8. Riesgos
@@ -228,17 +293,15 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
   2025 un mercado de Polymarket (oráculo optimista de UMA) de US$7M sobre un
   acuerdo de minerales EE.UU.-Ucrania se resolvió "sí" sin que ese acuerdo
   hubiera ocurrido, y usuarios atribuyeron ~25% del voto decisivo a un solo
-  holder. Este precedente de UMA fue la razón concreta para subir F3 (que el
-  `Dispute` de RIFT lo autorizara el *mismo* quorum que confirma el reclamo)
-  al tope del roadmap en vez de dejarlo como un "algún día"; está
-  **parcialmente** atendido: impugnar un reclamo confirmado exige un quorum
-  de `challengers` separado, pensado como disjunto del quorum de `members`
-  que lo confirma, pero el validador no comprueba que esas dos listas de
-  claves efectivamente lo sean (`spec/rift.md`, F3). Es decir que la
-  independencia de la que depende este riesgo es una propiedad de cómo se
-  configura cada instancia y de la responsabilidad que obligue a las personas
-  detrás de esas claves — no algo que el código garantice. La colusión
-  *dentro* del conjunto de impugnadores también sigue siendo posible, como en
+  holder. Ese precedente expuso el problema de colapso de autoridad que F3
+  debía evitar. El validador actual ya no usa una sola regla de autorización
+  para toda disputa: retirar una propuesta no confirmada usa
+  `members`/`threshold`, mientras que revertir un reclamo confirmado antes de
+  su deadline usa `challengers`/`challenge_threshold`. El validador todavía
+  no comprueba que las dos listas de claves sean disjuntas (`spec/rift.md`,
+  F3), así que la independencia se configura y se sostiene con responsabilidad
+  fuera del código; no la garantiza el protocolo. La colusión *dentro* del
+  conjunto de impugnadores también sigue siendo posible, como en
   cualquier comité fijo. Y esto no es un caso aislado: los ataques de
   manipulación de precio/oráculo en DeFi pasaron de 12 en todo 2025 a 32 en
   2026 hasta inicios de septiembre -- casi se triplicaron en ocho meses, y ya

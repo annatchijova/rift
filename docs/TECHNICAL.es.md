@@ -4,6 +4,11 @@
 
 Este documento está dirigido a quienes quieren entender cómo está construido RIFT y qué evidencia respalda cada afirmación. La especificación normativa está en [`spec/rift.md`](../spec/rift.md). Cuando este documento y el validador difieren, prevalece el validador (`on-chain/validators/rift.ak`), y la diferencia constituye un defecto.
 
+Para un registro breve y navegable del alcance técnico, comercial y legal que
+queda pendiente, ver [`KNOWN_LIMITATIONS.es.md`](../KNOWN_LIMITATIONS.es.md).
+Los hallazgos normativos y su evidencia completa siguen en
+[`spec/rift.md` §8](../spec/rift.md#8-known-limitations-and-open-findings).
+
 ## 1. Principio de diseño
 
 RIFT separa cuatro capas y asigna una autoridad distinta a cada una:
