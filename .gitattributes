@@ -1,0 +1,3 @@
+# The frontend HTML is a generated/presentation layer. Keep it visible in the
+# repository, but exclude it from GitHub Linguist's language breakdown.
+*.html linguist-vendored
