@@ -2,6 +2,11 @@
 
 **Proposed service design · 2026-12-12.** The first deterministic off-chain planner now exists in `off-chain/src/attester-availability.ts`, with unit tests for capacity, relief, SLA boundaries, duplicate incidents, performance and integer-cent payments. Field trials and pricing validation are pending. This is an original design for RIFT. No on-chain scheduler or payroll contract has been added.
 
+Run `npm run demo:availability --prefix off-chain` for a deterministic JSON
+replay of two staffed incidents, relief reassignment and a third incident left
+in overflow. The command is a local evidence fixture, not a live dispatch
+service.
+
 ## What a platform would buy
 
 A platform managing 500 tokenized properties could ask, “If two buildings in the same region need inspections this morning, who has agreed to take each call, by when, and what happens if nobody answers?” Its risk or operations lead would buy staffed shifts with explicit limits and a record of performance. The public asset state would remain readable on the same terms as today.

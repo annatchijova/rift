@@ -25,6 +25,7 @@
     "build": "tsc",
     "pretypecheck": "npm run bundle-blueprint",
     "typecheck": "tsc --noEmit",
+    "demo:availability": "tsx src/attester-availability-demo.ts",
     "prestart": "npm run bundle-blueprint",
     "start": "tsx src/cli.ts",
     "pretest": "npm run bundle-blueprint",
