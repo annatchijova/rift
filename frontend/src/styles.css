@@ -246,6 +246,24 @@ code,
   box-shadow: inset 0 -2px 0 var(--gold);
 }
 
+/* Language switch: the same page in the other language, as a plain link.
+   Set apart by a rule rather than by colour, so it reads as a mode switch
+   and not as a seventh section. */
+.nav-lang {
+  display: flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--on-navy-line);
+}
+.nav-lang a {
+  color: var(--on-navy);
+  font-weight: 600;
+}
+@media (max-width: 48rem) {
+  .nav-lang { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+
 /* --- Navy surfaces: hero and inner-page intro ---------------------------- */
 
 .hero,
@@ -1310,3 +1328,13 @@ textarea[aria-invalid="true"] { border: 2px solid var(--err); }
   .card,
   .faq-toc a { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease; }
 }
+
+/* --- Spanish pages ---------------------------------------------------------
+
+   The few strings this stylesheet generates itself, in the language of the
+   page that uses them. Everything else on a Spanish page is translated in
+   the markup or in the locale tables (src/strings.ts, src/verify/strings.ts).
+   "Error: " is identical in both languages and needs no override. */
+
+html[lang="es"] #operations:empty::after { content: "Ninguna en esta sesión."; }
+html[lang="es"] .faq-source::before { content: "Evidencia: "; }

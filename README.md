@@ -19,11 +19,13 @@ asset is `ACTIVE` before they act, and the validator blocks the operation
 the moment an attester's claim puts the asset under review -- not only once
 it is confirmed.
 
-[Replay without a wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [FAQ](https://rift-beta-lac.vercel.app/faq.html)
+[Execution evidence](https://rift-beta-lac.vercel.app/#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [FAQ](https://rift-beta-lac.vercel.app/faq.html)
+
+The site is published in English and Spanish; the Spanish version lives under [`/es/`](https://rift-beta-lac.vercel.app/es/index.html) and every page links its counterpart from the navigation.
 
 On preprod, the first withdrawal released the deposit. Once the house reached `IMPAIRED`, the same contract rejected the second withdrawal during evaluation.
 
-[![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
+[![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#execution-evidence)
 
 The name stands for **Real-world Integrity & Financial Transitions**.
 

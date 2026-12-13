@@ -5,6 +5,27 @@
 // still individually linkable, because each one is a real <details> with an
 // id. This file never fetches anything and never writes to storage.
 
+// The few strings this script generates itself. Everything else on the page
+// is already in the markup, in the language of the page.
+const T =
+  document.documentElement.lang.startsWith("es")
+    ? {
+        all: (n: number) => `${n} preguntas.`,
+        some: (visible: number, n: number, q: string) =>
+          `${visible} de ${n} preguntas coinciden con "${q}".`,
+        expand: "Expandir todo",
+        collapse: "Contraer todo",
+        permalink: "Enlace a esta pregunta",
+      }
+    : {
+        all: (n: number) => `${n} questions.`,
+        some: (visible: number, n: number, q: string) =>
+          `${visible} of ${n} questions match "${q}".`,
+        expand: "Expand all",
+        collapse: "Collapse all",
+        permalink: "Link to this question",
+      };
+
 const entries = Array.from(document.querySelectorAll<HTMLDetailsElement>(".faq-entry"));
 const sections = Array.from(document.querySelectorAll<HTMLElement>(".faq-section"));
 const search = document.getElementById("faq-search") as HTMLInputElement | null;
@@ -39,16 +60,14 @@ function applyFilter(raw: string): void {
 
   if (count) {
     count.textContent =
-      query === ""
-        ? `${entries.length} questions.`
-        : `${visible} of ${entries.length} questions match "${raw.trim()}".`;
+      query === "" ? T.all(entries.length) : T.some(visible, entries.length, raw.trim());
   }
   if (empty) empty.hidden = visible !== 0;
 }
 
 function setToggleLabel(expanded: boolean): void {
   if (!toggleAll) return;
-  toggleAll.textContent = expanded ? "Collapse all" : "Expand all";
+  toggleAll.textContent = expanded ? T.collapse : T.expand;
   toggleAll.setAttribute("aria-expanded", String(expanded));
 }
 
@@ -83,7 +102,7 @@ for (const entry of entries) {
   if (!num || !entry.id) continue;
   link.href = `#${entry.id}`;
   link.className = "q-num-link";
-  link.title = "Link to this question";
+  link.title = T.permalink;
   link.textContent = num.textContent ?? "";
   link.addEventListener("click", (event) => {
     // The summary would otherwise toggle the details shut again.

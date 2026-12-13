@@ -6,6 +6,7 @@
 // so it is exactly as trustworthy as that endpoint.
 
 import { decodeRiftDatum, type RiftDatum } from "./rift-datum";
+import { V } from "./strings";
 
 export type Verdict = "verified" | "warning" | "failed";
 
@@ -80,21 +81,21 @@ export function validateInput(input: VerifyInput): InputErrors {
   const errors: InputErrors = {};
   const provider = input.provider.trim();
   if (!provider) {
-    errors.provider = "Enter a Blockfrost preprod project id or a Blockfrost-compatible base URL.";
+    errors.provider = V.errProvider;
   } else if (isUrl(provider)) {
-    if (!isParsableUrl(provider)) errors.provider = "This URL is not valid.";
+    if (!isParsableUrl(provider)) errors.provider = V.errProviderUrl;
   } else if (!/^[A-Za-z0-9]+$/.test(provider)) {
-    errors.provider = "A project id contains only letters and digits. For a URL, start with https://.";
+    errors.provider = V.errProviderShape;
   }
   if (!/^addr_test1[02-9ac-hj-np-z]+$/.test(input.address.trim())) {
-    errors.address = "Enter a testnet address (it starts with addr_test1).";
+    errors.address = V.errAddress;
   }
   const unit = input.unit.trim();
   if (!/^[0-9a-fA-F]{56,120}$/.test(unit) || unit.length % 2 !== 0) {
-    errors.unit = "Enter the asset unit in hex: the 56-character policy id followed by the asset name.";
+    errors.unit = V.errUnit;
   }
   if (input.txHashes.some((h) => !/^[0-9a-f]{64}$/.test(h))) {
-    errors.txHashes = "Each transaction hash is 64 hex characters.";
+    errors.txHashes = V.errTxHashes;
   } else if (input.txHashes.length > MAX_TX_HASHES) {
     errors.txHashes = `Enter at most ${MAX_TX_HASHES} transaction hashes.`;
   }
@@ -107,12 +108,12 @@ export function resolveEndpoint(providerRaw: string): Endpoint {
   // in the host or path, so no header is sent. A bare project id goes only to
   // Blockfrost's preprod host, in the project_id header.
   if (isUrl(provider)) {
-    return { baseUrl: provider.replace(/\/+$/, ""), headers: {}, label: "Custom endpoint (the URL you entered)" };
+    return { baseUrl: provider.replace(/\/+$/, ""), headers: {}, label: V.endpointCustom };
   }
   return {
     baseUrl: BLOCKFROST_PREPROD,
     headers: { project_id: provider },
-    label: "Blockfrost preprod (cardano-preprod.blockfrost.io)",
+    label: V.endpointBlockfrost,
   };
 }
 
@@ -152,7 +153,7 @@ function asRawUtxo(value: unknown): RawUtxo {
     Array.isArray(u?.amount) &&
     u.amount.every((a) => typeof a?.unit === "string" && typeof a?.quantity === "string");
   if (!u || typeof u.tx_hash !== "string" || typeof u.output_index !== "number" || !amountOk) {
-    throw new Error("The endpoint answered with an unexpected UTxO shape");
+    throw new Error(V.unexpectedShape);
   }
   return {
     tx_hash: u.tx_hash,
@@ -172,7 +173,7 @@ async function listUtxos(
   const seen = new Map<string, RawUtxo>();
   for (let page = 1; page <= MAX_PAGES; page++) {
     const body = await getJson(endpoint, `/addresses/${encodeURIComponent(address)}/utxos?page=${page}`, fetchFn);
-    if (!Array.isArray(body)) throw new Error("The endpoint answered with an unexpected UTxO shape");
+    if (!Array.isArray(body)) throw new Error(V.unexpectedShape);
     for (const utxo of body.map(asRawUtxo)) seen.set(`${utxo.tx_hash}#${utxo.output_index}`, utxo);
     if (body.length < PAGE_SIZE) return { utxos: [...seen.values()], complete: true };
   }
@@ -187,7 +188,7 @@ function reportUtxo(raw: RawUtxo, unit: string): UtxoReport {
     datumHex: raw.inline_datum,
   };
   if (!raw.inline_datum) {
-    return { ...base, datum: null, error: "No inline datum present, so the state cannot be decoded." };
+    return { ...base, datum: null, error: V.noInlineDatum };
   }
   try {
     return { ...base, datum: decodeRiftDatum(raw.inline_datum), error: null };
@@ -244,7 +245,7 @@ export async function verifyAsset(input: VerifyInput, fetchFn: FetchLike): Promi
     listing = await listUtxos(endpoint, address, fetchFn);
   } catch (e) {
     report.txs = await txsPending;
-    report.summary = "The ledger could not be read.";
+    report.summary = V.summaryUnreadable;
     report.reasons.push(e instanceof Error ? e.message : String(e));
     return report;
   }
@@ -258,13 +259,13 @@ export async function verifyAsset(input: VerifyInput, fetchFn: FetchLike): Promi
   const decoded = report.utxos.filter((u) => u.datum !== null);
 
   if (report.utxos.length === 0) {
-    report.summary = "No live UTxO at this address holds this asset unit.";
-    report.reasons.push("Either it was never registered here, or the asset moved or was consumed.");
+    report.summary = V.summaryNotFound;
+    report.reasons.push(V.reasonNotFound);
     if (!listing.complete) report.reasons.push(INCOMPLETE);
     return report;
   }
   if (decoded.length === 0) {
-    report.summary = "The asset UTxO was found, but its state could not be decoded.";
+    report.summary = V.summaryUndecodable;
     for (const u of report.utxos) report.reasons.push(`${u.txHash}#${u.outputIndex}: ${u.error}`);
     return report;
   }
@@ -272,7 +273,7 @@ export async function verifyAsset(input: VerifyInput, fetchFn: FetchLike): Promi
   if (report.utxos.length > 1) {
     report.reasons.push(
       `${report.utxos.length} live UTxOs hold this unit at this address. ` +
-        "That should not happen for a correctly functioning state NFT.",
+        V.reasonNotNft,
     );
     for (const u of report.utxos) {
       if (u.error) report.reasons.push(`${u.txHash}#${u.outputIndex}: ${u.error}`);
@@ -295,11 +296,11 @@ export async function verifyAsset(input: VerifyInput, fetchFn: FetchLike): Promi
 
   if (report.reasons.length > 0) {
     report.verdict = "warning";
-    report.summary = "A state was read and decoded, but not everything checked out.";
+    report.summary = V.summaryPartial;
   } else {
     report.verdict = "verified";
     report.summary =
-      "Exactly one live UTxO at this address holds the unit, and its inline datum decodes as a RiftDatum.";
+      V.summaryOk;
   }
   return report;
 }

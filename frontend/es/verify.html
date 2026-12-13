@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verificador independiente | RIFT</title>
+    <meta
+      name="description"
+      content="Leé el estado de un activo RIFT directamente del ledger de Cardano preprod y decodificá su datum a mano, sin la biblioteca off-chain de RIFT y sin wallet."
+    />
+    <meta name="theme-color" content="#09162e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://rift-beta-lac.vercel.app/verify.html" />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">
+          <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
+        </a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+            <li><a href="./index.html">Resumen</a></li>
+            <li><a href="./app.html">Demo del producto</a></li>
+            <li><a href="./verify.html" aria-current="page">Verificador</a></li>
+            <li><a href="./index.html#business">Negocio</a></li>
+            <li><a href="./faq.html">FAQ</a></li>
+            <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+            <li class="nav-lang"><a href="../verify.html" lang="en" hreflang="en">English</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="page-intro">
+        <div class="container">
+          <p class="eyebrow">Cardano preprod</p>
+          <h1>Verificador independiente</h1>
+          <p class="lede">
+            Esta página no importa código de la biblioteca off-chain de RIFT y no necesita wallet.
+            Habla directamente con un endpoint compatible con Blockfrost y decodifica a mano los
+            bytes CBOR del datum inline contra la forma fija de <code>RiftDatum</code> en
+            <code>rift.ak</code>, así que no tenés que confiar en este código para saber el estado
+            registrado de un activo &mdash; solo en el ledger y en el decodificador que podés leer
+            en el repositorio. Equivalente por línea de comandos:
+            <code>scripts/verify-preprod.mjs</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="container app-layout">
+        <div>
+          <section class="panel" aria-labelledby="step-check">
+            <h2 id="step-check"><span class="step-number" aria-hidden="true">1</span>Comprobar un activo</h2>
+
+            <p class="muted">Cargá una de las dos instancias desplegadas para esta entrega, o ingresá la tuya.</p>
+            <div class="button-row">
+              <button id="preset-house-001" type="button">RIFT-HOUSE-001 (ventana de 1 h)</button>
+              <button id="preset-house-demo" type="button">RIFT-HOUSE-DEMO (ventana de 90 s)</button>
+            </div>
+
+            <form id="verify-form" novalidate>
+              <div class="field">
+                <label for="provider">Clave de proveedor (preprod)</label>
+                <input
+                  id="provider"
+                  aria-describedby="provider-hint"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+                <p class="hint" id="provider-hint">
+                  Un project id de Blockfrost, o una URL base compatible con Blockfrost (por ejemplo
+                  un puerto de Demeter). Se usa solo para llamar a ese proveedor desde tu navegador;
+                  nunca se guarda ni se envía a ningún otro lado.
+                </p>
+                <p class="field-error" id="provider-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="address">Dirección del script</label>
+                <input id="address" autocomplete="off" spellcheck="false" />
+                <p class="field-error" id="address-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="unit">Unidad del activo (policy id + nombre del activo, hex)</label>
+                <input id="unit" autocomplete="off" spellcheck="false" />
+                <p class="field-error" id="unit-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="txHashes">Hashes de transacción (opcional)</label>
+                <textarea
+                  id="txHashes"
+                  rows="4"
+                  aria-describedby="txHashes-hint"
+                  autocomplete="off"
+                  spellcheck="false"
+                ></textarea>
+                <p class="hint" id="txHashes-hint">
+                  Uno por línea (o separados por coma). Cada uno se consulta y se informa con su
+                  bloque, su slot y su estado <code>valid_contract</code>.
+                </p>
+                <p class="field-error" id="txHashes-error" hidden></p>
+              </div>
+
+              <div class="button-row">
+                <button id="verify-submit" type="submit" class="btn-primary">Verificar</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="scope-heading">
+            <h2 id="scope-heading">Qué establece y qué no esta comprobación</h2>
+            <ul class="note-list">
+              <li><strong>Establece</strong> qué contiene hoy el ledger en esa dirección para esa unidad de activo, y qué decodifica su datum inline.</li>
+              <li><strong>No establece</strong> la condición física de ninguna propiedad. Un estado registrado es una determinación autorizada, no una inspección.</li>
+              <li><strong>Depende del proveedor</strong> que indiques para su vista de la cadena, y de ninguna otra parte de RIFT.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="status-column">
+          <section class="panel" aria-labelledby="status-heading">
+            <h2 id="status-heading">Resultado</h2>
+            <div id="verify-status" class="verdict" role="status">
+              <p class="verdict-label">Ingresá una dirección y una unidad, y tocá Verificar.</p>
+            </div>
+            <div id="verify-details"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>RIFT. Cardano DevX Hackathon 2026. Apache-2.0.</p>
+        <ul>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="../docs/rift-business-model-research.pdf">Investigación (PDF, inglés)</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md">Especificación</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md">Documento técnico</a></li>
+          <li><a href="https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md">Modelo de negocio</a></li>
+          <li><a href="https://github.com/annatchijova/rift">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/verify/main.ts"></script>
+  </body>
+</html>

@@ -7,7 +7,7 @@ or the open issues yourself.
 
 **Fastest path to verify anything on this page without installing
 anything:** the [hosted site](https://rift-beta-lac.vercel.app)'s
-["Live on preprod"](https://rift-beta-lac.vercel.app/#live-heading)
+["Execution evidence"](https://rift-beta-lac.vercel.app/#execution-evidence)
 section links every transaction below directly to Cardanoscan, and its
 [independent verifier](https://rift-beta-lac.vercel.app/verify.html) reads
 the live ledger state in your browser -- no RIFT code trusted, just a

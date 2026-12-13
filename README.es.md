@@ -23,11 +23,13 @@ está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
 
-[Replay sin wallet](https://rift-beta-lac.vercel.app/#escrow-replay) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verificador](https://rift-beta-lac.vercel.app/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ (inglés)](https://rift-beta-lac.vercel.app/faq.html)
+[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html)
+
+El sitio está en inglés y en español: la versión en español vive bajo `/es/` y cada página enlaza su contrapartida desde la navegación.
 
 En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAIRED`, el mismo contrato rechazó el segundo retiro durante la evaluación.
 
-[![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#escrow-replay)
+[![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence)
 
 El nombre completo es **Real-world Integrity & Financial Transitions**.
 

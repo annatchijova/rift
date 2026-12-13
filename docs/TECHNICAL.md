@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | `on-chain/` | Aiken v1.1.24, Plutus V3 | `rift_asset` multivalidator (mint + spend); produces the blueprint |
 | `off-chain/` | TypeScript, MeshJS | `RiftContract` transaction builders, datum codec, CLI |
-| `frontend/` | Vite, vanilla TS, CIP-30 | Four-page static site: landing (`index.html`), product demo (`app.html`), independent verifier (`verify.html`), and FAQ (`faq.html`); `questions.html` is kept as a redirect to the FAQ |
+| `frontend/` | Vite, vanilla TS, CIP-30 | Bilingual static site: landing, product demo, independent verifier and FAQ, in English at the root and in Spanish under `es/`; `questions.html` is kept as a redirect to the FAQ |
 | `devnet/` | Yaci DevKit | Throwaway local chain for integration tests |
 | `spec/` | Markdown | Specification the code is reviewed against |
 | `docs/` | Markdown | This document; AI authority matrix (`TOOLS.md`) |
@@ -125,12 +125,19 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   │   │   ├── ledger.ts
 │   │   │   ├── main.ts
 │   │   │   ├── page.ts
-│   │   │   └── rift-datum.ts
+│   │   │   ├── rift-datum.ts
+│   │   │   └── strings.ts
 │   │   ├── faq.ts
 │   │   ├── fonts.css
 │   │   ├── main.ts
+│   │   ├── strings.ts
 │   │   ├── styles.css
 │   │   └── vite-env.d.ts
+│   ├── es
+│   │   ├── app.html
+│   │   ├── faq.html
+│   │   ├── index.html
+│   │   └── verify.html
 │   ├── .env.example
 │   ├── Justfile
 │   ├── app.html
@@ -189,7 +196,7 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 
 ### 2.3 The hosted site
 
-Four content pages plus one redirect, one Vite multi-entry build
+Four content pages in two languages plus one redirect, one Vite multi-entry build
 (`frontend/vite.config.ts`), deployed to
 [rift-beta-lac.vercel.app](https://rift-beta-lac.vercel.app) via
 `vercel.json` at the repo root:
@@ -209,6 +216,18 @@ Four content pages plus one redirect, one Vite multi-entry build
   credentials.
 - **`questions.html`** -- the previous Q&A page, kept as a redirect to
   `faq.html` because `README.md` and earlier submissions link to that route.
+- **`es/index.html`, `es/app.html`, `es/verify.html`, `es/faq.html`** -- the
+  Spanish mirror. Separate static pages rather than a runtime language
+  switch, for one reason: `index.html` carries no script tag, and the
+  evidence it presents has to stand without one. Each page declares its own
+  `lang`, links its counterpart with `hreflang`, and offers it in the nav.
+  The text the scripts generate at runtime follows the page's `lang` through
+  two small locale tables -- `src/strings.ts` for the demo and
+  `src/verify/strings.ts` for the verifier, deliberately separate so the
+  verifier keeps importing nothing the application also imports. State
+  names, redeemer names, datum field names and every identifier stay in
+  English in both languages: they are literal on-chain values, and
+  translating them would break a reader checking them against an explorer.
 - **`verify.html`** -- the independent verifier, also runnable from the
   terminal as `scripts/verify-preprod.mjs`. Its logic
   (`frontend/src/verify/{cbor,ledger,rift-datum,page,main}.ts`) imports

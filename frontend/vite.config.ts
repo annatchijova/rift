@@ -33,6 +33,13 @@ export default defineConfig({
         app: resolveHere("app.html"),
         verify: resolveHere("verify.html"),
         faq: resolveHere("faq.html"),
+        // Spanish mirror under /es/. Separate static pages rather than a
+        // runtime language switch: index.html carries no script tag, and
+        // the evidence it presents has to stand without one.
+        esIndex: resolveHere("es/index.html"),
+        esApp: resolveHere("es/app.html"),
+        esVerify: resolveHere("es/verify.html"),
+        esFaq: resolveHere("es/faq.html"),
         // Kept as a redirect to faq.html: README.md and earlier submissions
         // link to this route.
         questions: resolveHere("questions.html"),
