@@ -22,15 +22,22 @@ estructural), el token no se entera. Un protocolo sigue prestando contra una
 casa que se quemó, salvo que alguien con llaves de administrador intervenga a
 mano.
 
-Esto ya pasó: RealT (Ethereum/Gnosis) pagó dividendos sobre unas 400
-propiedades en Detroit que la ciudad demandó por inhabitables, y un fallo
-judicial terminó frenando el cobro de alquileres hasta que regularizaran;
-la prensa local reportó que se siguieron pagando dividendos sobre
-propiedades que no cobraban renta hacía meses. RealT entró en liquidación
-voluntaria en julio de 2026. La falla fue en parte de gestión, no solo de
-información — pero un estado verificable on-chain que los contratos
-financieros pudieran consultar habría hecho visible ese hueco mucho antes
-de que lo hiciera una demanda judicial.
+Esto ya pasó, y ahora la escala es medible: RealT (Ethereum/Gnosis) levantó
+unos US$140M de entre 14.000 y 22.000 inversores sobre ~700 propiedades en
+Detroit, pagando dividendos sobre propiedades que la ciudad demandó por
+inhabitables -- la prensa reportó que se siguieron pagando dividendos sobre
+propiedades que no cobraban renta hacía meses. Un fideicomisario designado
+por la corte tomó control en abril de 2026; RealT anunció la liquidación
+voluntaria el 2026-07-02. El escrow de liquidación reportado ronda los
+US$640.000 -- unos **US$45 por inversor** contra los US$140M levantados,
+antes de que se resuelva ninguna venta de propiedad (Cryptobriefing,
+2026-07; cruzado contra la revisión 2026 de Realopen). La falla fue en
+parte de gestión, no solo de información — pero un estado verificable
+on-chain que los contratos financieros pudieran consultar habría hecho
+visible ese hueco mucho antes de que lo hiciera una demanda judicial, y la
+brecha de US$140M contra US$640K es lo que cuesta en la práctica, no en
+teoría, que "el token siga cotizando después de que el activo dejó de ser
+lo que representaba".
 
 Las dos respuestas habituales tienen un punto débil:
 
@@ -232,7 +239,13 @@ Lo que existe hoy y lo que necesitaría un cliente que pague:
   configura cada instancia y de la responsabilidad que obligue a las personas
   detrás de esas claves — no algo que el código garantice. La colusión
   *dentro* del conjunto de impugnadores también sigue siendo posible, como en
-  cualquier comité fijo.
+  cualquier comité fijo. Y esto no es un caso aislado: los ataques de
+  manipulación de precio/oráculo en DeFi pasaron de 12 en todo 2025 a 32 en
+  2026 hasta inicios de septiembre -- casi se triplicaron en ocho meses, y ya
+  son 1 de cada 8 hacks cripto, contra 1 de cada 17 en 2022 (datos de TRM
+  Labs, vía shattered.io, 2026-09). La clase de bug de colapso de autoridad
+  que F3 ataca es una porción creciente, no decreciente, de cómo DeFi
+  realmente pierde dinero.
 - **Reconocimiento legal.** Un estado `IMPAIRED` on-chain tiene efecto sólo en
   los contratos que decidan leerlo. Su peso fuera de la cadena depende de
   contratos y jurisdicciones. Ninguna jurisdicción relevada (Arizona,

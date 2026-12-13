@@ -20,14 +20,20 @@ changes physically (a fire, a flood, a structural failure), the token does
 not know. A protocol keeps lending against a house that has burned down,
 unless someone with admin keys steps in by hand.
 
-This already happened: RealT (Ethereum/Gnosis) paid dividends on roughly 400
-Detroit properties that the city sued over as uninhabitable, and a court
-order eventually halted rent collection until the properties met code --
-reporting found dividends were still being paid on properties that had not
-collected rent in months. RealT entered voluntary liquidation in July 2026.
-The failure was partly operational, not purely informational -- but a
-verifiable on-chain state that financial contracts could check would have
-made the gap visible well before a lawsuit did.
+This already happened, and the scale is now measurable: RealT
+(Ethereum/Gnosis) raised roughly $140M from 14,000-22,000 investors against
+~700 Detroit properties, paying dividends on properties the city sued over
+as uninhabitable -- reporting found dividends were still being paid on
+properties that had not collected rent in months. A court-appointed
+fiduciary took over in April 2026; RealT announced voluntary liquidation on
+2026-07-02. The wind-down escrow reportedly holds about $640,000 --
+roughly **$45 per investor** against the $140M raised, before any property
+sale resolves (Cryptobriefing, 2026-07; cross-checked against Realopen's
+2026 review). The failure was partly operational, not purely informational
+-- but a verifiable on-chain state that financial contracts could check
+would have made the gap visible well before a lawsuit did, and the
+$140M-vs-$640K gap is what "the token kept trading after the asset stopped
+being what it represented" costs in practice, not in theory.
 
 The two usual answers both have a weakness:
 
@@ -214,7 +220,13 @@ What exists today and what a paying customer would need:
   risk turns on is a property of how an instance is configured and of the
   accountability binding the people holding those keys -- not something the
   code guarantees. Collusion *within* the challenger set is possible too,
-  same as for any fixed committee.
+  same as for any fixed committee. This is not a one-off: price/oracle
+  manipulation attacks on DeFi protocols went from 12 in all of 2025 to 32
+  in 2026 through early September -- nearly tripling in eight months, and
+  now roughly 1 in 8 crypto hacks versus 1 in 17 back in 2022 (TRM Labs data,
+  reported via shattered.io, 2026-09). The authority-collapse class of bug
+  F3 addresses is a growing, not shrinking, share of how DeFi actually loses
+  money.
 - **Legal recognition.** An on-chain `IMPAIRED` state has effect only on
   contracts that choose to read it. Its weight outside the chain depends on
   contracts and jurisdictions. No jurisdiction surveyed (Arizona, Tennessee,
