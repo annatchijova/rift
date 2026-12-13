@@ -6,8 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4173"
+    "build": "node scripts/build-faq.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "faq": "node scripts/build-faq.mjs",
+    "faq:check": "node scripts/build-faq.mjs --check"
   },
   "dependencies": {
     "@meshsdk/core": "2.0.1",

@@ -282,10 +282,17 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
   contrato, flujo de transacciones, tests y configuración en español.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): la versión técnica
   completa en inglés.
-- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): 64 preguntas
-  adversariales del jurado y respuestas acotadas por la evidencia.
-- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md) (en inglés): la
-  versión inglesa de las mismas preguntas.
+- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md) y
+  [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md): 64 preguntas
+  adversariales del jurado y respuestas acotadas por la evidencia, en español
+  y en inglés. Es el mismo contenido que la
+  [página de FAQ](https://rift-beta-lac.vercel.app/es/faq.html) y su
+  [versión inglesa](https://rift-beta-lac.vercel.app/faq.html), generado desde
+  una sola fuente para que los cuatro no puedan divergir. El sitio también
+  sirve el Markdown, en
+  [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md) y
+  [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md), así las
+  respuestas siguen legibles (y se le pueden pasar a un modelo) sin el sitio.
 - [`spec/rift.md`](spec/rift.md) (en inglés): la especificación formal:
   actores, datum, redeemers, invariantes, limitaciones.
 - [`docs/TOOLS.md`](docs/TOOLS.md) (en inglés): qué puede y qué nunca puede

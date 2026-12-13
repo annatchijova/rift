@@ -268,10 +268,16 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
   transaction flow, tests, configuration.
 - [`docs/TECHNICAL.es.md`](docs/TECHNICAL.es.md): the same technical overview
   in Spanish.
-- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md): 64 adversarial
-  judge questions and evidence-bounded answers.
-- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): the same
-  adversarial FAQ in Spanish.
+- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md) and
+  [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): 64
+  adversarial judge questions and evidence-bounded answers, in English and
+  Spanish. Same content as the [FAQ page](https://rift-beta-lac.vercel.app/faq.html)
+  and its [Spanish counterpart](https://rift-beta-lac.vercel.app/es/faq.html),
+  generated from one source so the four cannot drift. The hosted site serves
+  the Markdown too, at
+  [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md) and
+  [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md), so the
+  answers stay readable (and feedable to a model) without the site.
 - [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,
   redeemers, invariants, limitations.
 - [`docs/TOOLS.md`](docs/TOOLS.md): what AI tooling may and may never do in

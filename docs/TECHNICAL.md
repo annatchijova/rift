@@ -209,13 +209,22 @@ Four content pages in two languages plus one redirect, one Vite multi-entry buil
 - **`app.html`** -- the product demo (originally the project's only page;
   moved here when the landing page was added). Needs a Lace wallet and a
   provider key, same as before.
-- **`faq.html`** -- the 64 adversarial judge questions from
-  [`docs/FAQ_ADVERSARIALES.md`](FAQ_ADVERSARIALES.md), answered from this
-  repository's own documents, with local
-  search, per-question deep links and an expand-all control
-  (`frontend/src/faq.ts`, ~1.6 KB). The questions and answers are plain
-  markup; the script is progressive enhancement only. Opens without
-  credentials.
+- **`faq.html`** -- 64 adversarial judge questions answered from this
+  repository's own documents, with local search, per-question deep links and
+  an expand-all control (`frontend/src/faq.ts`, ~1.6 KB). The questions and
+  answers are plain markup; the script is progressive enhancement only. Opens
+  without credentials.
+
+  The page is **generated, not hand-written**: `frontend/scripts/build-faq.mjs`
+  renders four outputs from `frontend/content/faq.{en,es}.json` -- this page,
+  its Spanish counterpart, and the two Markdown exports
+  [`docs/FAQ_ADVERSARIALES.md`](FAQ_ADVERSARIALES.md) and
+  [`docs/FAQ_ADVERSARIALES_ES.md`](FAQ_ADVERSARIALES_ES.md), which are also
+  copied into `public/docs/` so the site serves them at `/docs/faq.en.md` and
+  `/docs/faq.es.md`. Edit the JSON, then `just -f frontend/Justfile faq`; the
+  npm `build` script runs the generator first, so a deploy cannot ship an
+  output that disagrees with the content. `npm run faq:check` fails if the
+  committed outputs are stale.
 - **`questions.html`** -- the previous Q&A page, kept as a redirect to
   `faq.html` because `README.md` and earlier submissions link to that route.
 - **`es/index.html`, `es/app.html`, `es/verify.html`, `es/faq.html`** -- the

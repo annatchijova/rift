@@ -1,0 +1,1523 @@
+{
+  "lang": "es",
+  "priority": [
+    1,
+    3,
+    7,
+    9,
+    14,
+    16,
+    23,
+    30,
+    31,
+    47,
+    48,
+    56
+  ],
+  "sections": [
+    {
+      "slug": "why-cardano",
+      "title": "¿Por qué Cardano?",
+      "note": null,
+      "questions": [
+        {
+          "n": 1,
+          "q": "¿Por qué Cardano y no Ethereum, Solana u otra cadena?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Reference inputs.** Un contrato puede leer el estado de otro sin gastarlo, así que el escrow de este sitio libera su propio depósito mientras la salida de estado de RIFT queda intacta y disponible para cualquier otro lector en el mismo bloque."
+            },
+            {
+              "t": "p",
+              "text": "Hay dos propiedades más que pesan. El estado vive en el datum de una salida concreta y no en un almacenamiento global, así que un UTxO _es_ la máquina de estados de un activo. Y un token nativo identifica esa salida sin ningún registro detrás."
+            },
+            {
+              "t": "p",
+              "text": "Esto es un argumento de encaje, no de superioridad. En una cadena basada en cuentas el mismo diseño es una lectura de almacenamiento con otra historia de concurrencia."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reglas del escrow",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            },
+            {
+              "label": "Modelo de negocio §6",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md"
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "q": "¿Por qué RIFT necesita una blockchain?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Porque las partes discrepan justo cuando se mueve el dinero.** La plataforma, el inspector, el prestamista y el tenedor del token tienen intereses distintos en el momento en que corresponde un pago."
+            },
+            {
+              "t": "p",
+              "text": "Registrar la determinación y comprobarla dentro de la transacción de gasto les da un registro que ninguno opera, y hace que la regla acordada se cumpla aunque el panel de la plataforma esté caído — o aunque su operador prefiera que no se cumpla."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Documento técnico (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md"
+            }
+          ]
+        },
+        {
+          "n": 3,
+          "q": "¿Por qué no una base de datos tradicional con informes de inspección firmados digitalmente?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Para un operador solo, gana la base de datos.** Es más barata y alcanza. RIFT no es un registro mejor y no pretende serlo."
+            },
+            {
+              "t": "p",
+              "text": "La diferencia aparece cuando un protocolo _externo_ tiene que hacer cumplir la regla en su propia transacción. Una base de datos se puede leer; no se puede convertir en condición previa del pago de otro sin que ese otro confíe en su operador. En la ejecución registrada en preprod, el escrow comprueba la elegibilidad por su cuenta, en cada liberación."
+            },
+            {
+              "t": "p",
+              "text": "Además se componen. El peso legal viene del documento firmado, no de la cadena — así que el attestador firma el informe y la referencia de evidencia se compromete a _ese documento firmado_."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Contrato consumidor",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            },
+            {
+              "label": "Reconocimiento legal, modelo de negocio §8",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 4,
+          "q": "¿Qué aporta el modelo eUTxO de Cardano a RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un UTxO por activo, una transición por transacción: el modelo del ledger ya es la máquina de estados.** Nada que serializar contra un almacenamiento compartido, ningún estado global sobre el que razonar."
+            },
+            {
+              "t": "p",
+              "text": "La validación también es determinista: el resultado se puede calcular antes de enviar la transacción. Por eso la liberación rechazada de la ejecución registrada falló en la evaluación y no produjo ningún hash de transacción."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Máquina de estados y redeemers",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#4-validator-rift_asset"
+            }
+          ]
+        },
+        {
+          "n": 5,
+          "q": "¿Cómo aprovecha RIFT los activos nativos y los reference inputs?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**La policy es de un solo uso, así que el activo no puede ser falsificado por su propio protocolo.** El registro tiene que gastar un UTxO semilla concreto y acuñar exactamente un token, lo que hace que la salida de estado sea identificable por policy ID y nombre de token, sin registro externo y sin un segundo token, nunca."
+            },
+            {
+              "t": "p",
+              "text": "Los reference inputs permiten después que un consumidor autentique y lea esa salida en la misma transacción que mueve su propio dinero. El escrow comprueba policy ID, nombre de token e identificador lógico antes de confiar en el datum, y nunca gasta la salida — así que cualquier cantidad de consumidores puede leer el mismo estado a la vez."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Invariante de unicidad",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#7-invariants"
+            },
+            {
+              "label": "Comprobaciones de identidad del escrow",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            }
+          ]
+        },
+        {
+          "n": 6,
+          "q": "¿Qué le aporta RIFT al ecosistema de Cardano?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un patrón y un ejemplo funcionando, los dos bajo Apache-2.0:** determinación autorizada, estado acotado en el tiempo, cumplimiento por parte de un validador no relacionado, con un consumidor por reference input que otro equipo puede copiar."
+            },
+            {
+              "t": "p",
+              "text": "Con el alcance dicho con honestidad: el total de activos del mundo real tokenizados en Cardano ronda los US$55M, y ningún protocolo de préstamos de Cardano relevado acepta hoy inmuebles tokenizados como garantía. Esto es una apuesta temprana sobre un mercado chico, no un impacto ya conseguido."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Investigación de mercado (PDF, inglés)",
+              "href": "../docs/rift-business-model-research.pdf"
+            },
+            {
+              "label": "Riesgo de adopción",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "problem",
+      "title": "Problema y solución",
+      "note": null,
+      "questions": [
+        {
+          "n": 7,
+          "q": "¿Qué problema real resuelve RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un token sigue pagando después de que el activo deja de ser lo que representa.** Un protocolo sigue prestando contra una casa que se incendió hasta que alguien con claves de administrador interviene a mano — en silencio, sin proceso público, y solo si tiene ganas."
+            },
+            {
+              "t": "p",
+              "text": "RIFT convierte una determinación autorizada en un estado registrado que otros contratos comprueban antes de actuar."
+            }
+          ],
+          "sources": [
+            {
+              "label": "El problema, modelo de negocio §1",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md"
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "q": "¿Este problema ocurrió de verdad en mercados de tokenización existentes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Sí, a escala, y terminó en tribunales.** RealT pagó dividendos sobre unas 400 propiedades de Detroit que la ciudad demandó por inhabitables. Una orden judicial terminó frenando el cobro de alquileres hasta que las propiedades cumplieran el código, y el periodismo encontró dividendos que se seguían pagando sobre propiedades que no cobraban alquiler hacía meses. RealT entró en liquidación voluntaria en julio de 2026."
+            },
+            {
+              "t": "p",
+              "text": "La salvedad honesta: esa falla fue en parte operativa, no puramente informativa. Lo que agrega un estado registrado en cadena es que el hueco se vuelve visible para cualquiera que lea la cadena, bastante antes de que lo vuelva visible una demanda."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Precedente con fuente",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md"
+            },
+            {
+              "label": "Investigación de mercado (PDF, inglés)",
+              "href": "../docs/rift-business-model-research.pdf"
+            }
+          ]
+        },
+        {
+          "n": 9,
+          "q": "¿Por qué no pueden resolverlo los oráculos existentes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Porque no existe un feed para «¿esta casa es habitable?».** Un oráculo de precios agrega algo que ya es público y observable de forma continua. Esto necesita que alguien calificado vaya y mire."
+            },
+            {
+              "t": "p",
+              "text": "Todo diseño de oráculo para esto termina inventando un juicio automatizado sobre el mundo físico o envolviendo uno humano. RIFT no decide: hace que la determinación humana sea autorizada, confirmada por quórum, acotada en el tiempo, impugnable y exigible."
+            },
+            {
+              "t": "p",
+              "text": "El problema del oráculo se _desplaza, no se resuelve_. El modelo de negocio lo dice en su propia sección de riesgos, en vez de esperar a que lo diga un jurado."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Riesgos, modelo de negocio §8",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 10,
+          "q": "¿En qué se diferencia RIFT de un registro de activos tradicional?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un registro anota. RIFT convierte la anotación en una condición de gasto** para contratos que no tienen ninguna relación con quien lo opera."
+            },
+            {
+              "t": "p",
+              "text": "En la ejecución registrada, el escrow lee el estado como reference input y rechaza la liberación por sí mismo. Ningún operador en el medio, y ninguno capaz de anularlo."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reglas de gasto del escrow",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            }
+          ]
+        },
+        {
+          "n": 11,
+          "q": "¿RIFT sirve para activos que no sean inmuebles?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**El contrato no sabe qué es una «casa» ni tiene taxonomía de eventos** — solo un identificador lógico de activo, un estado y una referencia de evidencia opaca. La forma encaja con vehículos, maquinaria, commodities en depósito."
+            },
+            {
+              "t": "p",
+              "text": "Nada fuera de inmuebles fue modelado, probado ni costeado. Eso es aplicabilidad del diseño, no soporte demostrado."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Datum y parámetros",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#3-asset"
+            }
+          ]
+        },
+        {
+          "n": 12,
+          "q": "¿Por qué un protocolo financiero integraría RIFT en vez de construir lo suyo?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Con un solo emisor asociado, conviene que construya lo suyo.** Una capa compartida recién rinde cuando varios protocolos leen el mismo activo y cada uno tendría que mantener si no sus propias relaciones con attestadores y su propia versión de la verdad."
+            },
+            {
+              "t": "p",
+              "text": "Ese argumento todavía no tiene una integración detrás. Ningún protocolo de préstamos integró RIFT. FluidTokens es un candidato realista identificado por nombre — un candidato, no un socio."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Riesgo de adopción y candidatos",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "trust",
+      "title": "Confianza y responsabilidad",
+      "note": null,
+      "questions": [
+        {
+          "n": 13,
+          "q": "¿Quién determina qué le pasó realmente a un activo físico?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Personas, fuera de la cadena.** Un conjunto nombrado de attestadores fijado en el despliegue: inspectores o agrimensores matriculados, por ejemplo."
+            },
+            {
+              "t": "p",
+              "text": "La cadena fija solo el procedimiento: quién puede reclamar, cuántos tienen que confirmar, cuánto tiempo se puede impugnar y qué bloquea un estado final. Nunca evalúa el hecho."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Actores",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#2-actors"
+            }
+          ]
+        },
+        {
+          "n": 14,
+          "q": "¿Qué pasa si un profesional autorizado se equivoca?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Los pagos se frenan al instante, y eso es el diseño.** Una sola firma lleva el activo a `UNDER REVIEW`: pausar es barato, liquidar no."
+            },
+            {
+              "t": "p",
+              "text": "Antes de que el error pueda volverse definitivo, un quórum tiene que confirmarlo y una ventana de impugnación tiene que transcurrir, durante la cual un quórum de impugnadores separado puede revertirlo. Si nadie impugna, el error queda firme — y `IMPAIRED` es terminal en esta versión."
+            },
+            {
+              "t": "p",
+              "text": "Lo que vuelve eso tolerable es la responsabilidad profesional y legal. No la criptografía."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Ramas de Dispute",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#42-spend--state-transitions"
+            },
+            {
+              "label": "Hallazgo abierto F5",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            }
+          ]
+        },
+        {
+          "n": 15,
+          "q": "¿Qué pasa si varios profesionales autorizados se coluden?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Entonces el estado registrado está mal, y ninguna cantidad de código lo impide.** En marzo de 2025 un mercado de US$7M en Polymarket sobre un oráculo UMA resolvió «sí» para un acuerdo que nunca existió, con usuarios atribuyendo cerca del 25% del voto decisivo a un solo tenedor."
+            },
+            {
+              "t": "p",
+              "text": "Ese precedente es la razón por la que el hallazgo F3 se cerró primero: revertir un reclamo confirmado ahora exige un quórum de `challengers` disjunto del quórum de `members` que lo confirmó, para que un mismo grupo no decida y además se controle a sí mismo."
+            },
+            {
+              "t": "p",
+              "text": "La colusión _dentro_ del conjunto de impugnadores sigue siendo posible, como en cualquier comité fijo. Solo quién se sienta en cada quórum, y su responsabilidad legal, la acotan."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Disposición de F3 y tests de regresión",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            },
+            {
+              "label": "Riesgo de colusión",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 16,
+          "q": "¿Qué pasa si nadie reporta que un activo se dañó?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**El activo sigue `ACTIVE` y el dinero se sigue moviendo.** RIFT registra la última determinación autorizada. No detecta nada, no monitorea nada y no tiene opinión sobre el silencio."
+            },
+            {
+              "t": "p",
+              "text": "Por eso un despliegue real necesita a alguien responsable de las inspecciones y un plazo para reportar un incidente. Ese es el hueco que ataca el servicio de disponibilidad propuesto — un diseño con un prototipo fuera de cadena, no una red en operación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Servicio de disponibilidad propuesto (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 17,
+          "q": "¿Cómo se eligen los profesionales autorizados y cómo responden?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Lo decide quien compila el script.** `members`, `threshold`, `challengers` y `challenge_threshold` son parámetros de despliegue, y cambiar cualquiera produce un script distinto."
+            },
+            {
+              "t": "p",
+              "text": "La responsabilidad se apoya en la matrícula profesional existente: en Argentina, las tasaciones bancarias y judiciales ya exigen un arquitecto, ingeniero civil o martillero matriculado."
+            },
+            {
+              "t": "p",
+              "text": "El hueco, dicho sin vueltas: no hay verificación de credenciales en el protocolo, no hay registro de attestadores en cadena, y no se encontró ningún seguro de errores y omisiones que cubra firmas en cadena."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Parámetros",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#4-validator-rift_asset"
+            },
+            {
+              "label": "Riesgo de oferta de attestadores",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 18,
+          "q": "¿Cómo resuelve RIFT la disponibilidad profesional durante incidentes grandes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Con un diseño de servicio, no con código.** Turnos regionales cubiertos, profesionales primarios y de relevo, un plazo de acuse por incidente, escalamiento cuando una oferta queda sin respuesta, registro explícito del exceso de demanda cuando los cupos contratados están ocupados, y un crédito de servicio con tope por una respuesta cubierta que se incumple."
+            },
+            {
+              "t": "p",
+              "text": "Existe un planificador determinista fuera de cadena, con tests unitarios de capacidad, asignación de relevo, límites de SLA, incidentes duplicados y pagos en centavos enteros."
+            },
+            {
+              "t": "p",
+              "text": "Lo que no existe: un padrón en cadena, un contrato de nómina, una garantía, ni un solo inspector inscripto."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Diseño del servicio (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            },
+            {
+              "label": "Prototipo del planificador",
+              "href": "https://github.com/annatchijova/rift/blob/master/off-chain/src/attester-availability.ts"
+            }
+          ]
+        },
+        {
+          "n": 19,
+          "q": "¿Un solo participante puede cambiar la condición de un activo de forma permanente?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No. Un miembro puede pausar; ningún miembro puede liquidar.**"
+            },
+            {
+              "t": "p",
+              "text": "`IMPAIRED` exige `threshold` firmas distintas de miembros en `QuorumConfirm`, y después una ventana de impugnación que tiene que transcurrir de verdad. La comprobación de quórum deduplica la lista de miembros y cuenta a cada uno una sola vez, sin importar qué contenga la lista de firmantes. Test: `quorum_confirm_fails_below_threshold`."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Invariante 4: no se saltea el quórum",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#7-invariants"
+            }
+          ]
+        },
+        {
+          "n": 20,
+          "q": "¿Quién puede impugnar una determinación y cómo se mantiene su independencia?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Una lista `challengers` aparte, con su propio umbral, disjunta por diseño del quórum de attestadores.**"
+            },
+            {
+              "t": "p",
+              "text": "`Dispute` se bifurca según si el reclamo está confirmado: retirar una propuesta no confirmada es una acción del quórum de attestadores, mientras que revertir un reclamo _confirmado_ exige el quórum de impugnadores, y antes del plazo. Dos tests de regresión lo fijan — un quórum completo de miembros con cero impugnadores tiene que fallar sobre un reclamo confirmado, y un impugnador solo por debajo del umbral tiene que fallar."
+            },
+            {
+              "t": "p",
+              "text": "Lo que el validador exige es que los dos conjuntos autoricen acciones distintas. Que las personas detrás de esas claves sean genuinamente ajenas entre sí es una decisión de despliegue, y ningún código puede comprobarla."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Disposición de F3",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            }
+          ]
+        },
+        {
+          "n": 21,
+          "q": "¿RIFT garantiza que la evidencia de base sea verdadera?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No. El validador comprueba que la referencia de evidencia no esté vacía, y esa es toda la comprobación** — no su longitud, no su formato, no que sea un hash. Hallazgo abierto F4."
+            },
+            {
+              "t": "p",
+              "text": "Si los attestadores publican un digest de contenido reconocido, cualquiera que tenga el paquete de evidencia puede recalcularlo y compararlo con los bytes que están en el historial de transacciones. Eso prueba una coincidencia con los bytes referenciados. La exactitud del reclamo sigue siendo de los attestadores."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Referencias de evidencia",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#31-evidence-references"
+            }
+          ]
+        },
+        {
+          "n": 22,
+          "q": "¿Qué papel juega la inteligencia artificial en el proceso de determinación?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Ninguno en el camino de decisión**, por un límite escrito antes de que existiera herramienta alguna. La IA puede extraer evidencia de documentos, hashearla, registrar procedencia, marcar requisitos faltantes y contradicciones, y redactar una propuesta _acotada_. Nunca puede confirmar que un hecho ocurrió, ni firmar, ni enviar."
+            },
+            {
+              "t": "p",
+              "text": "El validador no tiene concepto de actor de IA. La autoridad es una clave presente en `members` o `challengers`, y nada más."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Matriz de autoridad de herramientas (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TOOLS.md"
+            },
+            {
+              "label": "Principio de diseño",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#1-design-principle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "financial",
+      "title": "Consecuencias financieras",
+      "note": null,
+      "questions": [
+        {
+          "n": 23,
+          "q": "¿Qué pasa con los fondos depositados cuando un activo pasa a impaired?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No los recibe nadie.** La liberación exige `ACTIVE` y `IMPAIRED` es terminal, así que el depósito queda bloqueado indefinidamente — y hay un depósito realmente bloqueado en preprod que lo demuestra, no una hipótesis."
+            },
+            {
+              "t": "p",
+              "text": "Eso es una limitación documentada de la demostración, no un diseño que alguien deba poner en producción. Un prestamista que adopte RIFT tiene que escribir e implementar su propio camino de liquidación — devolución, seguro, ejecución — antes de aceptar un peso. RIFT aporta la condición, no la liquidación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reglas de gasto del escrow",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            },
+            {
+              "label": "El segundo depósito bloqueado",
+              "href": "https://preprod.cardanoscan.io/transaction/85bbf6858a4811ae1ac4205e8db5419c2f288e624e9df3e515820a6f5ab5e235"
+            }
+          ]
+        },
+        {
+          "n": 24,
+          "q": "¿Por qué se suspenden las operaciones financieras mientras el activo está bajo revisión?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Porque la alternativa es pagar justo durante la ventana en la que la condición del activo está en duda.** La compuerta solo tiene éxito mientras el estado es `Active`, así que `UNDER REVIEW` rechaza igual que `IMPAIRED`."
+            },
+            {
+              "t": "p",
+              "text": "El costo es real: una sola firma autorizada pausa un pago. El quórum de attestadores puede retirar una propuesta no confirmada — pero nada impide que el mismo miembro vuelva a proponer en el acto. Hallazgo abierto R2-2, sin mitigación elegida todavía."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Invariante 1 y hallazgo R2-2",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#7-invariants"
+            }
+          ]
+        },
+        {
+          "n": 25,
+          "q": "¿Qué pasa si una propiedad dañada se repara?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Nada, porque nada puede pasar.** No existe transición de salida desde `IMPAIRED`. `RECOVERED`, `RESOLVED` y `DESTROYED_WITH_RESIDUAL_RIGHTS` están nombrados en las notas de diseño y no implementados."
+            },
+            {
+              "t": "p",
+              "text": "Agregar una es una decisión de gobernanza antes que de programación: quién autoriza una recuperación, contra qué evidencia, con qué período de impugnación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Hallazgo abierto F5",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            }
+          ]
+        },
+        {
+          "n": 26,
+          "q": "¿Un activo impaired puede volver a estar activo?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**En esta versión, no.** Bajo revisión sí: el quórum de attestadores puede retirar una propuesta no confirmada, y el quórum de impugnadores puede revertir un reclamo confirmado antes de su plazo."
+            },
+            {
+              "t": "p",
+              "text": "Una vez finalizado, ninguna rama de gasto acepta `IMPAIRED` como estado de partida."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Máquina de estados",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#5-state-machine"
+            }
+          ]
+        },
+        {
+          "n": 27,
+          "q": "¿Quién decide si un activo se liquida, se indemniza o se recupera?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**RIFT no.** Eso le corresponde al contrato financiero y al acuerdo legal que lo rodea."
+            },
+            {
+              "t": "p",
+              "text": "RIFT responde una sola pregunta — qué estado registró un quórum autorizado, y cuándo — y deja la consecuencia a quien haya escrito los términos."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Alcance",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#32-deliberately-outside-cardano"
+            }
+          ]
+        },
+        {
+          "n": 28,
+          "q": "¿RIFT evita pérdidas financieras?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No.** No impide que un edificio se incendie y no puede recuperar un préstamo ya liberado."
+            },
+            {
+              "t": "p",
+              "text": "Lo que cambia es el momento: un reclamo presentado bloquea las operaciones desde que queda autorizado, y una determinación confirmada las sigue bloqueando sin ningún operador en el medio."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Qué muestra esta entrega (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/README.md#what-this-entry-shows-and-what-it-doesnt"
+            }
+          ]
+        },
+        {
+          "n": 29,
+          "q": "¿Qué pasa con los acuerdos financieros anteriores a que el activo pasara a impaired?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Quedan intactos.** El escrow no revoca una transacción ya confirmada antes de una transición posterior de RIFT — la especificación lo dice de forma explícita."
+            },
+            {
+              "t": "p",
+              "text": "En la ejecución registrada, la primera liberación se sostiene. Solo se rechazan las liberaciones posteriores."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Alcance del consumidor",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/credit-gate.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "business",
+      "title": "Negocio y adopción",
+      "note": null,
+      "questions": [
+        {
+          "n": 30,
+          "q": "¿Quién paga por RIFT y por qué?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**El responsable de riesgo, operaciones o producto de una plataforma de tokenización.** Sus tokens pierden credibilidad en el momento en que el activo cambia y el token no. Ese es su problema, no el del prestamista ni el del inspector."
+            },
+            {
+              "t": "p",
+              "text": "Cuatro grupos se benefician de que el estado exista; uno solo tiene motivos para registrar un activo y pagarlo. Confundir quién se beneficia con quién compra es la forma de convertir un pitch angosto en cuatro pitches vagos."
+            },
+            {
+              "t": "p",
+              "text": "Sin validar: ninguna entrevista con clientes, ninguna prueba de precio."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Segmentos de clientes",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#4-segmentos-de-clientes-y-propuesta-de-valor"
+            }
+          ]
+        },
+        {
+          "n": 31,
+          "q": "¿Por qué alguien pagaría por información que ya es pública en la cadena?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Nadie paga por leerla.** Cualquiera puede, gratis, con el verificador de este sitio."
+            },
+            {
+              "t": "p",
+              "text": "La tarifa es por _operar_ un activo, no por leerlo: llevar la relación con los attestadores, mantener la evidencia y los documentos en orden, sostener la configuración de quórum e impugnadores, y ser la dirección a la que el contrato de un prestamista efectivamente apunta. Protocolo abierto, capa de servicio paga."
+            },
+            {
+              "t": "p",
+              "text": "Todavía no se le preguntó a nadie si la pagaría."
+            }
+          ],
+          "sources": [
+            {
+              "label": "La objeción, respondida",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#5-hipótesis-de-ingresos"
+            }
+          ]
+        },
+        {
+          "n": 32,
+          "q": "¿Cómo genera ingresos RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Cinco hipótesis, ninguna con precio:** registro por activo, cargo por determinación compartido con los attestadores que firmaron, cargo de integración para protocolos que condicionan sus operaciones al estado, gestión de la red de attestadores y una suscripción de disponibilidad por turnos regionales cubiertos."
+            },
+            {
+              "t": "p",
+              "text": "Las dos primeras mapean uno a uno sobre transacciones que ya existen. La tercera necesita la integración de préstamos que no existe."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Hipótesis de ingresos",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#5-hipótesis-de-ingresos"
+            }
+          ]
+        },
+        {
+          "n": 33,
+          "q": "¿Cuánto costaría incorporar y mantener un activo?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No se sabe — y habría que medirlo, no cotizarlo.** Un piloto registraría por separado los cargos de registro, el tiempo del equipo, los honorarios profesionales y el esfuerzo de integración, en vez de meterlos en un solo número."
+            },
+            {
+              "t": "p",
+              "text": "Los US$2 por activo por mes del modelo de negocio muestran la _forma_ del ingreso: con 1.000 activos, US$24.000 brutos al año, antes de cualquier costo. No es un precio."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Economía ilustrativa",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#5-hipótesis-de-ingresos"
+            }
+          ]
+        },
+        {
+          "n": 34,
+          "q": "¿Quién es el primer cliente objetivo de RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Una plataforma de tokenización inmobiliaria donde coordinar inspecciones ya sea el trabajo de alguien**, con al menos un consumidor aguas abajo que condicione sus operaciones al estado del activo."
+            },
+            {
+              "t": "p",
+              "text": "Sin esa segunda parte, a la plataforma le sale más barato mantener un registro privado — y debería hacerlo."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Segmentos de clientes",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#4-segmentos-de-clientes-y-propuesta-de-valor"
+            }
+          ]
+        },
+        {
+          "n": 35,
+          "q": "¿Qué tamaño realista tiene el mercado direccionable?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Más chico que el número que todos citan, y la corrección está publicada en vez de enterrada.** La cifra de «US$4 billones de inmuebles tokenizados para 2035» es sobre todo _deuda_ tokenizada, no activos en cadenas públicas, y es una proyección a 2035."
+            },
+            {
+              "t": "p",
+              "text": "La cifra actual relevante son los activos del mundo real en cadena excluyendo stablecoins: unos US$38 mil millones (rwa.xyz vía Coinpaprika, agosto de 2026), de los cuales los inmuebles son un porcentaje de un dígito, junto con crédito privado y acciones. El total de Cardano ronda los US$55M."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Investigación de mercado (PDF, inglés)",
+              "href": "../docs/rift-business-model-research.pdf"
+            },
+            {
+              "label": "Tamaño de mercado, con alcance honesto",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md"
+            }
+          ]
+        },
+        {
+          "n": 36,
+          "q": "¿Qué costos operativos existentes podría reducir RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**La coordinación manual que la plataforma ya está pagando:** perseguir informes de inspección, conciliarlos, avisar a los socios aguas abajo activo por activo."
+            },
+            {
+              "t": "p",
+              "text": "Si eso alcanza para pagar el servicio es exactamente lo que mide un piloto — contra el proceso de despacho actual de la plataforma, con el tiempo transcurrido entre una determinación firmada y la primera decisión de cumplimiento verificable como métrica."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Plan de validación",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#9-próximos-pasos-para-validar"
+            }
+          ]
+        },
+        {
+          "n": 37,
+          "q": "¿Cómo atraería RIFT a sus primeros attestadores profesionales?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Pagando la disponibilidad por separado del hallazgo.** Pago de guardia por sostener un turno cubierto, un arancel de intervención por el trabajo realizado, y el mismo arancel, los mismos criterios de desempeño y la misma elegibilidad futura tanto si el informe encuentra daño, como si no encuentra nada, como si es inconcluyente, como si el profesional se excusa por conflicto."
+            },
+            {
+              "t": "p",
+              "text": "Esa separación es todo el punto: la remuneración nunca debe premiar una determinación en particular. Ningún profesional fue inscripto."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Dinero e independencia profesional (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 38,
+          "q": "¿Cómo generaría RIFT ingresos recurrentes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Con el cargo por activo y la suscripción de guardia, no con el cargo por determinación** — una cartera sana produce casi ninguna determinación."
+            },
+            {
+              "t": "p",
+              "text": "La prueba que una suscripción tiene que pasar: financiar la cobertura prometida en un mes con cero incidentes. Esa es una de las economías que el piloto existe para medir."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Suscripción de disponibilidad",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#5-hipótesis-de-ingresos"
+            }
+          ]
+        },
+        {
+          "n": 39,
+          "q": "¿Qué impide que una plataforma de tokenización establecida replique RIFT?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Nada técnico, y el protocolo es Apache-2.0, así que puede hacerlo.**"
+            },
+            {
+              "t": "p",
+              "text": "La defensibilidad que pueda existir es operativa: relaciones con attestadores, verificación de credenciales y conflictos, registros de despacho, y ser la integración a la que apunta el contrato de un prestamista. Una hipótesis de foso de servicio, no una demostrada."
+            }
+          ],
+          "sources": [
+            {
+              "label": "De la demo al producto",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#7-de-la-demo-al-producto"
+            }
+          ]
+        },
+        {
+          "n": 40,
+          "q": "¿Se validó la demanda o la disposición a pagar?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No, y el modelo de negocio abre diciéndolo.**"
+            },
+            {
+              "t": "p",
+              "text": "El dimensionamiento de mercado, la competencia directa y el peso legal sí fueron contrastados contra cifras fechadas y con fuente. La demanda y el precio no fueron probados con nadie."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Estado del modelo de negocio",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "legal",
+      "title": "Consideraciones legales",
+      "note": "Nada de esta sección es asesoramiento legal. Resume investigación registrada en el modelo de negocio y en el documento de investigación de mercado, que citan sus fuentes.",
+      "questions": [
+        {
+          "n": 41,
+          "q": "¿Una determinación en cadena tiene fuerza legal?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Por sí sola, ninguna.** Ninguna jurisdicción relevada — Arizona, Tennessee, Wyoming, Suiza, Singapur — le da fuerza legal propia a un estado en cadena determinado por un tercero. Lo que reconocen es la firma asegurada por blockchain como firma _electrónica_, y que una cláusula contractual no pierde validez por vivir en un smart contract."
+            },
+            {
+              "t": "p",
+              "text": "En Argentina la firma de una clave de Cardano es firma electrónica bajo la Ley 25.506, no firma digital — eso requiere un certificador licenciado."
+            },
+            {
+              "t": "p",
+              "text": "Así que el peso viene de un contrato que nombra al estado de RIFT como disparador. Nunca de la cadena."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reconocimiento legal",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            },
+            {
+              "label": "Investigación de mercado (PDF, inglés)",
+              "href": "../docs/rift-business-model-research.pdf"
+            }
+          ]
+        },
+        {
+          "n": 42,
+          "q": "¿Cómo se relacionaría RIFT con los registros de la propiedad tradicionales?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Hoy no se relaciona.** La consulta catastral y registral está explícitamente fuera del contrato."
+            },
+            {
+              "t": "p",
+              "text": "Un asiento registral podría ser uno de los documentos a los que se compromete una referencia de evidencia. Integrarse con un registro como autoridad es trabajo no explorado."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Deliberadamente fuera de Cardano",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#32-deliberately-outside-cardano"
+            }
+          ]
+        },
+        {
+          "n": 43,
+          "q": "¿Quién responde por una determinación incorrecta?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Los attestadores que la firmaron**, bajo el régimen de responsabilidad profesional que les corresponda. El contrato registra qué claves firmaron y cuándo, lo que hace la pregunta contestable — pero no asigna nada."
+            },
+            {
+              "t": "p",
+              "text": "No se encontró ningún producto de errores y omisiones que cubra firmas en cadena. La asignación de responsabilidad es marco legal necesario, y no está resuelta."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Oferta de attestadores y responsabilidad",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 44,
+          "q": "¿Cómo protege RIFT la evidencia sensible y los datos personales?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No los pone nunca en la cadena.** Solo va una referencia; el informe, las fotos y las declaraciones quedan en el sistema del operador, y el servicio de disponibilidad propuesto guarda nombres, contactos y domicilios en registros con control de acceso."
+            },
+            {
+              "t": "p",
+              "text": "Lo que _sí_ es público: qué claves firmaron y cuándo. Seudónimo, no anónimo. Un despliegue tiene que contar con que eso se lea."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Referencias de evidencia",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#31-evidence-references"
+            },
+            {
+              "label": "Registros de despacho (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 45,
+          "q": "¿RIFT puede operar en distintas jurisdicciones?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**El protocolo es neutral respecto de la jurisdicción. Todo lo que lo vuelve significativo no lo es.** El protocolo conoce claves, umbrales y plazos."
+            },
+            {
+              "t": "p",
+              "text": "Quién cuenta como profesional matriculado, cuál es su responsabilidad, y si un contrato que nombra al estado como disparador es exigible, hay que responderlo localmente, despliegue por despliegue."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reconocimiento legal",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        },
+        {
+          "n": 46,
+          "q": "¿Cómo se integraría RIFT con los procesos de seguros e inspección existentes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No está implementado.** El precedente que más se le parece es el seguro paramétrico: un dato acordado dispara una consecuencia fuera de cadena pactada de antemano."
+            },
+            {
+              "t": "p",
+              "text": "Un mecanismo concreto que merece la opinión de un abogado: el attestador firma el informe de inspección con firma digital real de un certificador licenciado, y la referencia de evidencia se compromete a _ese documento firmado_ — así la firma de Cardano prueba la autorización dentro del protocolo mientras el documento carga el peso legal."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Mecanismo propuesto",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "technical",
+      "title": "Verificación técnica",
+      "note": null,
+      "questions": [
+        {
+          "n": 47,
+          "q": "¿Qué se demostró realmente en Cardano preprod?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un ciclo de vida completo en preprod real, el 2026-12-11.** `RIFT-HOUSE-DEMO`: registro, depósito en escrow, liberación del escrow aceptada estando `ACTIVE`, propuesta de attestación, confirmación por quórum, finalización a `IMPAIRED`, un segundo depósito en escrow, y un intento de liberación que el validador rechazó durante la evaluación."
+            },
+            {
+              "t": "p",
+              "text": "Una segunda instancia, `RIFT-HOUSE-001`, llegó a `UNDER REVIEW` confirmado y no fue llevada hasta el final."
+            },
+            {
+              "t": "p",
+              "text": "Cada transacción confirmada está enlazada, etapa por etapa, en la página de resumen — y cada una fue re-verificada contra el ledger después, no tomada del reporte de la propia aplicación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Evidencia de ejecución",
+              "href": "./index.html#execution-evidence"
+            },
+            {
+              "label": "Ciclo registrado, spec §8.4",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11"
+            }
+          ]
+        },
+        {
+          "n": 48,
+          "q": "¿Cualquiera puede verificar los resultados de RIFT de forma independiente?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Sí: una clave de proveedor, sin wallet y sin confiar en este código.** Una segunda implementación de la verificación de estado decodifica a mano el CBOR en cadena y no importa nada de la biblioteca off-chain de RIFT ni de MeshJS."
+            },
+            {
+              "t": "p",
+              "text": "Existe exactamente por este motivo: para que quien revisa no tenga que creerle a la aplicación sobre su propio estado."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Abrir el verificador",
+              "href": "./verify.html"
+            },
+            {
+              "label": "Equivalente por línea de comandos",
+              "href": "https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs"
+            }
+          ]
+        },
+        {
+          "n": 49,
+          "q": "¿Qué verifica exactamente el verificador independiente?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Que la unidad del activo esté en la dirección, y qué decodifica su datum inline:** identificador del activo, estado, referencia de evidencia, estado solicitado, bandera de confirmación y plazo de impugnación. Opcionalmente, que ciertos hashes de transacción estén en un bloque, con slot y `valid_contract`."
+            },
+            {
+              "t": "p",
+              "text": "Lo que _no_ establece: nada sobre un edificio físico, ni el historial completo de transiciones. Además depende del proveedor que vos indiques para su vista del ledger."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Abrir el verificador",
+              "href": "./verify.html"
+            }
+          ]
+        },
+        {
+          "n": 50,
+          "q": "¿Se demostró la firma multiparte con participantes independientes?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**No. Cada ejecución registrada en preprod fue firmada por una sola wallet**, y el fixture de integración local le da a su única clave los dos roles."
+            },
+            {
+              "t": "p",
+              "text": "El validador exige M-de-N y los tests on-chain ejercitan umbrales con firmantes fabricados, pero juntar las firmas de varios miembros en una transacción real no está construido. Es el primer punto de la lista de validación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Salvedades de los tests",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing"
+            },
+            {
+              "label": "Próximos pasos",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#9-próximos-pasos-para-validar"
+            }
+          ]
+        },
+        {
+          "n": 51,
+          "q": "¿Cómo distingue RIFT una transacción enviada de una confirmada?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**De forma visible, y porque este proyecto se equivocó una vez.** Durante la ejecución en preprod el frontend reportó como «enviada» una confirmación de quórum que nunca entró en un bloque — la caché de UTxOs de Lace se había atrasado. No está en la cadena, no es parte del historial de esa instancia, y el informe lo dice."
+            },
+            {
+              "t": "p",
+              "text": "Ahora la demo muestra la fase realmente observada: **Enviada** cuando la wallet la mandó, **Confirmada** solo cuando el proveedor la reporta en un bloque, y **Desconocida** si pasan tres minutos sin eso. Nunca «confirmada» por la sola palabra de la aplicación."
+            }
+          ],
+          "sources": [
+            {
+              "label": "La transacción caída, spec §8.4",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11"
+            }
+          ]
+        },
+        {
+          "n": 52,
+          "q": "¿Los resultados demostrados se pueden reproducir desde el código publicado?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**En parte — y la parte que no, está publicada como hallazgo.** Se puede desplegar una instancia nueva de `RIFT-HOUSE-DEMO` desde el código publicado y recorrer el mismo ciclo de vida; las transacciones históricas obviamente no se pueden recrear."
+            },
+            {
+              "t": "p",
+              "text": "`RIFT-HOUSE-001` _no_ es reproducible desde el `HEAD` actual: el servidor de desarrollo de larga duración que la registró tenía un build del validador anterior al arreglo de F2, así que un build actual deriva un hash de script distinto. Confirmado por tres derivaciones independientes."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Hallazgo de build-drift, spec §8.5",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#85-a-dev-server-build-drift-finding-on-the-main-instance"
+            },
+            {
+              "label": "Manifiesto de despliegue (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/DEPLOYMENT_MANIFEST.md"
+            }
+          ]
+        },
+        {
+          "n": 53,
+          "q": "¿Qué componentes cubren los tests automatizados?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**30/30 checks on-chain de Aiken y 13/13 tests off-chain offline, en local.**"
+            },
+            {
+              "t": "p",
+              "text": "On-chain cubre la máquina de estados del activo y el consumidor escrow: límites de plazo, caminos de éxito y de fallo de cada redeemer, dos rechazos de drenaje de lovelace y el rechazo de evidencia vacía. Off-chain son cinco tests de contrato más ocho del planificador de disponibilidad. Un test de ciclo de vida sobre devnet Yaci cubre registrar, liberar estando activo, rechazar bajo revisión, confirmar, esperar, finalizar y rechazar estando impaired."
+            },
+            {
+              "t": "p",
+              "text": "CI compila y testea los dos componentes de contrato y compila el frontend."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Tests",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing"
+            },
+            {
+              "label": "Workflow de CI",
+              "href": "https://github.com/annatchijova/rift/actions/workflows/ci.yml"
+            }
+          ]
+        },
+        {
+          "n": 54,
+          "q": "¿Qué queda fuera del alcance de los tests automatizados?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**El test end-to-end sobre devnet — y peor: puede pasar sin ejecutarse.** Sin `yaci-devkit` instalado, `just test-integration` corre un smoke check y pasa, así que un verde en esa máquina no significa que el flujo end-to-end haya corrido. Usá `CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration` para exigir un devnet."
+            },
+            {
+              "t": "p",
+              "text": "Tampoco hay evidencia de la versión actual para: umbrales multi-firmante fuera de firmantes fabricados, una impugnación confirmada en bloque, el ordenamiento de impugnaciones tardías, re-propuestas repetidas, plazos muy lejanos, recompensas de staking y el ordenamiento de transacciones concurrentes."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Salvedades sobre la evidencia",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing"
+            },
+            {
+              "label": "Corrida de verificación fechada",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#82-follow-up-verification-on-2026-12-11"
+            }
+          ]
+        },
+        {
+          "n": 55,
+          "q": "¿RIFT fue auditado de forma independiente?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Externamente, no.** Dos rondas internas de red team, publicadas con sus hallazgos, disposiciones y lo que sigue abierto."
+            },
+            {
+              "t": "p",
+              "text": "Dos hallazgos se convirtieron en regresiones que se observaron fallando antes del arreglo y pasando después, en vez de darse por arregladas: R2-1, una continuación podía drenar lovelace conservando el NFT de estado; R2-3, un hash de evidencia vacío podía llegar a la confirmación. Un revisor externo planteó F6, confirmado leyendo el validador y todavía sin test que lo ejercite."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Rondas de red team (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/RED_TEAM_ROUNDS.md"
+            }
+          ]
+        },
+        {
+          "n": 56,
+          "q": "¿Cuáles son las limitaciones técnicas actuales?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Siete hallazgos abiertos, todos publicados en la sección 8 de la especificación en vez de descubiertos por un revisor:**"
+            },
+            {
+              "t": "ul",
+              "items": [
+                "**F4** — la referencia de evidencia es una cadena de bytes opaca y no vacía, sin validación de formato ni de contenido.",
+                "**F5** — `IMPAIRED` es terminal; no hay transición de recuperación.",
+                "**F6** — si el quórum nunca alcanza el umbral ni para confirmar ni para retirar, el activo queda bajo revisión indefinidamente.",
+                "**R2-2** — un miembro puede volver a proponer inmediatamente después de un retiro; no se eligió enfriamiento, fianza ni quórum de propuesta.",
+                "**R2-5** — nada acota qué tan lejos se puede fijar un plazo de impugnación.",
+                "**R2-6** — actualizar el script no retira las policies desplegadas antes; los consumidores tienen que fijar la unidad completa del activo.",
+                "**R2-7** — el registro no restringe la credencial de staking de la salida, y una carrera de gasto concurrente no fue probada contra una cadena."
+              ]
+            },
+            {
+              "t": "p",
+              "text": "Además, por diseño de esta entrega: un activo por despliegue, un quórum de demo con un solo firmante, y ningún contrato de préstamo real detrás de la compuerta financiera."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Limitaciones conocidas y hallazgos abiertos",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "scalability",
+      "title": "Escalabilidad y hoja de ruta",
+      "note": null,
+      "questions": [
+        {
+          "n": 57,
+          "q": "¿Cómo manejaría RIFT miles de activos tokenizados?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Con este modelo de despliegue, no podría.** Un activo por despliegue: el quórum queda fijado como parámetro del validador, así que cada activo es su propio script, su propio policy ID y su propia dirección."
+            },
+            {
+              "t": "p",
+              "text": "Un producto necesita muchos activos bajo una configuración de quórum compartida y actualizable, leída desde un contrato de settings. Está nombrado como trabajo necesario, no como algo ya diseñado."
+            }
+          ],
+          "sources": [
+            {
+              "label": "De la demo al producto",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#7-de-la-demo-al-producto"
+            }
+          ]
+        },
+        {
+          "n": 58,
+          "q": "¿Cómo manejaría RIFT incidentes simultáneos en varias propiedades?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**En cadena no es el problema; fuera de cadena sí.** Cada activo es un UTxO independiente, así que las transiciones concurrentes no compiten entre sí."
+            },
+            {
+              "t": "p",
+              "text": "Lo difícil es tener suficiente gente calificada para responder, y el diseño de disponibilidad está armado alrededor de eso: profesionales de relevo, registro explícito del exceso de demanda cuando los cupos contratados están llenos, y un fixture para un evento regional que deja fuera de línea a primarios y relevos al mismo tiempo."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Criterios de aceptación (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 59,
+          "q": "¿Cómo escala la capacidad profesional junto con el registro de activos?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Dotándola de gente y pagándola. Eso es comercial, no de protocolo.**"
+            },
+            {
+              "t": "p",
+              "text": "El modelo propuesto vende turnos regionales cubiertos con un máximo declarado de inspecciones simultáneas, así que la capacidad es explícita y el exceso de demanda queda registrado en vez de absorbido en silencio — un turno de relevo no se puede vender además como un cupo garantizado extra."
+            },
+            {
+              "t": "p",
+              "text": "Si el pago de guardia es financiable en meses tranquilos queda abierto."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Capacidad y exceso de demanda (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 60,
+          "q": "¿Qué pasa cuando hay que actualizar el protocolo?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Un validador modificado es un hash de script nuevo, un policy ID nuevo y una dirección nueva — y el viejo sigue funcionando.** Las instancias registradas antes conservan las reglas de su policy original."
+            },
+            {
+              "t": "p",
+              "text": "Por eso los consumidores tienen que fijar la unidad completa del activo nativo, y un despliegue necesita una decisión explícita de corte que nombre la unidad autoritativa antes de abrir una instancia sucesora. La especificación detalla ese procedimiento paso a paso."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Corte para consumidores",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#81-consumer-cutover-for-an-existing-asset"
+            }
+          ]
+        },
+        {
+          "n": 61,
+          "q": "¿Qué hace falta antes de un despliegue en mainnet?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Nada de esto debería ir a mainnet en su estado actual.**"
+            },
+            {
+              "t": "p",
+              "text": "Como mínimo: firma multiparte; una decisión explícita sobre cada hallazgo abierto, empezando por el estado `IMPAIRED` terminal y el ciclo de re-propuestas; un horizonte máximo para el plazo de impugnación; una política de credencial de staking y comportamiento probado bajo competencia de transacciones; un marco legal para la responsabilidad de los attestadores; y una auditoría de seguridad externa. Nada de eso está hecho."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Hallazgos abiertos",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings"
+            },
+            {
+              "label": "De la demo al producto",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#7-de-la-demo-al-producto"
+            }
+          ]
+        },
+        {
+          "n": 62,
+          "q": "¿Cómo sería el primer piloto comercial?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Una plataforma, un equipo de inspección, un consumidor aguas abajo.** Medir el tiempo transcurrido entre una determinación firmada y la primera decisión de cumplimiento verificable, compararlo con el proceso manual y pedirle al comprador que le ponga precio a la diferencia."
+            },
+            {
+              "t": "p",
+              "text": "En paralelo, correr el prototipo de disponibilidad contra un padrón real: acuses dentro de plazo, exceso de demanda, sustituciones, cobertura incumplida y gasto total frente al proceso de despacho actual de la plataforma."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Plan de validación",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#9-próximos-pasos-para-validar"
+            },
+            {
+              "label": "Criterios de aceptación del piloto (inglés)",
+              "href": "https://github.com/annatchijova/rift/blob/master/spec/attester-availability.md"
+            }
+          ]
+        },
+        {
+          "n": 63,
+          "q": "¿Cuáles son los próximos hitos de desarrollo?",
+          "a": [
+            {
+              "t": "p",
+              "text": "**Firma multiparte, para poder mostrar un quórum real.** Después, un contrato de préstamo o de garantía integrado en preprod, con FluidTokens como el candidato nombrado más realista."
+            },
+            {
+              "t": "p",
+              "text": "Junto con eso: conversaciones con plataformas e inspectores para poner a prueba las hipótesis de tarifa antes de fijar cualquier precio, y la opinión de un abogado sobre el mecanismo de evidencia con firma digital antes de que alguien se apoye en él."
+            }
+          ],
+          "sources": [
+            {
+              "label": "Próximos pasos para validar",
+              "href": "https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#9-próximos-pasos-para-validar"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "closing": {
+    "n": 64,
+    "q": "Si RIFT desapareciera mañana, ¿los activos, sus estados registrados y sus restricciones financieras seguirían siendo accesibles y exigibles de forma independiente?",
+    "a": [
+      {
+        "t": "p",
+        "text": "**Accesibles, sí. Exigibles donde ya haya un contrato consumidor desplegado.**"
+      },
+      {
+        "t": "p",
+        "text": "Los NFT de los activos, sus datums y el historial completo de transacciones viven en Cardano, legibles por cualquiera con una clave de proveedor y el decodificador publicado. Ningún servicio de RIFT está en ese camino — el verificador no comparte código con la aplicación justamente para que eso siga siendo cierto. Un consumidor ya desplegado, como el escrow, sigue haciendo cumplir su regla, porque la comprobación vive en su propio validador y no en el servidor de nadie."
+      },
+      {
+        "t": "p",
+        "text": "Lo que se detiene: las determinaciones nuevas, porque no habría quién coordine attestadores; los registros nuevos; y la capa de servicio de la que realmente trata el modelo de negocio. El protocolo es Apache-2.0, así que otro podría retomarlo."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Verificador independiente",
+        "href": "./verify.html"
+      },
+      {
+        "label": "Equivalente por línea de comandos",
+        "href": "https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs"
+      },
+      {
+        "label": "Apache-2.0",
+        "href": "https://github.com/annatchijova/rift/blob/master/LICENSE"
+      }
+    ]
+  }
+}

@@ -8,8 +8,18 @@
 _install:
     @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
 
+# Regenerates the FAQ pages and their Markdown exports from content/ first
+# (npm's build script does it too, so a Vercel build cannot ship stale ones).
 build: _install
     @npm run --silent build
+
+# Rebuild only the FAQ outputs after editing frontend/content/faq.*.json.
+faq:
+    @node scripts/build-faq.mjs
+
+# Fails if the committed FAQ outputs do not match frontend/content/.
+faq-check:
+    @node scripts/build-faq.mjs --check
 
 test: _install
     @echo "No automated tests for the frontend; see off-chain's test suite for the logic this page calls."
