@@ -316,7 +316,9 @@ lifecycle including the credit gate, on both sides of `Active`:
 
 Anna Tchijova (solo entry), with assistance from LLMs (Claude, Codex, Junie,
 ChatGPT, and Gemini) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
-for which did what.
+for which did what. See also [`AUTHORS.md`](AUTHORS.md) for authorship,
+AI-assistance transparency and the development methodology, or
+[`AUTHORS.es.md`](AUTHORS.es.md) for the Spanish version.
 
 Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) and the Smart Wallet/Multisig signature check from
