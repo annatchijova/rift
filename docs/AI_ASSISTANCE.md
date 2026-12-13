@@ -14,7 +14,7 @@ still to be filled in.
 | Junie (JetBrains) | *(to describe)* |
 | ChatGPT (OpenAI) | *(to describe)* |
 | Gemini (Google) | *(to describe)* |
-| Kimi (Moonshot AI) | Adversarial review, round 3. Read the specification, the validator and the red-team record end to end and challenged the claims against them; its finding on F3 is recorded in [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md) and changed this repository's disposition of that finding. |
+| Kimi (Moonshot AI) | Adversarial review, round 3. Read the specification, the validator and the red-team record end to end and challenged the claims against them; its contribution is recorded in [`RED_TEAM_KIMI.md`](RED_TEAM_KIMI.md), and its finding on F3 in [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md) round 3, which changed this repository's disposition of that finding. |
 
 Adversarial review is listed here with the rest on purpose: a model that
 only generates code and prose for a project is not a check on it. Kimi's

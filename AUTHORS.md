@@ -28,6 +28,7 @@ I was responsible for directing the project, defining its scope, introducing rea
 | **Claude Code** | Substantial code implementation, frontend development, iterative improvements, testing and documentation under my supervision. |
 | **Codex** | Substantial code implementation, technical review, testing, documentation and Spanish translation of repository documents under my supervision. |
 | **Claude Code and Codex** | Assistance with end-to-end testing, debugging, validation of implementation changes and verification of expected behavior. |
+| **Kimi** | Final adversarial review. Read the specification, the validator and the red-team record against the repository's own claims, declared its own reading limits, and found that the independence of the challenger quorum was asserted in the documentation but never enforced by the validator — which reopened finding F3. |
 
 ## Human contributions and design decisions
 
@@ -66,7 +67,7 @@ This feature was conceptually inspired by [MUSTER](https://github.com/annatchijo
 
 The RIFT-specific implementation, its design decisions and its development history should be evaluated through this repository's source code and commit history.
 
-The separately attributed contributions are documented in [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md) and [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md). The consolidated findings and dispositions remain in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+The separately attributed contributions are documented in [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md), [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md) and [`docs/RED_TEAM_KIMI.md`](docs/RED_TEAM_KIMI.md). The consolidated findings and dispositions remain in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
 
 ## Frontend development and testing
 

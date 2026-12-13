@@ -28,6 +28,7 @@ Fui responsable de dirigir el proyecto, definir su alcance, introducir escenario
 | **Claude Code** | Implementación de una parte sustancial del código, desarrollo del frontend, mejoras iterativas, pruebas y documentación bajo mi supervisión. |
 | **Codex** | Implementación de una parte sustancial del código, revisión técnica, pruebas, documentación y traducción al español de documentos del repositorio bajo mi supervisión. |
 | **Claude Code y Codex** | Asistencia en pruebas de extremo a extremo, depuración, validación de cambios y comprobación del comportamiento esperado. |
+| **Kimi** | Revisión adversarial final. Leyó la especificación, el validador y el registro de red team contra las propias afirmaciones del repositorio, declaró sus límites de lectura, y detectó que la independencia del quórum de impugnadores estaba afirmada en la documentación pero no exigida por el validador — lo que reabrió el hallazgo F3. |
 
 ## Contribuciones humanas y decisiones de diseño
 
@@ -66,7 +67,7 @@ Esta funcionalidad tuvo como antecedente conceptual [MUSTER](https://github.com/
 
 La implementación específica de RIFT, sus decisiones de diseño y su historial de desarrollo pueden evaluarse mediante el código fuente y el historial de commits del propio repositorio.
 
-Las contribuciones atribuidas por separado están documentadas en [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md) y [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md). Los hallazgos y disposiciones consolidados siguen publicados en [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+Las contribuciones atribuidas por separado están documentadas en [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md), [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md) y [`docs/RED_TEAM_KIMI.md`](docs/RED_TEAM_KIMI.md) (en inglés). Los hallazgos y disposiciones consolidados siguen publicados en [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
 
 ## Desarrollo y pruebas del frontend
 

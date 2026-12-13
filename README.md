@@ -344,13 +344,15 @@ lifecycle including the credit gate, on both sides of `Active`:
 ## Team and credits
 
 Anna Tchijova (solo entry), with assistance from LLMs (Claude, Codex, Junie,
-ChatGPT, and Gemini) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
+ChatGPT, Gemini, and Kimi) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
 for which did what. See also [`AUTHORS.md`](AUTHORS.md) for authorship,
 AI-assistance transparency and the development methodology, or
 [`AUTHORS.es.md`](AUTHORS.es.md) for the Spanish version. The separately
 attributed [Codex red-team contribution](docs/RED_TEAM_CODEX.md) and
 [Claude Code red-team contribution](docs/RED_TEAM_CLAUDE_CODE.md) are also
-available, as is the [Junie contribution](docs/RED_TEAM_JUNIE.md).
+available, as are the [Junie contribution](docs/RED_TEAM_JUNIE.md) and the
+[final adversarial review by Kimi](docs/RED_TEAM_KIMI.md), which reopened
+finding F3.
 
 Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) and the Smart Wallet/Multisig signature check from

@@ -14,7 +14,7 @@ de qué hizo exactamente cada una todavía está pendiente de completar.
 | Junie (JetBrains) | *(a describir)* |
 | ChatGPT (OpenAI) | *(a describir)* |
 | Gemini (Google) | *(a describir)* |
-| Kimi (Moonshot AI) | Revisión adversarial, ronda 3. Leyó la especificación, el validador y el registro de red team de punta a punta y contrastó las afirmaciones contra ellos; su hallazgo sobre F3 está registrado en [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md) y cambió la disposición de ese hallazgo en este repositorio. |
+| Kimi (Moonshot AI) | Revisión adversarial, ronda 3. Leyó la especificación, el validador y el registro de red team de punta a punta y contrastó las afirmaciones contra ellos; su contribución está registrada en [`RED_TEAM_KIMI.md`](RED_TEAM_KIMI.md), y su hallazgo sobre F3 en la ronda 3 de [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md), que cambió la disposición de ese hallazgo en este repositorio. |
 
 La revisión adversarial figura acá junto con el resto a propósito: un modelo
 que solo genera código y prosa para un proyecto no es un control sobre él. La
