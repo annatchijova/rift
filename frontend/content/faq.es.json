@@ -364,7 +364,7 @@
             },
             {
               "t": "p",
-              "text": "Ese precedente es la razón por la que el hallazgo F3 se cerró primero: revertir un reclamo confirmado ahora exige un quórum de `challengers` disjunto del quórum de `members` que lo confirmó, para que un mismo grupo no decida y además se controle a sí mismo."
+              "text": "Ese precedente es la razón por la que el hallazgo F3 se atacó primero: revertir un reclamo confirmado exige un quórum de `challengers` separado del quórum de `members` que lo confirmó, así las dos acciones no se rigen por la misma regla."
             },
             {
               "t": "p",
@@ -484,7 +484,7 @@
           "a": [
             {
               "t": "p",
-              "text": "**Una lista `challengers` aparte, con su propio umbral, disjunta por diseño del quórum de attestadores.**"
+              "text": "**Una lista `challengers` aparte, con su propio umbral — pero el validador no comprueba que sea disjunta del quórum de attestadores.**"
             },
             {
               "t": "p",
@@ -492,7 +492,7 @@
             },
             {
               "t": "p",
-              "text": "Lo que el validador exige es que los dos conjuntos autoricen acciones distintas. Que las personas detrás de esas claves sean genuinamente ajenas entre sí es una decisión de despliegue, y ningún código puede comprobarla."
+              "text": "Lo que el validador exige es que los dos *parámetros* autoricen acciones distintas. No compara las listas, así que una instancia puede poner las mismas claves en las dos y dejar que el quórum que confirmó revierta su propio reclamo; `dispute_confirmed_succeeds_when_challengers_overlap_members` lo demuestra. Comprobar on-chain que los conjuntos de claves sean disjuntos es posible y no está hecho -- es una decisión abierta, porque cambia el hash del script y retira las instancias desplegadas. Comprobar que las *personas* detrás de las claves sean genuinamente ajenas entre sí no es algo que ningún validador pueda hacer."
             }
           ],
           "sources": [
@@ -1228,7 +1228,7 @@
           "a": [
             {
               "t": "p",
-              "text": "**30/30 checks on-chain de Aiken y 13/13 tests off-chain offline, en local.**"
+              "text": "**31/31 checks on-chain de Aiken y 13/13 tests off-chain offline, en local, al 2026-12-13.**"
             },
             {
               "t": "p",
@@ -1236,7 +1236,7 @@
             },
             {
               "t": "p",
-              "text": "CI compila y testea los dos componentes de contrato y compila el frontend."
+              "text": "CI compila y testea los dos componentes de contrato y compila el frontend. Los conteos crecen con la suite, así que cada uno se cita con la fecha o la revisión en que se tomó, no como una cifra permanente."
             }
           ],
           "sources": [

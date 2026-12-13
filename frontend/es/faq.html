@@ -214,7 +214,7 @@
             <summary><span class="q-num">15</span> <span>¿Qué pasa si varios profesionales autorizados se coluden?</span></summary>
             <div class="faq-answer">
                 <p><strong>Entonces el estado registrado está mal, y ninguna cantidad de código lo impide.</strong> En marzo de 2025 un mercado de US$7M en Polymarket sobre un oráculo UMA resolvió «sí» para un acuerdo que nunca existió, con usuarios atribuyendo cerca del 25% del voto decisivo a un solo tenedor.</p>
-                <p>Ese precedente es la razón por la que el hallazgo F3 se cerró primero: revertir un reclamo confirmado ahora exige un quórum de <code>challengers</code> disjunto del quórum de <code>members</code> que lo confirmó, para que un mismo grupo no decida y además se controle a sí mismo.</p>
+                <p>Ese precedente es la razón por la que el hallazgo F3 se atacó primero: revertir un reclamo confirmado exige un quórum de <code>challengers</code> separado del quórum de <code>members</code> que lo confirmó, así las dos acciones no se rigen por la misma regla.</p>
                 <p>La colusión <em>dentro</em> del conjunto de impugnadores sigue siendo posible, como en cualquier comité fijo. Solo quién se sienta en cada quórum, y su responsabilidad legal, la acotan.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">Disposición de F3 y tests de regresión</a> &middot; <a href="https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos">Riesgo de colusión</a></span>
             </div>
@@ -256,9 +256,9 @@
           <details class="faq-entry" id="q-20">
             <summary><span class="q-num">20</span> <span>¿Quién puede impugnar una determinación y cómo se mantiene su independencia?</span></summary>
             <div class="faq-answer">
-                <p><strong>Una lista <code>challengers</code> aparte, con su propio umbral, disjunta por diseño del quórum de attestadores.</strong></p>
+                <p><strong>Una lista <code>challengers</code> aparte, con su propio umbral — pero el validador no comprueba que sea disjunta del quórum de attestadores.</strong></p>
                 <p><code>Dispute</code> se bifurca según si el reclamo está confirmado: retirar una propuesta no confirmada es una acción del quórum de attestadores, mientras que revertir un reclamo <em>confirmado</em> exige el quórum de impugnadores, y antes del plazo. Dos tests de regresión lo fijan — un quórum completo de miembros con cero impugnadores tiene que fallar sobre un reclamo confirmado, y un impugnador solo por debajo del umbral tiene que fallar.</p>
-                <p>Lo que el validador exige es que los dos conjuntos autoricen acciones distintas. Que las personas detrás de esas claves sean genuinamente ajenas entre sí es una decisión de despliegue, y ningún código puede comprobarla.</p>
+                <p>Lo que el validador exige es que los dos *parámetros* autoricen acciones distintas. No compara las listas, así que una instancia puede poner las mismas claves en las dos y dejar que el quórum que confirmó revierta su propio reclamo; <code>dispute<em>confirmed</em>succeeds<em>when</em>challengers<em>overlap</em>members</code> lo demuestra. Comprobar on-chain que los conjuntos de claves sean disjuntos es posible y no está hecho -- es una decisión abierta, porque cambia el hash del script y retira las instancias desplegadas. Comprobar que las *personas* detrás de las claves sean genuinamente ajenas entre sí no es algo que ningún validador pueda hacer.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">Disposición de F3</a></span>
             </div>
           </details>
@@ -542,9 +542,9 @@
           <details class="faq-entry" id="q-53">
             <summary><span class="q-num">53</span> <span>¿Qué componentes cubren los tests automatizados?</span></summary>
             <div class="faq-answer">
-                <p><strong>30/30 checks on-chain de Aiken y 13/13 tests off-chain offline, en local.</strong></p>
+                <p><strong>31/31 checks on-chain de Aiken y 13/13 tests off-chain offline, en local, al 2026-12-13.</strong></p>
                 <p>On-chain cubre la máquina de estados del activo y el consumidor escrow: límites de plazo, caminos de éxito y de fallo de cada redeemer, dos rechazos de drenaje de lovelace y el rechazo de evidencia vacía. Off-chain son cinco tests de contrato más ocho del planificador de disponibilidad. Un test de ciclo de vida sobre devnet Yaci cubre registrar, liberar estando activo, rechazar bajo revisión, confirmar, esperar, finalizar y rechazar estando impaired.</p>
-                <p>CI compila y testea los dos componentes de contrato y compila el frontend.</p>
+                <p>CI compila y testea los dos componentes de contrato y compila el frontend. Los conteos crecen con la suite, así que cada uno se cita con la fecha o la revisión en que se tomó, no como una cifra permanente.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing">Tests</a> &middot; <a href="https://github.com/annatchijova/rift/actions/workflows/ci.yml">Workflow de CI</a></span>
             </div>
           </details>

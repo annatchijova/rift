@@ -74,7 +74,7 @@ Reference inputs then let a consumer authenticate and read that output in the sa
 
 Scoped honestly: Cardano's tokenized real-world-asset total is around US$55M, and no surveyed Cardano lending protocol currently accepts tokenized real estate as collateral. This is an early bet on a small market, not impact already delivered.
 
-*Evidence: [Market research (PDF)](./docs/rift-business-model-research.pdf) · [Adoption risk](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#8-risks)*
+*Evidence: [Market research (PDF)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf) · [Adoption risk](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#8-risks)*
 
 ---
 
@@ -94,7 +94,7 @@ RIFT turns an authorized determination into a recorded state that other contract
 
 The honest qualification: that failure was partly operational, not purely informational. What a recorded on-chain state adds is that the gap becomes visible to anyone reading the chain, well before a lawsuit makes it visible.
 
-*Evidence: [Sourced precedent](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md) · [Market research (PDF)](./docs/rift-business-model-research.pdf)*
+*Evidence: [Sourced precedent](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md) · [Market research (PDF)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)*
 
 ### 9. Why can't existing oracle solutions solve this problem? *(key question)*
 
@@ -156,7 +156,7 @@ What makes that tolerable is professional and legal accountability. Not cryptogr
 
 **Then the recorded state is wrong, and no amount of code prevents it.** In March 2025 a US$7M Polymarket market on a UMA oracle resolved “yes” for a deal that never happened, with users attributing roughly 25% of the deciding vote to a single holder.
 
-That precedent is why finding F3 was closed first: reversing a confirmed claim now requires a `challengers` quorum disjoint from the `members` quorum that confirmed it, so one group cannot both decide and police the decision.
+That precedent is why finding F3 was tackled first: reversing a confirmed claim requires a `challengers` quorum, separate from the `members` quorum that confirmed it, so the two actions are not governed by the same rule.
 
 Collusion _inside_ the challenger set is still possible, as with any fixed committee. Only who sits on each quorum, and their legal liability, bounds it.
 
@@ -200,11 +200,11 @@ What does not exist: an on-chain roster, a payroll contract, a guarantee, or a s
 
 ### 20. Who can challenge a determination, and how is their independence maintained?
 
-**A separate `challengers` list with its own threshold, disjoint from the attester quorum by design.**
+**A separate `challengers` list with its own threshold — but the validator does not check that it is disjoint from the attester quorum.**
 
 `Dispute` branches on whether the claim is confirmed: withdrawing an unconfirmed proposal is an attester-quorum action, while reversing a _confirmed_ claim requires the challenger quorum, before the deadline. Two regression tests pin it down — a full members quorum with zero challengers must fail on a confirmed claim, and a single challenger below threshold must fail.
 
-What the validator enforces is that the two sets authorize different actions. That the people behind those keys are genuinely unrelated is a deployment choice, and no code can check it.
+What the validator enforces is that the two *parameters* authorize different actions. It does not compare the lists, so an instance can put the same keys in both and let the confirming quorum reverse its own claim; `dispute_confirmed_succeeds_when_challengers_overlap_members` demonstrates that. Checking key-set disjointness on-chain is possible and is not done -- an open decision, because it changes the script hash and retires the deployed instances. Checking that the *people* behind the keys are genuinely unrelated is not something any validator can do.
 
 *Evidence: [F3 disposition](https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings)*
 
@@ -338,7 +338,7 @@ Without that second party, the platform keeps a private registry more cheaply �
 
 The relevant current figure is on-chain real-world assets excluding stablecoins: roughly US$38B (rwa.xyz via Coinpaprika, August 2026), of which real estate is a single-digit percentage alongside private credit and equities. Cardano's own total is around US$55M.
 
-*Evidence: [Market research (PDF)](./docs/rift-business-model-research.pdf) · [Market size, honestly scoped](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md)*
+*Evidence: [Market research (PDF)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf) · [Market size, honestly scoped](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md)*
 
 ### 36. What existing operational costs could RIFT reduce?
 
@@ -394,7 +394,7 @@ In Argentina a Cardano key's signature is an electronic signature under Ley 25.5
 
 So the weight comes from a contract naming RIFT's state as a trigger. Never from the chain.
 
-*Evidence: [Legal recognition](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#8-risks) · [Market research (PDF)](./docs/rift-business-model-research.pdf)*
+*Evidence: [Legal recognition](https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#8-risks) · [Market research (PDF)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)*
 
 ### 42. How would RIFT interact with traditional property registries?
 
@@ -448,7 +448,7 @@ A second instance, `RIFT-HOUSE-001`, reached confirmed `UNDER REVIEW` and was no
 
 Every confirmed transaction is linked, stage by stage, on the overview page — and each was re-verified against the ledger afterwards, not taken from the application's own report.
 
-*Evidence: [Execution evidence](./index.html#execution-evidence) · [Recorded lifecycle, spec §8.4](https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11)*
+*Evidence: [Execution evidence](https://rift-beta-lac.vercel.app/index.html#execution-evidence) · [Recorded lifecycle, spec §8.4](https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11)*
 
 ### 48. Can anyone independently verify RIFT's results? *(key question)*
 
@@ -456,7 +456,7 @@ Every confirmed transaction is linked, stage by stage, on the overview page — 
 
 It exists for exactly this reason — so a reviewer does not have to take the application's word for its own state.
 
-*Evidence: [Open the verifier](./verify.html) · [Command-line equivalent](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs)*
+*Evidence: [Open the verifier](https://rift-beta-lac.vercel.app/verify.html) · [Command-line equivalent](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs)*
 
 ### 49. What exactly does the independent verifier verify?
 
@@ -464,7 +464,7 @@ It exists for exactly this reason — so a reviewer does not have to take the ap
 
 What it does _not_ establish: anything about a physical building, and the full history of transitions. It also depends on the provider you supply for its view of the ledger.
 
-*Evidence: [Open the verifier](./verify.html)*
+*Evidence: [Open the verifier](https://rift-beta-lac.vercel.app/verify.html)*
 
 ### 50. Has multi-party signing been demonstrated with independent participants?
 
@@ -492,11 +492,11 @@ The demo now shows the phase actually observed: **Submitted** when the wallet ha
 
 ### 53. Which components are covered by automated tests?
 
-**30/30 Aiken on-chain checks and 13/13 offline off-chain tests, locally.**
+**31/31 Aiken on-chain checks and 13/13 offline off-chain tests, locally, as of 2026-12-13.**
 
 On-chain covers the asset state machine and the escrow consumer: deadline boundaries, redeemer success and failure paths, two lovelace-drain rejections, empty-evidence rejection. Off-chain is five contract tests plus eight availability-planner tests. A Yaci devnet lifecycle test covers register, release while active, reject under review, confirm, wait, finalize, and reject while impaired.
 
-CI builds and tests both contract components and builds the frontend.
+CI builds and tests both contract components and builds the frontend. Counts grow with the suite, so each is quoted with the date or revision it was taken at rather than as a standing figure.
 
 *Evidence: [Testing](https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing) · [CI workflow](https://github.com/annatchijova/rift/actions/workflows/ci.yml)*
 
@@ -606,7 +606,7 @@ The asset NFTs, their datums and the full transaction history live on Cardano, r
 
 What stops: new determinations, because nobody would be coordinating attesters; new registrations; and the service layer the business model is actually about. The protocol is Apache-2.0, so someone else could pick it up.
 
-*Evidence: [Independent verifier](./verify.html) · [Command-line equivalent](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs) · [Apache-2.0](https://github.com/annatchijova/rift/blob/master/LICENSE)*
+*Evidence: [Independent verifier](https://rift-beta-lac.vercel.app/verify.html) · [Command-line equivalent](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs) · [Apache-2.0](https://github.com/annatchijova/rift/blob/master/LICENSE)*
 
 ---
 

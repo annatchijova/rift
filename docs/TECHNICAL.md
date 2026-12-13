@@ -315,7 +315,7 @@ Fixed at deployment. Changing any of them yields a different script hash.
 | `token_name` | `AssetName` | Name of the asset NFT |
 | `members` | `List<VerificationKeyHash>` | Authorized attesters |
 | `threshold` | `Int` | Distinct member signatures to confirm, or to withdraw an unconfirmed proposal |
-| `challengers` | `List<VerificationKeyHash>` | Independent challengers, disjoint from `members` by design (spec/rift.md, F3) |
+| `challengers` | `List<VerificationKeyHash>` | Challengers, intended to be disjoint from `members`; the validator does not check it (spec/rift.md, F3) |
 | `challenge_threshold` | `Int` | Distinct challenger signatures to dispute a *confirmed* claim |
 | `challenge_window` | `Int` (ms) | Length of the dispute window |
 
@@ -369,10 +369,19 @@ primitives (Event-Triggered Assets, Settings, Vesting) do not fit this slice.
 `Dispute` calls `members_signed` with two different quorums depending on
 `old_datum.confirmed`: `(members, threshold, ...)` to withdraw an
 unconfirmed proposal, or `(challengers, challenge_threshold, ...)` to
-reverse a confirmed claim. Confirming and disputing a confirmed claim
-therefore require disjoint signer sets by construction -- the same
-`members`/`threshold` quorum that calls `QuorumConfirm` cannot also satisfy
-the confirmed branch of `Dispute` (spec/rift.md, F3).
+reverse a confirmed claim. Confirming and disputing a confirmed claim are
+therefore governed by two different *parameters*.
+
+They are not disjoint *by construction*, and an earlier version of this
+paragraph said they were. The validator never compares the two lists, and
+both are chosen by whoever compiles the script: deploy an instance whose
+`challengers` repeats the keys in `members`, and the quorum that confirmed a
+claim satisfies the confirmed branch of `Dispute` as well.
+`dispute_confirmed_succeeds_when_challengers_overlap_members` in `rift.ak`
+demonstrates it. Independence is a property of a deployment's configuration,
+not of the protocol -- see [`spec/rift.md` §8, F3](../spec/rift.md#8-known-limitations-and-open-findings)
+for the disposition and [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md) for how
+the claim was caught.
 
 ## 5. Transaction flow
 
@@ -521,8 +530,10 @@ Findings from reading the validator (full scope and evidence in
   again. The quorum must act on every repeat; there is no cooldown or penalty.
 
 F2 is resolved for new policies. Confirmed disputes expire at the challenge deadline.
-F3 is resolved: `Dispute` now requires a separate `challengers`/`challenge_threshold`
-quorum, disjoint from `members`/`threshold`, to reverse a confirmed claim.
+F3 is **partially** addressed: `Dispute` requires a separate
+`challengers`/`challenge_threshold` quorum to reverse a confirmed claim, but the
+validator does not check that the two key lists are disjoint, so independence is
+configured rather than enforced (§4.4 above; `spec/rift.md` §8, F3).
 
 Open: **F4** (non-empty evidence is
   not format/content-validated), **F5** (`IMPAIRED` is terminal), **R2-2**

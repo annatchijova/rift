@@ -98,10 +98,21 @@ function toHtml(text) {
   return s;
 }
 
-// Inline markdown stays as it is for Markdown output; only the page-relative
-// links need absolutising, so the file still works outside the site.
-const toMd = (text) =>
-  text.replace(/\]\((\.\.?\/[^)]+)\)/g, (_, href) => `](${SITE}/${href.replace(/^\.\.?\//, "")})`);
+// A Markdown export is read away from the site, so every page-relative link
+// has to become absolute -- and correctly per language: inside es/faq.html,
+// "./verify.html" is the Spanish verifier and "../docs/x" is a site-root
+// path. Getting this wrong silently points Spanish readers at English pages,
+// which is exactly what the first version of this script did.
+function absUrl(href, lang) {
+  if (/^(https?:|mailto:|#)/.test(href)) return href;
+  if (href.startsWith("../")) return `${SITE}/${href.slice(3)}`;
+  const base = lang === "es" ? `${SITE}/es` : SITE;
+  if (href.startsWith("./")) return `${base}/${href.slice(2)}`;
+  return `${base}/${href}`;
+}
+
+const toMd = (text, lang) =>
+  text.replace(/\]\(([^)]+)\)/g, (_, href) => `](${absUrl(href, lang)})`);
 
 function answerHtml(blocks, indent) {
   const pad = " ".repeat(indent);
@@ -113,9 +124,10 @@ function answerHtml(blocks, indent) {
     .join("\n");
 }
 
-function answerMd(blocks) {
+function answerMd(blocks, lang) {
   return blocks
-    .map((b) => (b.t === "p" ? toMd(b.text) : b.items.map((i) => `- ${toMd(i)}`).join("\n")))
+    .map((b) =>
+      b.t === "p" ? toMd(b.text, lang) : b.items.map((i) => `- ${toMd(i, lang)}`).join("\n"))
     .join("\n\n");
 }
 
@@ -248,6 +260,7 @@ ${footer}
 }
 
 function renderMd(data, ui) {
+  const lang = data.lang;
   const nReal = data.sections.reduce((a, s) => a + s.questions.length, 0);
   const all = [...data.sections.flatMap((s) => s.questions), data.closing];
   const L = [];
@@ -260,24 +273,24 @@ function renderMd(data, ui) {
   for (const s of data.sections) {
     const first = s.questions[0].n;
     const last = s.questions[s.questions.length - 1].n;
-    L.push(`- **${toMd(s.title)}** — ${first}–${last}`);
+    L.push(`- **${toMd(s.title, lang)}** — ${first}–${last}`);
   }
   L.push(`- **${ui.closingSection}** — ${data.closing.n}`);
   L.push("");
   for (const s of data.sections) {
-    L.push("---", "", `## ${toMd(s.title)}`, "");
-    if (s.note) L.push(`*${toMd(s.note)}*`, "");
+    L.push("---", "", `## ${toMd(s.title, lang)}`, "");
+    if (s.note) L.push(`*${toMd(s.note, lang)}*`, "");
     for (const q of s.questions) {
       const key = data.priority.includes(q.n) ? ` *(${ui.mdKey})*` : "";
-      L.push(`### ${q.n}. ${toMd(q.q)}${key}`, "");
-      L.push(answerMd(q.a), "");
-      L.push(`*${ui.mdSources}: ${q.sources.map((x) => `[${toMd(x.label)}](${x.href})`).join(" · ")}*`, "");
+      L.push(`### ${q.n}. ${toMd(q.q, lang)}${key}`, "");
+      L.push(answerMd(q.a, lang), "");
+      L.push(`*${ui.mdSources}: ${q.sources.map((x) => `[${toMd(x.label, lang)}](${absUrl(x.href, lang)})`).join(" · ")}*`, "");
     }
   }
   L.push("---", "", `## ${ui.closingSection}`, "");
-  L.push(`### ${data.closing.n}. ${toMd(data.closing.q)}`, "");
-  L.push(answerMd(data.closing.a), "");
-  L.push(`*${ui.mdSources}: ${data.closing.sources.map((x) => `[${toMd(x.label)}](${x.href})`).join(" · ")}*`, "");
+  L.push(`### ${data.closing.n}. ${toMd(data.closing.q, lang)}`, "");
+  L.push(answerMd(data.closing.a, lang), "");
+  L.push(`*${ui.mdSources}: ${data.closing.sources.map((x) => `[${toMd(x.label, lang)}](${absUrl(x.href, lang)})`).join(" · ")}*`, "");
   L.push("---", "", `${nReal + 1} questions. ${BANNER}`, "");
   return L.join("\n");
 }

@@ -27,6 +27,30 @@ On preprod, the first withdrawal released the deposit. Once the house reached `I
 
 [![The two preprod withdrawal attempts](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/#execution-evidence)
 
+## Old frontend (historical)
+
+The hosted site above is the current frontend. These eight screenshots are
+from the earlier, unstyled form-based UI used for the first preprod runs on
+2026-12-11 -- kept here for before/after context while fresh screenshots of
+real runs on the current frontend are still being captured. Blockfrost/Demeter
+project tokens are redacted; everything else (addresses, tx hashes, Lace
+confirmations) is real preprod data, already public on-chain.
+
+<table>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Old frontend: register form"><p align="center">Register</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Old frontend: wallet connected"><p align="center">Connected</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Old frontend with Lace panel open"><p align="center">Lace overview</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Old frontend: Lace connected, tADA balance"><p align="center">Lace connected</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Old frontend: register building"><p align="center">Register (building)</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Lace transaction confirmation popup"><p align="center">Lace confirm</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace showing raw unsigned transaction CBOR"><p align="center">Lace CBOR</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transaction signed successfully"><p align="center">Lace signed</p></td>
+</tr>
+</table>
+
 The name stands for **Real-world Integrity & Financial Transitions**.
 
 > The chain never decides what happened in the world. It decides what follows
@@ -153,7 +177,7 @@ Current local verification:
 
 | Check | Result |
 |---|---:|
-| Aiken on-chain checks | 30/30 passed |
+| Aiken on-chain checks | 31/31 passed |
 | Offline off-chain tests | 13/13 passed |
 | Yaci devnet integration | 1 lifecycle test available; not run here because `yaci-devkit` is not installed |
 | Frontend production build | Passed |

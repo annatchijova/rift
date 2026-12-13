@@ -31,6 +31,31 @@ En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAI
 
 [![Los dos retiros en preprod](visual/escrow-replay.png)](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence)
 
+## Frontend anterior (histórico)
+
+El sitio alojado de arriba es el frontend actual. Estas ocho capturas son de
+la interfaz anterior, sin estilo y basada en formularios, usada para las
+primeras corridas en preprod el 11-12-2026 -- quedan acá como contexto de
+antes/después mientras se terminan de capturar corridas reales con el
+frontend actual. Los tokens de proyecto de Blockfrost/Demeter están
+censurados; todo lo demás (direcciones, hashes de transacción,
+confirmaciones de Lace) es dato real de preprod, ya público on-chain.
+
+<table>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/01-rift-register-redacted.png" alt="Frontend anterior: formulario de registro"><p align="center">Registro</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/02-rift-connected-redacted.png" alt="Frontend anterior: wallet conectada"><p align="center">Conectada</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/03-rift-lace-overview-redacted.png" alt="Frontend anterior con el panel de Lace abierto"><p align="center">Panel de Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/04-rift-lace-connected-redacted.png" alt="Frontend anterior: Lace conectada, saldo tADA"><p align="center">Lace conectada</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/05-rift-lace-register-redacted.png" alt="Frontend anterior: registro en curso"><p align="center">Registro (en curso)</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Popup de confirmación de transacción de Lace"><p align="center">Confirmación Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace mostrando el CBOR crudo de la transacción sin firmar"><p align="center">CBOR en Lace</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transacción firmada con éxito"><p align="center">Firmada en Lace</p></td>
+</tr>
+</table>
+
 El nombre completo es **Real-world Integrity & Financial Transitions**.
 
 > La cadena nunca decide qué pasó en el mundo. Decide qué se sigue una vez que
@@ -164,7 +189,7 @@ Verificación local actual:
 
 | Comprobación | Resultado |
 |---|---:|
-| Checks on-chain de Aiken | 30/30 aprobados |
+| Checks on-chain de Aiken | 31/31 aprobados |
 | Tests off-chain offline | 13/13 aprobados |
 | Integración con devnet Yaci | 1 test de ciclo disponible; no ejecutado aquí porque no está instalado `yaci-devkit` |
 | Build de producción del frontend | Aprobado |

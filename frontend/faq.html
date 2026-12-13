@@ -214,7 +214,7 @@
             <summary><span class="q-num">15</span> <span>What happens if multiple authorized professionals collude?</span></summary>
             <div class="faq-answer">
                 <p><strong>Then the recorded state is wrong, and no amount of code prevents it.</strong> In March 2025 a US$7M Polymarket market on a UMA oracle resolved “yes” for a deal that never happened, with users attributing roughly 25% of the deciding vote to a single holder.</p>
-                <p>That precedent is why finding F3 was closed first: reversing a confirmed claim now requires a <code>challengers</code> quorum disjoint from the <code>members</code> quorum that confirmed it, so one group cannot both decide and police the decision.</p>
+                <p>That precedent is why finding F3 was tackled first: reversing a confirmed claim requires a <code>challengers</code> quorum, separate from the <code>members</code> quorum that confirmed it, so the two actions are not governed by the same rule.</p>
                 <p>Collusion <em>inside</em> the challenger set is still possible, as with any fixed committee. Only who sits on each quorum, and their legal liability, bounds it.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">F3 disposition and regression tests</a> &middot; <a href="https://github.com/annatchijova/rift/blob/master/docs/BUSINESS_MODEL.md#8-risks">Collusion risk</a></span>
             </div>
@@ -256,9 +256,9 @@
           <details class="faq-entry" id="q-20">
             <summary><span class="q-num">20</span> <span>Who can challenge a determination, and how is their independence maintained?</span></summary>
             <div class="faq-answer">
-                <p><strong>A separate <code>challengers</code> list with its own threshold, disjoint from the attester quorum by design.</strong></p>
+                <p><strong>A separate <code>challengers</code> list with its own threshold — but the validator does not check that it is disjoint from the attester quorum.</strong></p>
                 <p><code>Dispute</code> branches on whether the claim is confirmed: withdrawing an unconfirmed proposal is an attester-quorum action, while reversing a <em>confirmed</em> claim requires the challenger quorum, before the deadline. Two regression tests pin it down — a full members quorum with zero challengers must fail on a confirmed claim, and a single challenger below threshold must fail.</p>
-                <p>What the validator enforces is that the two sets authorize different actions. That the people behind those keys are genuinely unrelated is a deployment choice, and no code can check it.</p>
+                <p>What the validator enforces is that the two *parameters* authorize different actions. It does not compare the lists, so an instance can put the same keys in both and let the confirming quorum reverse its own claim; <code>dispute<em>confirmed</em>succeeds<em>when</em>challengers<em>overlap</em>members</code> demonstrates that. Checking key-set disjointness on-chain is possible and is not done -- an open decision, because it changes the script hash and retires the deployed instances. Checking that the *people* behind the keys are genuinely unrelated is not something any validator can do.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">F3 disposition</a></span>
             </div>
           </details>
@@ -542,9 +542,9 @@
           <details class="faq-entry" id="q-53">
             <summary><span class="q-num">53</span> <span>Which components are covered by automated tests?</span></summary>
             <div class="faq-answer">
-                <p><strong>30/30 Aiken on-chain checks and 13/13 offline off-chain tests, locally.</strong></p>
+                <p><strong>31/31 Aiken on-chain checks and 13/13 offline off-chain tests, locally, as of 2026-12-13.</strong></p>
                 <p>On-chain covers the asset state machine and the escrow consumer: deadline boundaries, redeemer success and failure paths, two lovelace-drain rejections, empty-evidence rejection. Off-chain is five contract tests plus eight availability-planner tests. A Yaci devnet lifecycle test covers register, release while active, reject under review, confirm, wait, finalize, and reject while impaired.</p>
-                <p>CI builds and tests both contract components and builds the frontend.</p>
+                <p>CI builds and tests both contract components and builds the frontend. Counts grow with the suite, so each is quoted with the date or revision it was taken at rather than as a standing figure.</p>
               <span class="faq-source"><a href="https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing">Testing</a> &middot; <a href="https://github.com/annatchijova/rift/actions/workflows/ci.yml">CI workflow</a></span>
             </div>
           </details>

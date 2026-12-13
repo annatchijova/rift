@@ -14,6 +14,13 @@ still to be filled in.
 | Junie (JetBrains) | *(to describe)* |
 | ChatGPT (OpenAI) | *(to describe)* |
 | Gemini (Google) | *(to describe)* |
+| Kimi (Moonshot AI) | Adversarial review, round 3. Read the specification, the validator and the red-team record end to end and challenged the claims against them; its finding on F3 is recorded in [`RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md) and changed this repository's disposition of that finding. |
+
+Adversarial review is listed here with the rest on purpose: a model that
+only generates code and prose for a project is not a check on it. Kimi's
+round-3 reading is the one entry in this table that made a claim in the
+documentation weaker, which is the only kind of contribution a review can
+honestly be credited for.
 
 No tool had authority to decide, sign, or submit anything on-chain on its
 own — see [`TOOLS.md`](TOOLS.md) for the authority matrix every MCP/agent

@@ -15,7 +15,7 @@ provider key.
 
 ## Technical execution
 
-- The [CI workflow](../.github/workflows/ci.yml) runs the Aiken and offline TypeScript tests and builds the frontend. The current local verification reports 30/30 Aiken checks, 13/13 offline off-chain tests (including eight availability-planner tests), and a separate Yaci lifecycle test that requires `yaci-devkit`. The [dated Yaci run](../spec/rift.md#82-follow-up-verification-on-2026-12-11) records the tool versions and local result. To require a devnet, run `CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration` and inspect the integration test result.
+- The [CI workflow](../.github/workflows/ci.yml) runs the Aiken and offline TypeScript tests and builds the frontend. The current local verification, run 2026-12-13, reports 31/31 Aiken checks, 13/13 offline off-chain tests (including eight availability-planner tests), and a separate Yaci lifecycle test that requires `yaci-devkit`. Counts in this repository grow with the suite -- 16 checks at `0ab88e5`, 28 at the round-2 review, 31 now -- so each one is quoted with the revision or date it was taken at rather than as a standing figure. The [dated Yaci run](../spec/rift.md#82-follow-up-verification-on-2026-12-11) records the tool versions and local result. To require a devnet, run `CARDANO_INIT_REQUIRE_DEVNET=1 just test-integration` and inspect the integration test result.
 - Two independent asset instances deployed and driven on **real preprod**,
   not a mock: [`README.md` § Deployment
   (preprod)](../README.md#deployment-preprod) lists every transaction with
@@ -76,12 +76,17 @@ provider key.
 - `F3` (no independent challenger -- the same quorum confirmed and
   disputed) was flagged as the one to close first, with a concrete
   precedent (the March 2025 UMA/Polymarket $7M mis-resolution) cited as
-  the reason, and is now resolved: `rift_asset` takes a separate
-  `challengers`/`challenge_threshold` pair, deliberately disjoint from
-  `members`/`threshold`, and `Dispute` requires it to reverse a confirmed
-  claim -- [`spec/rift.md`
+  the reason. It is **partially** addressed, and the gap is published
+  rather than papered over: `rift_asset` takes a separate
+  `challengers`/`challenge_threshold` pair and `Dispute` requires it to
+  reverse a confirmed claim, but the validator never checks that the two
+  key lists are disjoint, so independence is configured and not enforced.
+  An external adversarial review caught the documentation claiming
+  otherwise; the test
+  `dispute_confirmed_succeeds_when_challengers_overlap_members`
+  demonstrates the overlapping case -- [`spec/rift.md`
   §8](../spec/rift.md#8-known-limitations-and-open-findings),
-  [`docs/BUSINESS_MODEL.md` §8](BUSINESS_MODEL.md#8-risks).
+  [`docs/RED_TEAM_ROUNDS.md`](RED_TEAM_ROUNDS.md).
 - A real bug found *while building*, not injected for the hackathon: a
   frontend "submitted" transaction that never actually confirmed on-chain
   (dropped from mempool), caught by re-polling the ledger instead of

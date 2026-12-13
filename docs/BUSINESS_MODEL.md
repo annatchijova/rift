@@ -207,11 +207,14 @@ What exists today and what a paying customer would need:
   holder. This UMA precedent was the concrete reason F3 (RIFT's `Dispute`
   being authorized by the *same* quorum that confirms the claim) was moved
   to the top of the roadmap rather than treated as a someday item; it is
-  now resolved -- disputing a confirmed claim requires a separate
-  `challengers` quorum, disjoint from the `members` quorum that confirms it
-  (`spec/rift.md`, F3). Collusion *within* the challenger set is still
-  possible, same as for any fixed committee; only who sits on each quorum
-  and their legal liability bounds that risk, not the code.
+  now **partially** addressed -- disputing a confirmed claim requires a
+  separate `challengers` quorum, intended to be disjoint from the `members`
+  quorum that confirms it, but the validator does not check that the two key
+  lists actually are disjoint (`spec/rift.md`, F3). So the independence this
+  risk turns on is a property of how an instance is configured and of the
+  accountability binding the people holding those keys -- not something the
+  code guarantees. Collusion *within* the challenger set is possible too,
+  same as for any fixed committee.
 - **Legal recognition.** An on-chain `IMPAIRED` state has effect only on
   contracts that choose to read it. Its weight outside the chain depends on
   contracts and jurisdictions. No jurisdiction surveyed (Arizona, Tennessee,

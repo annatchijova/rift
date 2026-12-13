@@ -664,6 +664,46 @@ test dispute_confirmed_fails_for_members_quorum() fail {
   )
 }
 
+// F3 (spec/rift.md §8), the limit of the fix: the validator separates the
+// two *parameters*, but it never checks that the two *lists* are disjoint.
+// Both are chosen by whoever compiles the script. Deploy an instance whose
+// `challengers` contains the same keys as `members`, and the quorum that
+// confirmed a claim can reverse it on its own -- the very situation F3 was
+// raised about. This test passes, and that is the finding: independence is
+// a property of a deployment's configuration, not of the protocol.
+//
+// It is written as a demonstration rather than a `fail` test on purpose. A
+// `fail` here would assert that the validator rejects the overlap, which it
+// does not; this asserts what it actually does, so the day disjointness is
+// enforced on-chain, this test turns red and has to be rewritten. Raised by
+// Kimi in adversarial review (docs/RED_TEAM_ROUNDS.md, round 3).
+test dispute_confirmed_succeeds_when_challengers_overlap_members() {
+  let overlapping_challengers = [member_a, member_b, member_c]
+  let old_datum = in_review_datum(True, 1_000_000)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [asset_input(old_datum)],
+      extra_signatories: [member_a, member_b],
+      validity_range: interval.before(999_999),
+      outputs: [asset_output(resting_datum(Active))],
+    }
+  rift_asset.spend(
+    test_seed,
+    test_asset_id,
+    test_token_name,
+    test_members,
+    test_threshold,
+    overlapping_challengers,
+    test_challenge_threshold,
+    test_challenge_window,
+    Some(old_datum),
+    Dispute,
+    test_seed,
+    tx,
+  )
+}
+
 // F3 (spec/rift.md §8): a single challenger (below `challenge_threshold`)
 // must not be able to dispute a confirmed claim alone.
 test dispute_confirmed_fails_below_challenge_threshold() fail {

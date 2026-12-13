@@ -42,7 +42,8 @@ the legal sense is outside this contract; the contract only knows the quorum.
 A confirmed claim can be disputed only by the separately configured challenger
 quorum before its deadline. Withdrawing an unconfirmed proposal remains an
 attester-quorum action. Neither role proves that the underlying evidence is
-true.
+true, and the validator does not check that the two key sets are disjoint —
+their independence is a deployment choice, not a protocol guarantee (§8, F3).
 
 ## 3. Asset
 
@@ -103,7 +104,7 @@ script):
 | `token_name` | `AssetName` | Name of the asset NFT |
 | `members` | `List<VerificationKeyHash>` | Authorized attesters |
 | `threshold` | `Int` | Distinct member signatures required for quorum actions |
-| `challengers` | `List<VerificationKeyHash>` | Independent keys authorized to dispute confirmed claims |
+| `challengers` | `List<VerificationKeyHash>` | Keys authorized to dispute confirmed claims. Intended to be disjoint from `members`; not checked by the validator (§8, F3) |
 | `challenge_threshold` | `Int` | Distinct challenger signatures required to dispute a confirmed claim |
 | `challenge_window` | `Int` (ms) | Added to the confirm time to give the deadline |
 
@@ -280,23 +281,43 @@ bound, or an unbounded interval is rejected. An unconfirmed proposal can
 still be withdrawn by quorum at any time. Previously registered instances
 retain the rules of their original policy (R2-6).
 
-**F3 resolved for this script version.** `rift_asset` now takes two new
-parameters, `challengers: List<VerificationKeyHash>` and
-`challenge_threshold: Int`, deliberately disjoint from `members`/`threshold`.
-`Dispute` branches on `old_datum.confirmed`: withdrawing an *unconfirmed*
-proposal is still a `members`/`threshold` decision (nothing has been
-attested to yet), but disputing a *confirmed* claim now requires
+**F3 partially addressed; independence is configured, not enforced.**
+`rift_asset` takes two parameters, `challengers: List<VerificationKeyHash>`
+and `challenge_threshold: Int`, intended to be disjoint from
+`members`/`threshold`. `Dispute` branches on `old_datum.confirmed`:
+withdrawing an *unconfirmed* proposal is still a `members`/`threshold`
+decision (nothing has been attested to yet), but disputing a *confirmed*
+claim requires
 `members_signed(challengers, challenge_threshold, self.extra_signatories)`
-instead of reusing `members`/`threshold`. Confirm and dispute-of-a-confirmed-
-claim no longer share an authorization rule, closing the independent-
-challenger gap (the UMA/Polymarket $7M precedent this finding cites). Two
-regression tests cover it: `dispute_confirmed_fails_for_members_quorum` (full
-`members` quorum signatures on a confirmed claim, zero `challengers` among
-them, must fail) and `dispute_confirmed_fails_below_challenge_threshold` (a
-single challenger alone, below `challenge_threshold`, must fail). Withdrawing
-an unconfirmed proposal is unaffected and still covered by
+instead of reusing `members`/`threshold`. Confirm and
+dispute-of-a-confirmed-claim therefore no longer share an authorization
+*rule*. Two regression tests cover that much:
+`dispute_confirmed_fails_for_members_quorum` (full `members` quorum
+signatures on a confirmed claim, zero `challengers` among them, must fail)
+and `dispute_confirmed_fails_below_challenge_threshold` (a single challenger
+alone, below `challenge_threshold`, must fail). Withdrawing an unconfirmed
+proposal is unaffected and still covered by
 `dispute_withdraws_unconfirmed_proposal` /
 `dispute_unconfirmed_fails_below_threshold`.
+
+**What is not enforced.** The validator never checks that `challengers` and
+`members` are disjoint. Both are parameters chosen by whoever compiles the
+script, so an instance can be deployed with the same keys in both, and then
+the quorum that confirmed a claim can reverse it on its own — the authority
+collapse F3 was raised about. The two regression tests above pass only
+because the test fixture's `test_challengers` happens to be disjoint from
+`test_members`; they establish that the branch reads a different list, not
+that the lists differ. `dispute_confirmed_succeeds_when_challengers_overlap_members`
+deploys the overlapping configuration and demonstrates the reversal. It
+passes, deliberately: it asserts what the validator does today, so it turns
+red the day disjointness is enforced on-chain.
+
+Independence of challengers is therefore a property of a deployment's
+configuration and of whatever accountability binds the people holding those
+keys — not a property this protocol guarantees. Enforcing disjointness in
+the validator is the correct fix and changes the script hash, retiring the
+deployed instances in §8.3–8.4; the decision is open, not taken. Raised by
+Kimi in adversarial review, round 3 (`docs/RED_TEAM_ROUNDS.md`).
 
 **Open findings:**
 

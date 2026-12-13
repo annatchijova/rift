@@ -17,7 +17,7 @@ identified the following findings and design limitations.
 |---|---|
 | F1 | A single unconfirmed proposal could keep the financial gate closed. The quorum can now withdraw an unconfirmed proposal. Immediate re-proposals by one member remain R2-2. |
 | F2 | The original review reported that `Dispute` had no deadline check. The current script closes confirmed disputes at the challenge deadline. The exact boundary is covered by unit tests and the off-chain builder. |
-| F3 | Confirmation and dispute used the same member list and threshold -- an authority-model limitation, not an independently demonstrated bypass. Resolved: `Dispute` now requires a separate `challengers`/`challenge_threshold` quorum, disjoint from `members`/`threshold`, to reverse a confirmed claim. |
+| F3 | Confirmation and dispute used the same member list and threshold -- an authority-model limitation, not an independently demonstrated bypass. Partially addressed: `Dispute` requires a separate `challengers`/`challenge_threshold` quorum to reverse a confirmed claim. Round 3 below reopened it: the validator does not check that the two key lists are disjoint, so independence is configured, not enforced. |
 | F4 | Evidence is a non-empty opaque byte string. Format, content addressing, and correspondence to external evidence are not validated. |
 | F5 | `Impaired` is terminal in the current protocol. Recovery authority and conditions are unspecified. |
 | R2-2 | After quorum withdrawal, a member can propose again immediately. No cooldown, proposal quorum, or bond policy has been selected. |
@@ -204,11 +204,71 @@ same testnet. This is a UI/configuration limitation, not an on-chain bypass.
 | Inflate quorum with duplicate or non-member signers | `members_signed` counts unique registered members from `extra_signatories` (**CODE FACT**, including the reviewed ContractsLibrary helper); no new adversarial test was run here. |
 | Release against a wrong RIFT state or identity in the consumer | Current Aiken negative tests reject the covered UnderReview, Impaired, wrong-policy NFT, missing-reference, and wrong-address cases; they do not cover every malformed transaction combination. |
 
+## Round 3 — external adversarial reading (2026-12-13)
+
+Kimi (Moonshot AI) read `README.md`, `spec/rift.md`, `on-chain/validators/rift.ak`
+including its tests, this document, `docs/BUSINESS_MODEL.md`, `docs/TOOLS.md`,
+`docs/JUDGE.md` and `spec/credit-gate.md`, and stated its own scope limit: it did
+not reach `rift_credit_gate.ak`, the off-chain TypeScript, `verify-preprod.mjs`
+or the FAQ. Nothing below is claimed for the parts it did not read.
+
+### F3 reopened as a conditional mitigation
+
+**The finding.** Six documents in this repository described `challengers` and
+`members` as "disjoint", and `docs/TECHNICAL.md` went further and called the
+disjointness a property the design holds "by construction". The validator does
+not check it. Both lists are parameters chosen by whoever compiles the script,
+so an instance can be deployed with the same keys in both, and then the quorum
+that confirmed a claim can reverse it on its own -- the exact authority
+collapse F3 was raised about.
+
+**Verified, not assumed.** `grep` for any intersection or disjointness logic in
+`rift.ak` and `lib/helpers.ak` returns nothing, and the existing regression
+`dispute_confirmed_fails_for_members_quorum` passes only because the *fixture*
+`test_challengers` happens to be disjoint from `test_members`. It proves the
+branch reads a different list; it proves nothing about the lists differing. A
+new test, `dispute_confirmed_succeeds_when_challengers_overlap_members`,
+deploys the overlapping configuration and shows the members quorum reversing
+its own confirmed claim. It passes, which is the point: it asserts what the
+validator actually does, so it turns red the day disjointness is enforced.
+
+**Disposition.** F3 is reclassified from *resolved* to *mitigated by
+configuration, not enforced by the protocol*, in `spec/rift.md` §8 and in every
+document that repeated the claim. Enforcing disjointness in the validator is
+the correct fix and changes the script hash, which retires the deployed preprod
+instances this submission's evidence rests on; it is therefore recorded as an
+open decision rather than applied here (see §8.5 for what silently shipping a
+changed validator against a live instance already cost once).
+
+**Also raised, already tracked.** A confirmer can push the deadline out by
+choosing a distant validity upper bound. That is R2-5, already open: the
+validator requires a finite upper bound but imposes no maximum horizon. The
+off-chain builder adds a small buffer; a hostile builder is not obliged to.
+
+**Raised and not accepted as new.** Several points restate limitations already
+published rather than uncovering new ones: `RequestFinancialOperation` not
+moving value (stated in `spec/rift.md` §8 and the README -- the consumer that
+does move value is `rift_credit_gate`), the opaque evidence reference (F4),
+terminal `IMPAIRED` (F5), the locked second deposit (documented, and on
+preprod, where no value is at stake), and the absence of a validated buyer
+(the business model's own opening status note). The reading was still useful
+on all of them: several are described here more defensively than the evidence
+warrants, and that is a writing defect even when the finding is not new.
+
+**Not claimed.** No bonding, slashing, challenger reward or reputation
+mechanism exists. The review is right that the protocol supplies no economic
+reason to challenge, and this repository has never claimed one; it is listed
+as a mainnet blocker in §8, not as a solved problem.
+
 ### Verification record and limits
 
 Current-session commands and observed output:
 
 - `just test-on-chain`: Aiken `v1.1.24+bacbeb3`; 28 checks, 0 errors, 0 warnings.
+  That figure is this round's observation, not a standing claim: the suite had
+  16 checks at `0ab88e5` (`spec/rift.md` §8.2), 28 here, and 31 after round 3
+  below. Every count in this repository should be read with the revision it
+  was taken at.
 - `just -f off-chain/Justfile test`: 5 unit tests passed; the single integration test was skipped.
 - `just test-integration`, frontend build, live-wallet checks, and Preprod checks were not run in this review.
 - `spec/rift.md` §8.2 records an earlier isolated Yaci run and frontend build; that is inherited repository evidence and was not independently reproduced here.

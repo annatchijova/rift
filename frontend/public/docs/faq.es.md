@@ -74,7 +74,7 @@ Los reference inputs permiten después que un consumidor autentique y lea esa sa
 
 Con el alcance dicho con honestidad: el total de activos del mundo real tokenizados en Cardano ronda los US$55M, y ningún protocolo de préstamos de Cardano relevado acepta hoy inmuebles tokenizados como garantía. Esto es una apuesta temprana sobre un mercado chico, no un impacto ya conseguido.
 
-*Evidencia: [Investigación de mercado (PDF, inglés)](../docs/rift-business-model-research.pdf) · [Riesgo de adopción](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos)*
+*Evidencia: [Investigación de mercado (PDF, inglés)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf) · [Riesgo de adopción](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos)*
 
 ---
 
@@ -94,7 +94,7 @@ RIFT convierte una determinación autorizada en un estado registrado que otros c
 
 La salvedad honesta: esa falla fue en parte operativa, no puramente informativa. Lo que agrega un estado registrado en cadena es que el hueco se vuelve visible para cualquiera que lea la cadena, bastante antes de que lo vuelva visible una demanda.
 
-*Evidencia: [Precedente con fuente](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md) · [Investigación de mercado (PDF, inglés)](../docs/rift-business-model-research.pdf)*
+*Evidencia: [Precedente con fuente](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md) · [Investigación de mercado (PDF, inglés)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)*
 
 ### 9. ¿Por qué no pueden resolverlo los oráculos existentes? *(pregunta clave)*
 
@@ -156,7 +156,7 @@ Lo que vuelve eso tolerable es la responsabilidad profesional y legal. No la cri
 
 **Entonces el estado registrado está mal, y ninguna cantidad de código lo impide.** En marzo de 2025 un mercado de US$7M en Polymarket sobre un oráculo UMA resolvió «sí» para un acuerdo que nunca existió, con usuarios atribuyendo cerca del 25% del voto decisivo a un solo tenedor.
 
-Ese precedente es la razón por la que el hallazgo F3 se cerró primero: revertir un reclamo confirmado ahora exige un quórum de `challengers` disjunto del quórum de `members` que lo confirmó, para que un mismo grupo no decida y además se controle a sí mismo.
+Ese precedente es la razón por la que el hallazgo F3 se atacó primero: revertir un reclamo confirmado exige un quórum de `challengers` separado del quórum de `members` que lo confirmó, así las dos acciones no se rigen por la misma regla.
 
 La colusión _dentro_ del conjunto de impugnadores sigue siendo posible, como en cualquier comité fijo. Solo quién se sienta en cada quórum, y su responsabilidad legal, la acotan.
 
@@ -200,11 +200,11 @@ Lo que no existe: un padrón en cadena, un contrato de nómina, una garantía, n
 
 ### 20. ¿Quién puede impugnar una determinación y cómo se mantiene su independencia?
 
-**Una lista `challengers` aparte, con su propio umbral, disjunta por diseño del quórum de attestadores.**
+**Una lista `challengers` aparte, con su propio umbral — pero el validador no comprueba que sea disjunta del quórum de attestadores.**
 
 `Dispute` se bifurca según si el reclamo está confirmado: retirar una propuesta no confirmada es una acción del quórum de attestadores, mientras que revertir un reclamo _confirmado_ exige el quórum de impugnadores, y antes del plazo. Dos tests de regresión lo fijan — un quórum completo de miembros con cero impugnadores tiene que fallar sobre un reclamo confirmado, y un impugnador solo por debajo del umbral tiene que fallar.
 
-Lo que el validador exige es que los dos conjuntos autoricen acciones distintas. Que las personas detrás de esas claves sean genuinamente ajenas entre sí es una decisión de despliegue, y ningún código puede comprobarla.
+Lo que el validador exige es que los dos *parámetros* autoricen acciones distintas. No compara las listas, así que una instancia puede poner las mismas claves en las dos y dejar que el quórum que confirmó revierta su propio reclamo; `dispute_confirmed_succeeds_when_challengers_overlap_members` lo demuestra. Comprobar on-chain que los conjuntos de claves sean disjuntos es posible y no está hecho -- es una decisión abierta, porque cambia el hash del script y retira las instancias desplegadas. Comprobar que las *personas* detrás de las claves sean genuinamente ajenas entre sí no es algo que ningún validador pueda hacer.
 
 *Evidencia: [Disposición de F3](https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings)*
 
@@ -338,7 +338,7 @@ Sin esa segunda parte, a la plataforma le sale más barato mantener un registro 
 
 La cifra actual relevante son los activos del mundo real en cadena excluyendo stablecoins: unos US$38 mil millones (rwa.xyz vía Coinpaprika, agosto de 2026), de los cuales los inmuebles son un porcentaje de un dígito, junto con crédito privado y acciones. El total de Cardano ronda los US$55M.
 
-*Evidencia: [Investigación de mercado (PDF, inglés)](../docs/rift-business-model-research.pdf) · [Tamaño de mercado, con alcance honesto](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md)*
+*Evidencia: [Investigación de mercado (PDF, inglés)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf) · [Tamaño de mercado, con alcance honesto](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md)*
 
 ### 36. ¿Qué costos operativos existentes podría reducir RIFT?
 
@@ -394,7 +394,7 @@ En Argentina la firma de una clave de Cardano es firma electrónica bajo la Ley 
 
 Así que el peso viene de un contrato que nombra al estado de RIFT como disparador. Nunca de la cadena.
 
-*Evidencia: [Reconocimiento legal](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos) · [Investigación de mercado (PDF, inglés)](../docs/rift-business-model-research.pdf)*
+*Evidencia: [Reconocimiento legal](https://github.com/annatchijova/rift/blob/master/docs/MODELO_DE_NEGOCIO.md#8-riesgos) · [Investigación de mercado (PDF, inglés)](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)*
 
 ### 42. ¿Cómo se relacionaría RIFT con los registros de la propiedad tradicionales?
 
@@ -448,7 +448,7 @@ Una segunda instancia, `RIFT-HOUSE-001`, llegó a `UNDER REVIEW` confirmado y no
 
 Cada transacción confirmada está enlazada, etapa por etapa, en la página de resumen — y cada una fue re-verificada contra el ledger después, no tomada del reporte de la propia aplicación.
 
-*Evidencia: [Evidencia de ejecución](./index.html#execution-evidence) · [Ciclo registrado, spec §8.4](https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11)*
+*Evidencia: [Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Ciclo registrado, spec §8.4](https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11)*
 
 ### 48. ¿Cualquiera puede verificar los resultados de RIFT de forma independiente? *(pregunta clave)*
 
@@ -456,7 +456,7 @@ Cada transacción confirmada está enlazada, etapa por etapa, en la página de r
 
 Existe exactamente por este motivo: para que quien revisa no tenga que creerle a la aplicación sobre su propio estado.
 
-*Evidencia: [Abrir el verificador](./verify.html) · [Equivalente por línea de comandos](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs)*
+*Evidencia: [Abrir el verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Equivalente por línea de comandos](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs)*
 
 ### 49. ¿Qué verifica exactamente el verificador independiente?
 
@@ -464,7 +464,7 @@ Existe exactamente por este motivo: para que quien revisa no tenga que creerle a
 
 Lo que _no_ establece: nada sobre un edificio físico, ni el historial completo de transiciones. Además depende del proveedor que vos indiques para su vista del ledger.
 
-*Evidencia: [Abrir el verificador](./verify.html)*
+*Evidencia: [Abrir el verificador](https://rift-beta-lac.vercel.app/es/verify.html)*
 
 ### 50. ¿Se demostró la firma multiparte con participantes independientes?
 
@@ -492,11 +492,11 @@ Ahora la demo muestra la fase realmente observada: **Enviada** cuando la wallet 
 
 ### 53. ¿Qué componentes cubren los tests automatizados?
 
-**30/30 checks on-chain de Aiken y 13/13 tests off-chain offline, en local.**
+**31/31 checks on-chain de Aiken y 13/13 tests off-chain offline, en local, al 2026-12-13.**
 
 On-chain cubre la máquina de estados del activo y el consumidor escrow: límites de plazo, caminos de éxito y de fallo de cada redeemer, dos rechazos de drenaje de lovelace y el rechazo de evidencia vacía. Off-chain son cinco tests de contrato más ocho del planificador de disponibilidad. Un test de ciclo de vida sobre devnet Yaci cubre registrar, liberar estando activo, rechazar bajo revisión, confirmar, esperar, finalizar y rechazar estando impaired.
 
-CI compila y testea los dos componentes de contrato y compila el frontend.
+CI compila y testea los dos componentes de contrato y compila el frontend. Los conteos crecen con la suite, así que cada uno se cita con la fecha o la revisión en que se tomó, no como una cifra permanente.
 
 *Evidencia: [Tests](https://github.com/annatchijova/rift/blob/master/docs/TECHNICAL.md#7-testing) · [Workflow de CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml)*
 
@@ -606,7 +606,7 @@ Los NFT de los activos, sus datums y el historial completo de transacciones vive
 
 Lo que se detiene: las determinaciones nuevas, porque no habría quién coordine attestadores; los registros nuevos; y la capa de servicio de la que realmente trata el modelo de negocio. El protocolo es Apache-2.0, así que otro podría retomarlo.
 
-*Evidencia: [Verificador independiente](./verify.html) · [Equivalente por línea de comandos](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs) · [Apache-2.0](https://github.com/annatchijova/rift/blob/master/LICENSE)*
+*Evidencia: [Verificador independiente](https://rift-beta-lac.vercel.app/es/verify.html) · [Equivalente por línea de comandos](https://github.com/annatchijova/rift/blob/master/scripts/verify-preprod.mjs) · [Apache-2.0](https://github.com/annatchijova/rift/blob/master/LICENSE)*
 
 ---
 

@@ -13,7 +13,7 @@ runbook](DEMO_EVIDENCE_RUNBOOK.md) when producing a fresh instance.
 | Network | Cardano preprod |
 | On-chain language | Aiken v1.1.24, Plutus V3 |
 | Current repository reference | `master` at the time this file was written |
-| Current verification | 30/30 Aiken checks; 13/13 offline off-chain tests |
+| Current verification | 31/31 Aiken checks; 13/13 offline off-chain tests, run 2026-12-13 |
 | Independent verifier | [`scripts/verify-preprod.mjs`](../scripts/verify-preprod.mjs) |
 
 ## Recommended demo instance
