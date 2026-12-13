@@ -2,7 +2,7 @@
 
 <p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="RIFT logo"></p>
 
-**English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md)
+**English** | [Español](README.es.md) | [Technical README](docs/TECHNICAL.md) | [Technical README en español](docs/TECHNICAL.es.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
@@ -266,6 +266,12 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
   estate), and the corrections are in the business model, not hidden.
 - [`docs/TECHNICAL.md`](docs/TECHNICAL.md): architecture, contract design,
   transaction flow, tests, configuration.
+- [`docs/TECHNICAL.es.md`](docs/TECHNICAL.es.md): the same technical overview
+  in Spanish.
+- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md): 64 adversarial
+  judge questions and evidence-bounded answers.
+- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): the same
+  adversarial FAQ in Spanish.
 - [`spec/rift.md`](spec/rift.md): the formal specification: actors, datum,
   redeemers, invariants, limitations.
 - [`docs/TOOLS.md`](docs/TOOLS.md): what AI tooling may and may never do in

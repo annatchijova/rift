@@ -2,7 +2,7 @@
 
 <p align="center"><img src="visual/Logotipo%20RIFT%20con%20corte%20dorado.png" width="280" alt="Logo de RIFT"></p>
 
-[English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md)
+[English](README.md) | **Español** | [Técnico (inglés)](docs/TECHNICAL.md) | [Técnico (español)](docs/TECHNICAL.es.md)
 
 [![CI](https://github.com/annatchijova/rift/actions/workflows/ci.yml/badge.svg)](https://github.com/annatchijova/rift/actions/workflows/ci.yml)
 
@@ -23,7 +23,7 @@ está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
 
-[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html)
+[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html) · [FAQ adversarial](docs/FAQ_ADVERSARIALES_ES.md)
 
 El sitio está en inglés y en español: la versión en español vive bajo `/es/` y cada página enlaza su contrapartida desde la navegación.
 
@@ -278,8 +278,14 @@ BLOCKFROST_PROJECT_ID=<tu clave preprod o URL de Demeter> node scripts/verify-pr
   hipótesis necesitaron corrección (la cifra de US$4T de tokenización citada
   seguido es sobre todo deuda, no inmuebles on-chain), y esas correcciones
   están en el modelo de negocio, no escondidas.
-- [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): arquitectura, diseño
-  del contrato, flujo de transacciones, tests, configuración.
+- [`docs/TECHNICAL.es.md`](docs/TECHNICAL.es.md): arquitectura, diseño del
+  contrato, flujo de transacciones, tests y configuración en español.
+- [`docs/TECHNICAL.md`](docs/TECHNICAL.md) (en inglés): la versión técnica
+  completa en inglés.
+- [`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md): 64 preguntas
+  adversariales del jurado y respuestas acotadas por la evidencia.
+- [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md) (en inglés): la
+  versión inglesa de las mismas preguntas.
 - [`spec/rift.md`](spec/rift.md) (en inglés): la especificación formal:
   actores, datum, redeemers, invariantes, limitaciones.
 - [`docs/TOOLS.md`](docs/TOOLS.md) (en inglés): qué puede y qué nunca puede

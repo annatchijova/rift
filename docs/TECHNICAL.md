@@ -103,6 +103,7 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   ├── MODELO_DE_NEGOCIO.md
 │   ├── RED_TEAM_ROUNDS.md
 │   ├── TECHNICAL.md
+│   ├── TECHNICAL.es.md
 │   └── TOOLS.md
 ├── frontend
 │   ├── public
@@ -208,8 +209,9 @@ Four content pages in two languages plus one redirect, one Vite multi-entry buil
 - **`app.html`** -- the product demo (originally the project's only page;
   moved here when the landing page was added). Needs a Lace wallet and a
   provider key, same as before.
-- **`faq.html`** -- the 63 questions from [`docs/FAQ.md`](FAQ.md) plus a
-  closing one, answered from this repository's own documents, with local
+- **`faq.html`** -- the 64 adversarial judge questions from
+  [`docs/FAQ_ADVERSARIALES.md`](FAQ_ADVERSARIALES.md), answered from this
+  repository's own documents, with local
   search, per-question deep links and an expand-all control
   (`frontend/src/faq.ts`, ~1.6 KB). The questions and answers are plain
   markup; the script is progressive enhancement only. Opens without
