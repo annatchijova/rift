@@ -22,6 +22,9 @@ provider key.
   Cardanoscan links, including the full `Active → UnderReview → Impaired`
   cycle and the credit-gate escrow accepting a release while `Active` and
   rejecting one while `Impaired`.
+- The [deployment evidence manifest](DEPLOYMENT_MANIFEST.md) identifies the
+  recommended demo instance, its policy and script identifiers, confirmed
+  transaction history and the historical build-drift boundary.
 - A second, independent implementation of state verification
   ([`scripts/verify-preprod.mjs`](../scripts/verify-preprod.mjs), also
   live in the browser at `/verify.html`) decodes the on-chain CBOR by

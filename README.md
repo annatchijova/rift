@@ -255,6 +255,8 @@ BLOCKFROST_PROJECT_ID=<your preprod key or Demeter URL> node scripts/verify-prep
 Two live instances. Full transaction history, the real-world-UTxO
 cross-checks and the honest write-up of what went wrong along the way are in
 [`spec/rift.md` §8.3-8.5](spec/rift.md#8-known-limitations-and-open-findings).
+The normalized evidence index is in the
+[deployment manifest](docs/DEPLOYMENT_MANIFEST.md).
 
 **`RIFT-HOUSE-001`** (1-hour challenge window) — reached `UnderReview`
 (confirmed) and is left there; see §8.5 for why finishing it needs the
