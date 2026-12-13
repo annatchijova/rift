@@ -34,6 +34,8 @@ The name stands for **Real-world Integrity & Financial Transitions**.
 
 ## Business model
 
+> ## [Read the business model research PDF →](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+
 > ## [Read the business model →](docs/BUSINESS_MODEL.md)
 >
 > **RIFT is infrastructure for managing risk on tokenized real-world assets.**

@@ -38,6 +38,8 @@ El nombre completo es **Real-world Integrity & Financial Transitions**.
 
 ## Modelo de negocio
 
+> ## [Leé la investigación del modelo de negocio en PDF →](https://rift-beta-lac.vercel.app/docs/rift-business-model-research.pdf)
+
 > ## [Leé el modelo de negocio →](docs/MODELO_DE_NEGOCIO.md)
 >
 > **RIFT es infraestructura de gestión de riesgo para activos del mundo real
