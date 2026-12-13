@@ -397,8 +397,7 @@ confirmations) is real preprod data, already public on-chain.
 ## Team and credits
 
 Anna Tchijova (solo entry), with assistance from LLMs (Claude, Codex, Junie,
-ChatGPT, Gemini, and Kimi) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
-for which did what. See also [`AUTHORS.md`](AUTHORS.md) for authorship,
+ChatGPT, Gemini, and Kimi). See [`AUTHORS.md`](AUTHORS.md) for authorship,
 AI-assistance transparency and the development methodology, or
 [`AUTHORS.es.md`](AUTHORS.es.md) for the Spanish version. The separately
 attributed [Codex red-team contribution](docs/RED_TEAM_CODEX.md) and

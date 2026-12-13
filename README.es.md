@@ -415,9 +415,8 @@ confirmaciones de Lace) es dato real de preprod, ya público on-chain.
 ## Equipo y créditos
 
 Anna Tchijova (participación individual), con asistencia de LLMs (Claude,
-Codex, Junie, ChatGPT, Gemini y Kimi) — ver
-[`docs/AI_ASSISTANCE.es.md`](docs/AI_ASSISTANCE.es.md) para qué hizo cada
-una. Ver también [`AUTHORS.es.md`](AUTHORS.es.md) para la autoría, la
+Codex, Junie, ChatGPT, Gemini y Kimi). Ver [`AUTHORS.es.md`](AUTHORS.es.md)
+para la autoría, la
 transparencia sobre la asistencia de IA y la metodología de desarrollo, o
 [`AUTHORS.md`](AUTHORS.md) para la versión en inglés. También están disponibles
 la [contribución de red teaming de Codex](docs/RED_TEAM_CODEX.md) y la

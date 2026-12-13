@@ -100,8 +100,6 @@ Everything actually tracked by git (`git ls-tree -r HEAD`), no
 │   ├── README.md
 │   └── integration.test.mjs
 ├── docs
-│   ├── AI_ASSISTANCE.es.md
-│   ├── AI_ASSISTANCE.md
 │   ├── BUSINESS_MODEL.md
 │   ├── JUDGE.md
 │   ├── MODELO_DE_NEGOCIO.md
