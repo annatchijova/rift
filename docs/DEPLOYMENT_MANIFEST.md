@@ -3,7 +3,8 @@
 **Purpose:** provide one index for the preprod instances used by the demo and
 make the reproducibility boundary explicit. This document records observed
 chain evidence; it does not claim that either historical instance was deployed
-from the current `HEAD`.
+from the current `HEAD`. Use the [preprod demo evidence
+runbook](DEMO_EVIDENCE_RUNBOOK.md) when producing a fresh instance.
 
 ## Environment
 
