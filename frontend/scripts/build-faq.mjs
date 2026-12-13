@@ -170,6 +170,7 @@ ${s.questions.map((q) => entryHtml(q, ui, data.priority)).join("\n")}
       <div class="container">
         <a class="brand" href="./index.html">
           <img src="/logo-on-navy.png" alt="RIFT" class="brand-logo" width="2103" height="679" />
+          <span class="brand-subtitle">Real-world Integrity &amp; Financial Transitions</span>
         </a>
         <nav class="site-nav" aria-label="${ui.navLabel}">
           <ul>

@@ -208,7 +208,9 @@ code,
 
 .brand {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
+  gap: 0.18rem;
   padding: 0.3rem 0;
   text-decoration: none;
 }
@@ -219,6 +221,17 @@ code,
   display: block;
   height: 30px;
   width: auto;
+}
+
+.brand-subtitle {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .site-nav ul {
