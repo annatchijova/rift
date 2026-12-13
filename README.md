@@ -96,6 +96,40 @@ stateDiagram-v2
 | How many must agree, and how long can it be disputed? | Rules fixed in the contract |
 | Once it's settled, what is no longer allowed? | The Cardano validator, deterministically |
 
+## Three layers, not one feature
+
+| Layer | What it demonstrates | Status |
+|---|---|---|
+| **RIFT protocol** | A real-world asset's physical state can have deterministic financial consequences on-chain | Implemented: on-chain state machine, escrow, live preprod demo |
+| **Independent verifier** | Nobody has to trust RIFT's own UI or SDK to check that state | Implemented: CLI (`scripts/verify-preprod.mjs`) and `/verify.html`, zero shared code with the app |
+| **Attester availability** | Qualified professionals are actually reachable to produce a determination, even under load | In development: deterministic off-chain prototype |
+
+RIFT verifies the asset state. The availability service helps ensure that
+qualified professionals are actually there to update it.
+
+**The question the availability layer answers:** quorum authorization
+solves *who may* confirm a determination; it says nothing about what
+happens when a flood hits 300 properties in one region at once and every
+primary attester is already busy. [`spec/attester-availability.md`](spec/attester-availability.md)
+designs a regional dispatch layer around that: primary and relief
+professionals hold staffed shifts, incidents get offered with an
+acknowledgment deadline, unanswered offers escalate to relief, and standby
+pay (for holding capacity) is tracked separately from intervention pay (for
+completed work) -- so compensation never depends on whether the eventual
+determination says `Impaired` or `Active`.
+
+```
+Incident → Primary assigned → SLA at risk → Relief / overflow → Determination → RIFT state transition
+```
+
+The first deterministic planner for this exists at
+[`off-chain/src/attester-availability.ts`](off-chain/src/attester-availability.ts),
+covered by 8 unit tests (capacity, relief escalation, SLA boundaries,
+duplicate incidents, integer-cent payments). **What does not exist yet:**
+no on-chain scheduler, no payroll contract, no automated service-credit
+guarantee -- it is an off-chain prototype, not a live operational network of
+inspectors.
+
 ## What this entry shows, and what it doesn't
 
 - **Shown:** an operation accepted while the asset is `ACTIVE` is rejected

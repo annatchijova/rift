@@ -103,6 +103,42 @@ stateDiagram-v2
 | ¿Cuántos tienen que estar de acuerdo y cuánto tiempo se puede disputar? | Reglas fijadas en el contrato |
 | Una vez resuelto, ¿qué deja de estar permitido? | El validador de Cardano, de forma determinística |
 
+## Tres capas, no una sola feature
+
+| Capa | Qué demuestra | Estado |
+|---|---|---|
+| **Protocolo RIFT** | El estado físico de un activo puede tener consecuencias financieras determinísticas on-chain | Implementado: máquina de estados on-chain, escrow, demo en vivo en preprod |
+| **Verificador independiente** | Nadie tiene que confiar en la UI ni en el SDK propio de RIFT para comprobar ese estado | Implementado: CLI (`scripts/verify-preprod.mjs`) y `/verify.html`, sin código compartido con la app |
+| **Disponibilidad de attesters** | Que haya profesionales calificados realmente disponibles para emitir una determinación, incluso bajo carga | En desarrollo: prototipo off-chain determinístico |
+
+RIFT verifica el estado del activo. El servicio de disponibilidad ayuda a
+asegurar que haya profesionales calificados disponibles para actualizarlo.
+
+**La pregunta que responde la capa de disponibilidad:** la autorización por
+quorum resuelve *quién puede* confirmar una determinación; no dice nada
+sobre qué pasa cuando una inundación afecta a 300 propiedades en una misma
+región a la vez y todos los attestadores primarios ya están ocupados.
+[`spec/attester-availability.md`](spec/attester-availability.md) (en
+inglés) diseña una capa de despacho regional para eso: profesionales
+primarios y de relevo sostienen turnos con capacidad reservada, los
+incidentes se ofrecen con un plazo de confirmación, las ofertas sin
+respuesta escalan a relevo, y el pago por disponibilidad (sostener
+capacidad) se registra aparte del pago por intervención (trabajo
+completado) -- así la compensación nunca depende de si la determinación
+final dice `Impaired` o `Active`.
+
+```
+Incidente → Se asigna primario → Riesgo de incumplir el SLA → Relevo / desborde → Determinación → Transición de estado en RIFT
+```
+
+El primer planificador determinístico para esto ya existe en
+[`off-chain/src/attester-availability.ts`](off-chain/src/attester-availability.ts),
+cubierto por 8 tests unitarios (capacidad, escalado a relevo, límites de
+SLA, incidentes duplicados, pagos en centavos enteros). **Lo que todavía no
+existe:** ni scheduler on-chain, ni contrato de pago de haberes, ni garantía
+automática de servicio -- es un prototipo off-chain, no una red operativa
+en vivo de inspectores.
+
 ## Qué muestra esta entrega y qué no
 
 - **Se muestra:** una operación aceptada mientras el activo está `ACTIVE` se
