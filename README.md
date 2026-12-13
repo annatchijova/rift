@@ -227,6 +227,11 @@ page — a bare Blockfrost project id, or a full Demeter Blockfrost-port URL
 Blockfrost stopped accepting new accounts and closes its preprod API on
 2026-12-30). No key is ever hardcoded or stored in the repo.
 
+The frontend ships [`frontend/.env.example`](frontend/.env.example) as an
+optional template. Copy it to the gitignored `frontend/.env.local` and set
+`VITE_BLOCKFROST_PROJECT_ID` if you want the page to pre-fill the provider
+field; the page also accepts the key interactively.
+
 Lace's own confirmation popup sometimes opens in a separate Chrome window
 instead of a floating popup over the page -- if it seems to vanish after
 clicking an action button, check for another browser window before retrying.

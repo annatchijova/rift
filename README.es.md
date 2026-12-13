@@ -238,6 +238,11 @@ portada no necesita ninguna de las dos.
 un project id de Blockfrost para preprod en la misma página; no hay
 ninguna clave guardada en el repo.
 
+El frontend incluye [`frontend/.env.example`](frontend/.env.example) como
+plantilla opcional. Copiala a `frontend/.env.local` —que está ignorado por
+git— y completá `VITE_BLOCKFROST_PROJECT_ID` si querés precargar el campo del
+provider; también podés ingresar la clave directamente en la página.
+
 El popup de confirmación de Lace a veces abre en una ventana de Chrome
 separada en lugar de flotar sobre la página -- si parece desaparecer después
 de tocar un botón de acción, fijate si hay otra ventana del navegador antes
