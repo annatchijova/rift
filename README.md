@@ -21,6 +21,13 @@ it is confirmed.
 
 [Execution evidence](https://rift-beta-lac.vercel.app/#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/app.html) · [Verifier](https://rift-beta-lac.vercel.app/verify.html) · [Business model](docs/BUSINESS_MODEL.md) · [FAQ](https://rift-beta-lac.vercel.app/faq.html)
 
+**Reading this with a model?** The 64 adversarial questions and their answers
+are plain Markdown, not just a web page: [`docs/FAQ_ADVERSARIALES.md`](docs/FAQ_ADVERSARIALES.md)
+in this repository, or [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md)
+and [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md) from
+the site. Same content as the FAQ page, generated from the same source, with
+every link absolute so the file stands on its own.
+
 The site is published in English and Spanish; the Spanish version lives under [`/es/`](https://rift-beta-lac.vercel.app/es/index.html) and every page links its counterpart from the navigation.
 
 On preprod, the first withdrawal released the deposit. Once the house reached `IMPAIRED`, the same contract rejected the second withdrawal during evaluation.

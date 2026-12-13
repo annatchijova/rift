@@ -23,7 +23,15 @@ está `ACTIVE` antes de operar, y el validador bloquea la operación en el
 momento en que el reclamo de un attestador pone el activo en revisión --
 no recién cuando queda confirmado.
 
-[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html) · [FAQ adversarial](docs/FAQ_ADVERSARIALES_ES.md)
+[Evidencia de ejecución](https://rift-beta-lac.vercel.app/es/index.html#execution-evidence) · [Demo](https://rift-beta-lac.vercel.app/es/app.html) · [Verificador](https://rift-beta-lac.vercel.app/es/verify.html) · [Modelo de negocio](docs/MODELO_DE_NEGOCIO.md) · [FAQ](https://rift-beta-lac.vercel.app/es/faq.html)
+
+**¿Lo estás leyendo con un modelo?** Las 64 preguntas adversariales y sus
+respuestas están en Markdown plano, no solo como página web:
+[`docs/FAQ_ADVERSARIALES_ES.md`](docs/FAQ_ADVERSARIALES_ES.md) en este
+repositorio, o [`/docs/faq.es.md`](https://rift-beta-lac.vercel.app/docs/faq.es.md)
+y [`/docs/faq.en.md`](https://rift-beta-lac.vercel.app/docs/faq.en.md) desde el
+sitio. Es el mismo contenido que la página de FAQ, generado desde la misma
+fuente, con todos los enlaces absolutos para que el archivo se sostenga solo. · [FAQ adversarial](docs/FAQ_ADVERSARIALES_ES.md)
 
 El sitio está en inglés y en español: la versión en español vive bajo `/es/` y cada página enlaza su contrapartida desde la navegación.
 

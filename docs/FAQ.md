@@ -1,4 +1,22 @@
-# RIFT — Frequently Asked Questions
+# RIFT — Frequently Asked Questions (question list only)
+
+> **Looking for the answers? They are not in this file.**
+>
+> This is the original question set: the list that was drawn up first, with
+> no answers. It is kept for provenance — it shows which questions the
+> project set out to answer before it had answered them.
+>
+> The answered version, all 64 with evidence links:
+>
+> | | |
+> |---|---|
+> | English, Markdown | [`FAQ_ADVERSARIALES.md`](FAQ_ADVERSARIALES.md) · [hosted](https://rift-beta-lac.vercel.app/docs/faq.en.md) |
+> | Spanish, Markdown | [`FAQ_ADVERSARIALES_ES.md`](FAQ_ADVERSARIALES_ES.md) · [hosted](https://rift-beta-lac.vercel.app/docs/faq.es.md) |
+> | As a page | [English](https://rift-beta-lac.vercel.app/faq.html) · [Spanish](https://rift-beta-lac.vercel.app/es/faq.html) |
+>
+> All four are generated from `frontend/content/faq.{en,es}.json` by
+> `frontend/scripts/build-faq.mjs`, so they cannot disagree with each other.
+
 
 ## 1. Why Cardano?
 
