@@ -123,6 +123,8 @@ frente a la coordinación manual son el siguiente paso de validación comercial.
 
 El estado es público. Una plataforma inmobiliaria podría pagar por coordinar inspecciones, recibir alertas y mantener su integración. A modo ilustrativo, 1.000 activos a USD 2 por mes generarían USD 24.000 brutos por año. El precio, los costos y la demanda quedan por validar.
 
+RIFT no se limita a los inmuebles. La misma capa de estado y consecuencias puede servir para granos tokenizados, infraestructura, equipos y otros activos físicos cuya condición afecte la elegibilidad financiera. La agricultura es un camino de expansión especialmente fértil: los incidentes pueden afectar muchos activos a la vez y generar una demanda urgente de inspectores regionales calificados. Ver [casos de uso y caminos de expansión](docs/CASOS_DE_USO.md).
+
 ## La idea en 30 segundos
 
 Una casa se registra en Cardano como un token único que tiene un estado.

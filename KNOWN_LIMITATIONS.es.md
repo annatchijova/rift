@@ -42,3 +42,22 @@ Los hallazgos resueltos también están registrados: R2-1 corrigió la preservac
 - Un depósito bloqueado en estado terminal requiere una resolución económica específica del protocolo: recuperación, liquidación, indemnización o asignación contractual. Esa resolución está fuera de la demo actual de escrow.
 
 Estos gaps definen el trabajo de validación siguiente. No niegan la capacidad demostrada; delimitan lo que debe probarse antes de un despliegue productivo.
+
+## Caminos de resolución propuestos
+
+Lo que sigue son caminos técnicos y comerciales para abordar el alcance actual. No son afirmaciones de funcionalidades ya implementadas.
+
+| Límite actual | Camino de resolución propuesto | Evidencia que todavía falta |
+|---|---|---|
+| No existe integración productiva con lending o colateral | Ejecutar un piloto con una plataforma de tokenización y un prestamista; publicar un contrato adaptador y una traza completa de integración | Contraparte real, adaptador desplegado y pruebas de fallos y migración |
+| La demo usa una wallet y `threshold = 1` | Coordinar firmantes con wallets independientes, configurar roles disjuntos y publicar un ciclo multiparticipante | Varias wallets, evidencia de quorum y una impugnación reproducida independientemente |
+| Attester Availability no es una red operativa | Convertir el planificador determinista en un servicio regional administrado con reservas, plazos SLA, suplencias y remuneración independiente del resultado | Profesionales incorporados, registros de despacho, métricas de respuesta y pruebas de precio |
+| `IMPAIRED` es terminal y los fondos del escrow necesitan resolución | Agregar estados de recuperación, liquidación, indemnización o acuerdo contractual específicos del dominio en el protocolo consumidor, sin sugerir que RIFT resuelve solo la economía | Nueva máquina de estados, revisión legal, redespliegue y evidencia end to end de la liquidación |
+| Las referencias de evidencia son opacas | Definir un sobre de evidencia con hashes de contenido, timestamps, credenciales del emisor y controles independientes del consumidor | Esquema interoperable, pruebas de manipulación y un verificador independiente |
+| No están implementados un registro compartido, la migración ni el retiro de scripts | Incorporar un registro o factory versionado con políticas explícitas de corte y migración de consumidores | Nuevo diseño de validador, ensayo de migración y evidencia entre versiones |
+| La agricultura es una hipótesis de expansión | Ejecutar un piloto con una cooperativa, aseguradora o plataforma de financiación agrícola sobre granos tokenizados u otro lote identificable | Entrevistas, datos de capacidad regional, simulación de incidentes y resultados de disposición a pagar |
+| No hay ahorros medidos frente a la coordinación manual | Establecer una línea de base de mails, planillas y dashboards privados, y medir luego el tiempo hasta la determinación y hasta la consecuencia financiera | Pruebas operativas repetidas y métricas aprobadas por clientes |
+
+Los proyectos anteriores pueden reducir el riesgo de implementación sin presentarse como funcionalidades de RIFT. MUSTER demuestra patrones deterministas de reserva de capacidad profesional; PROOF, VÉRTICE y VELO aportan experiencia relacionada en verificación independiente. Son repositorios separados. Sus módulos relevantes tendrían que adaptarse, integrarse y probarse nuevamente contra los contratos y el modelo de evidencia propios de RIFT.
+
+Para los ejemplos de expansión entre sectores, ver [casos de uso y caminos de expansión de RIFT](docs/CASOS_DE_USO.md).

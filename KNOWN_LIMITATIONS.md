@@ -42,3 +42,22 @@ Resolved findings are also recorded rather than silently omitted: R2-1 fixed ful
 - A terminal blocked deposit requires a protocol-specific economic resolution such as recovery, liquidation, indemnity or contractual allocation. That resolution is outside the current escrow demo.
 
 These gaps define the next validation work. They do not negate the demonstrated capability; they define what must be proven before a production deployment.
+
+## Proposed resolution paths
+
+The following are engineering and commercial paths for addressing the current boundary. They are not claims that the work is already implemented.
+
+| Current boundary | Proposed resolution path | Evidence still required |
+|---|---|---|
+| No production lending or collateral integration | Pilot with one tokenization platform and one lender; publish an adapter contract and a complete integration trace | Real counterparty, deployed adapter, failure and migration tests |
+| One wallet and `threshold = 1` in the demo | Coordinate independent wallet signers, configure disjoint roles and publish a multi-party lifecycle | Multiple wallets, quorum evidence and an independently reproduced challenge |
+| Attester Availability is not an operating network | Turn the deterministic planner into a managed regional capacity service with reservations, SLA deadlines, relief assignments and finding-independent compensation | Onboarded professionals, dispatch records, response-time metrics and pricing tests |
+| `IMPAIRED` is terminal and escrow funds need resolution | Add domain-specific recovery, liquidation, indemnity or contractual settlement states in the consuming protocol rather than implying that RIFT alone resolves the economics | New state machine, legal review, redeployment and end-to-end settlement evidence |
+| Evidence references are opaque | Define an evidence envelope with content hashes, timestamps, issuer credentials and independent consumer checks | Interoperable schema, tamper tests and an independent verifier implementation |
+| Shared registry, migration and script retirement are not implemented | Introduce a versioned registry or factory with explicit consumer cutover and migration policies | New validator design, migration rehearsal and evidence across versions |
+| Agriculture is an expansion hypothesis | Run a pilot with a cooperative, insurer or agricultural finance platform around tokenized grain or another identifiable lot | Interviews, regional capacity data, incident simulation and willingness-to-pay results |
+| No measured savings against manual coordination | Baseline email, spreadsheet and private-dashboard workflows, then measure time-to-determination and time-to-financial-consequence | Repeated operational trials and customer-approved metrics |
+
+Prior projects can reduce implementation risk without being presented as RIFT functionality. MUSTER demonstrates deterministic professional-capacity reservation patterns; PROOF, VÉRTICE and VELO provide related independent-verification experience. Those systems are separate repositories. Their relevant modules would need to be adapted, integrated and retested against RIFT's own contracts and evidence model.
+
+For the cross-domain expansion examples, see [RIFT use cases and expansion paths](docs/USE_CASES.md).

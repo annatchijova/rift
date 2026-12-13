@@ -114,6 +114,8 @@ manual coordination are the next commercial validation step.
 
 The state is public. A real-estate platform could pay for inspection coordination, alerts and integration support. For illustration, 1,000 assets at USD 2 per month would generate USD 24,000 in gross annual revenue. Pricing, costs and demand still need validation.
 
+RIFT is not limited to real estate. The same state-and-consequence layer can support tokenized grain, infrastructure, equipment and other physical assets whose condition affects financial eligibility. Agriculture is a particularly fertile expansion path: incidents can affect many assets at once and create urgent demand for qualified regional inspectors. See [use cases and expansion paths](docs/USE_CASES.md).
+
 ## The idea in 30 seconds
 
 A house is registered on Cardano as a unique token with a state.
