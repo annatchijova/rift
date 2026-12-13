@@ -65,6 +65,8 @@ This feature was conceptually inspired by [MUSTER](https://github.com/annatchijo
 
 The RIFT-specific implementation, its design decisions and its development history should be evaluated through this repository's source code and commit history.
 
+The separately attributed red-team contributions are documented in [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md) and [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md). The consolidated findings and dispositions remain in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+
 ## Frontend development and testing
 
 The frontend underwent multiple iterations, from an initial functional interface to a refined bilingual institutional website.

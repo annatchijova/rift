@@ -65,6 +65,8 @@ Esta funcionalidad tuvo como antecedente conceptual [MUSTER](https://github.com/
 
 La implementación específica de RIFT, sus decisiones de diseño y su historial de desarrollo pueden evaluarse mediante el código fuente y el historial de commits del propio repositorio.
 
+Las contribuciones de red teaming atribuidas por separado están documentadas en [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md) y [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md). Los hallazgos y disposiciones consolidados siguen publicados en [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+
 ## Desarrollo y pruebas del frontend
 
 El frontend atravesó múltiples iteraciones, desde una interfaz funcional inicial hasta un sitio institucional bilingüe más elaborado.

@@ -318,7 +318,10 @@ Anna Tchijova (solo entry), with assistance from LLMs (Claude, Codex, Junie,
 ChatGPT, and Gemini) — see [`docs/AI_ASSISTANCE.md`](docs/AI_ASSISTANCE.md)
 for which did what. See also [`AUTHORS.md`](AUTHORS.md) for authorship,
 AI-assistance transparency and the development methodology, or
-[`AUTHORS.es.md`](AUTHORS.es.md) for the Spanish version.
+[`AUTHORS.es.md`](AUTHORS.es.md) for the Spanish version. The separately
+attributed [Codex red-team contribution](docs/RED_TEAM_CODEX.md) and
+[Claude Code red-team contribution](docs/RED_TEAM_CLAUDE_CODE.md) are also
+available.
 
 Built with [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) and the Smart Wallet/Multisig signature check from
