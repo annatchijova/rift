@@ -126,13 +126,19 @@
               <h3 id="stage-index-heading" class="subsection-heading">Stages</h3>
               <ol>
                 <li><a href="#stage-1"><span class="idx">01</span> Asset registration</a></li>
+                <li><a href="#stage-1b"><span class="idx">01b</span> Asset registration (captured live)</a></li>
                 <li><a href="#stage-2"><span class="idx">02</span> Financial operation accepted</a></li>
+                <li><a href="#stage-2b"><span class="idx">02b</span> Financial operation accepted (captured live)</a></li>
                 <li><a href="#stage-3"><span class="idx">03</span> Escrow deposit</a></li>
                 <li><a href="#stage-4"><span class="idx">04</span> Escrow release accepted</a></li>
                 <li><a href="#stage-5"><span class="idx">05</span> Attestation proposal</a></li>
+                <li><a href="#stage-5b"><span class="idx">05b</span> Attestation proposal (captured live)</a></li>
                 <li><a href="#stage-6"><span class="idx">06</span> Quorum confirmation</a></li>
+                <li><a href="#stage-6b"><span class="idx">06b</span> Quorum confirmation (captured live)</a></li>
                 <li><a href="#stage-7"><span class="idx">07</span> Finalization</a></li>
+                <li><a href="#stage-7b"><span class="idx">07b</span> Finalization (captured live)</a></li>
                 <li><a href="#stage-8"><span class="idx">08</span> Escrow release rejected</a></li>
+                <li><a href="#stage-8b"><span class="idx">08b</span> Financial operation rejected (captured live)</a></li>
                 <li><a href="#stage-9"><span class="idx">09</span> Independent verification</a></li>
               </ol>
             </nav>
@@ -152,12 +158,6 @@
                   resting <code>Active</code> state. The seed can be spent once, so the policy
                   can never mint a second token for this asset.
                 </p>
-                <!-- SCREENSHOT SLOT. To add a real capture: put the file in
-                     public/evidence/stage-1.png, replace the .shot-empty div with
-                     <img src="/evidence/stage-1.png" alt="..." width="" height="" />
-                     and keep the figcaption. If the capture predates the current
-                     interface, say so in the figcaption:
-                     "Captured during preprod execution. The interface has since been updated." -->
                 <figure class="shot">
                   <div class="shot-empty">
                     <strong>No interface capture recorded</strong>
@@ -175,6 +175,32 @@
                   <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#84-full-preprod-lifecycle-on-a-short-window-instance-2026-12-11">Recorded lifecycle, spec §8.4</a></li>
                   <li><a href="https://github.com/annatchijova/rift/blob/master/docs/DEPLOYMENT_MANIFEST.md">Deployment manifest</a></li>
                 </ul>
+              </details>
+
+              <!-- Stage 1b: RIFT-HOUSE-003, a third instance registered live
+                   on 2026-12-13 for this interface capture. -->
+              <details class="evidence-stage" id="stage-1b">
+                <summary><h3>01b &middot; Asset registration (RIFT-HOUSE-003, captured live)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-003</li>
+                  <li class="tag tag-active">State after: ACTIVE</li>
+                  <li class="tag">Confirmed on-chain</li>
+                </ul>
+                <p>
+                  A third instance, registered live on 2026-12-13 specifically to capture real
+                  interface screenshots on the current frontend -- the two stages above predate
+                  this build. Same validator, same one-shot seed-spend mint.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-1.jpg" alt="Product demo showing RIFT-HOUSE-003 registered, state ACTIVE, policy ID and script address confirmed on-chain" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/d784460dca782fe1e379d044baad26d16309a110054758cfab2e323d1b6686aa">d784460dca782fe1e379d044baad26d16309a110054758cfab2e323d1b6686aa</a></dd>
+                  <dt>Policy ID</dt>
+                  <dd>1f8bcdf2a60ca7f5a43292c20e64e2533116374826867bbb5416cbf2</dd>
+                </dl>
               </details>
 
               <!-- Stage 2 -->
@@ -209,6 +235,32 @@
                   <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#83-live-preprod-run-on-2026-12-11">Recorded run, spec §8.3</a></li>
                   <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#85-a-dev-server-build-drift-finding-on-the-main-instance">Why this instance was not driven to completion, spec §8.5</a></li>
                 </ul>
+              </details>
+
+              <!-- Stage 2b: RIFT-HOUSE-002, a second instance registered
+                   live on 2026-12-13 for this interface capture. -->
+              <details class="evidence-stage" id="stage-2b">
+                <summary><h3>02b &middot; Financial operation accepted (RIFT-HOUSE-002, captured live)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-002</li>
+                  <li class="tag tag-active">State: ACTIVE</li>
+                  <li class="tag">Confirmed on-chain</li>
+                </ul>
+                <p>
+                  A second instance, registered live on 2026-12-13 to capture real interface
+                  screenshots on the current frontend. Same gate: <code>RequestFinancialOperation</code>
+                  succeeds while <code>Active</code>, datum unchanged.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-2.jpg" alt="Product demo showing RIFT-HOUSE-002's financial operation accepted, state ACTIVE, confirmed on-chain" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/7ae8405a1b97382b7c736baf23edf458ca6f8cd70f5c187760553c3bd195eebc">7ae8405a1b97382b7c736baf23edf458ca6f8cd70f5c187760553c3bd195eebc</a></dd>
+                  <dt>Policy ID</dt>
+                  <dd>e587b69cc92fbfd48b4ec606f06f78852099e314ceac0b6d9046d7b5</dd>
+                </dl>
               </details>
 
               <!-- Stage 3 -->
@@ -306,6 +358,31 @@
                 </ul>
               </details>
 
+              <!-- Stage 5b: RIFT-HOUSE-002, captured live. -->
+              <details class="evidence-stage" id="stage-5b">
+                <summary><h3>05b &middot; Attestation proposal (RIFT-HOUSE-002, captured live)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-002</li>
+                  <li class="tag tag-review">State after: UNDER REVIEW (unconfirmed)</li>
+                  <li class="tag">Confirmed on-chain</li>
+                </ul>
+                <p>
+                  Same claim on the second instance registered live on 2026-12-13: evidence
+                  reference set, state moves to <code>UnderReview</code>, financial operation
+                  already refused.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-5.jpg" alt="Product demo showing RIFT-HOUSE-002's attestation proposal confirmed, state UnderReview, confirmed=false" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/c6f2b3c6007b6db0c928974d044be713ffc5eaf6412588ccf1e626934a01926e">c6f2b3c6007b6db0c928974d044be713ffc5eaf6412588ccf1e626934a01926e</a></dd>
+                  <dt>Evidence</dt>
+                  <dd><code>ipfs://rift-house-002-inspection-2026-12-13</code></dd>
+                </dl>
+              </details>
+
               <!-- Stage 6 -->
               <details class="evidence-stage" id="stage-6">
                 <summary><h3>06 &middot; Quorum confirmation</h3></summary>
@@ -343,6 +420,34 @@
                 </ul>
               </details>
 
+              <!-- Stage 6b: RIFT-HOUSE-002, captured live, 1-hour window
+                   (this instance was not reconfigured, so it ran the
+                   validator's baked default window -- unlike RIFT-HOUSE-003
+                   below, which used a 90-second window to finalize quickly). -->
+              <details class="evidence-stage" id="stage-6b">
+                <summary><h3>06b &middot; Quorum confirmation (RIFT-HOUSE-002, captured live, 1h window)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-002</li>
+                  <li class="tag tag-review">State: UNDER REVIEW (confirmed)</li>
+                  <li class="tag">Confirmed on-chain</li>
+                </ul>
+                <p>
+                  Confirmed live on 2026-12-13 with a full one-hour challenge window (the
+                  validator's baked default, not shortened for this capture) &mdash; the same
+                  single-wallet-as-whole-quorum limitation stated below applies here too.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-6.jpg" alt="Product demo showing RIFT-HOUSE-002's quorum confirm confirmed, state UnderReview, confirmed=true, one-hour challenge deadline" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/665036f8605424d1918bba96074836d772d7ced3085ee5a2e975c9fb258b00e7">665036f8605424d1918bba96074836d772d7ced3085ee5a2e975c9fb258b00e7</a></dd>
+                  <dt>Challenge window</dt>
+                  <dd>1 hour</dd>
+                </dl>
+              </details>
+
               <!-- Stage 7 -->
               <details class="evidence-stage" id="stage-7">
                 <summary><h3>07 &middot; Finalization</h3></summary>
@@ -373,6 +478,30 @@
                 <ul class="evidence-links">
                   <li><a href="https://github.com/annatchijova/rift/blob/master/spec/rift.md#8-known-limitations-and-open-findings">Known limitations and open findings</a></li>
                 </ul>
+              </details>
+
+              <!-- Stage 7b: RIFT-HOUSE-003, captured live, 90-second window. -->
+              <details class="evidence-stage" id="stage-7b">
+                <summary><h3>07b &middot; Finalization (RIFT-HOUSE-003, captured live)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-003</li>
+                  <li class="tag tag-impaired">State after: IMPAIRED</li>
+                  <li class="tag">Confirmed on-chain</li>
+                </ul>
+                <p>
+                  Finalized live on 2026-12-13 with a 90-second challenge window, specifically to
+                  reach <code>Impaired</code> quickly for this capture.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-7.jpg" alt="Product demo showing RIFT-HOUSE-003 finalized, state IMPAIRED, withdrawals blocked" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd><a href="https://preprod.cardanoscan.io/transaction/cceaeb60db25d583aa47c78fef230b443cd94653590c1873c4fe3a05d2a3fabd">cceaeb60db25d583aa47c78fef230b443cd94653590c1873c4fe3a05d2a3fabd</a></dd>
+                  <dt>Note</dt>
+                  <dd>IMPAIRED is terminal in this version (open finding F5).</dd>
+                </dl>
               </details>
 
               <!-- Stage 8 -->
@@ -417,6 +546,32 @@
                 </ul>
               </details>
 
+              <!-- Stage 8b: a different rejection -- the asset's own
+                   RequestFinancialOperation gate, not the separate escrow
+                   consumer's release check above. RIFT-HOUSE-003, captured live. -->
+              <details class="evidence-stage" id="stage-8b">
+                <summary><h3>08b &middot; Financial operation rejected (RIFT-HOUSE-003, captured live)</h3></summary>
+                <ul class="stage-meta">
+                  <li class="tag">RIFT-HOUSE-003</li>
+                  <li class="tag tag-impaired">State: IMPAIRED</li>
+                  <li class="tag">No transaction hash</li>
+                </ul>
+                <p>
+                  A different gate from the one above: the asset's own <code>RequestFinancialOperation</code>
+                  redeemer, not the separate escrow consumer's release check. Attempted live against
+                  <code>RIFT-HOUSE-003</code> once it was <code>Impaired</code>, and refused the same way
+                  &mdash; evaluation failure, empty <code>ScriptFailures</code>, no transaction hash.
+                </p>
+                <figure class="shot">
+                  <img src="/evidence/stage-8.jpg" alt="Product demo showing RIFT-HOUSE-003's financial operation rejected while IMPAIRED, script evaluation failed, no transaction hash" width="1395" height="777" />
+                  <figcaption>Captured 2026-12-13 on the current frontend.</figcaption>
+                </figure>
+                <dl class="kv">
+                  <dt>Transaction</dt>
+                  <dd>None. Rejected during script evaluation, never included in a block.</dd>
+                </dl>
+              </details>
+
               <!-- Stage 9 -->
               <details class="evidence-stage" id="stage-9">
                 <summary><h3>09 &middot; Independent verification</h3></summary>
@@ -437,11 +592,8 @@
                   building: a recorded state is an authorized determination, not an inspection.
                 </p>
                 <figure class="shot">
-                  <div class="shot-empty">
-                    <strong>No interface capture recorded</strong>
-                    <span>Run the verifier yourself instead; it reads live chain state.</span>
-                  </div>
-                  <figcaption>Interface capture pending.</figcaption>
+                  <img src="/evidence/stage-9.jpg" alt="Independent verifier reading RIFT-HOUSE-003's live state directly from Cardano preprod: IMPAIRED, financial operation rejected, with the finalize transaction's valid_contract=true lookup" width="1568" height="705" />
+                  <figcaption>Captured 2026-12-13: the independent verifier reading RIFT-HOUSE-003 live, immediately after the <a href="#stage-7b">finalization capture above</a> -- its own CBOR decoder, no code shared with the product demo.</figcaption>
                 </figure>
                 <ul class="evidence-links">
                   <li><a href="./verify.html">Open the independent verifier</a></li>
@@ -455,7 +607,7 @@
           <div class="table-wrap">
             <table>
               <caption>
-                Two instances on Cardano preprod. Identify an asset by policy ID as well as by
+                Four instances on Cardano preprod. Identify an asset by policy ID as well as by
                 its logical identifier: a script change produces a new policy and does not
                 retire the old one (open finding R2-6).
               </caption>
@@ -479,6 +631,18 @@
                   <td>1 hour</td>
                   <td>UNDER REVIEW, claim confirmed</td>
                   <td class="mono">addr_test1wp50qtknllvfylue79a52vngxnycv288t2v42a7xdxlflasfnhamr</td>
+                </tr>
+                <tr>
+                  <th scope="row">RIFT-HOUSE-002</th>
+                  <td>1 hour</td>
+                  <td>UNDER REVIEW, claim confirmed &mdash; registered live on 2026-12-13 for this capture</td>
+                  <td class="mono">addr_test1wrjc0d5ueyhml4ytfmrqdur00zzjpx0rzn82czmdjprd0dgpnysul</td>
+                </tr>
+                <tr>
+                  <th scope="row">RIFT-HOUSE-003</th>
+                  <td>90 seconds</td>
+                  <td>IMPAIRED &mdash; registered live on 2026-12-13, full cycle driven to completion and independently re-verified</td>
+                  <td class="mono">addr_test1wq0chn0j5cx20adyx2fvyrnyuffnz93hfqngv7am2stvhusswkyy2</td>
                 </tr>
               </tbody>
             </table>
