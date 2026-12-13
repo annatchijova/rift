@@ -23,6 +23,7 @@ I was responsible for directing the project, defining its scope, introducing rea
 | **ChatGPT** | Technical education, conceptual exploration, collaborative development of the original idea, architectural discussions and critical evaluation of proposed improvements. |
 | **ChatGPT Work** | Visual identity, logo design, presentation slides and 64 adversarial questions challenging the project's technical, operational and commercial assumptions. |
 | **Gemini** | Additional project evaluation, useful suggestions and alternative perspectives. |
+| **Junie** | New ideas, project evaluation and guidance for directing the frontend toward a sober, institutional and evidence-first presentation. |
 | **Claude** | Business model research, real-world precedents, source-backed market analysis, evaluation of commercial assumptions and Spanish frontend localization. |
 | **Claude Code** | Substantial code implementation, frontend development, iterative improvements, testing and documentation under my supervision. |
 | **Codex** | Substantial code implementation, technical review, testing, documentation and Spanish translation of repository documents under my supervision. |
@@ -65,7 +66,7 @@ This feature was conceptually inspired by [MUSTER](https://github.com/annatchijo
 
 The RIFT-specific implementation, its design decisions and its development history should be evaluated through this repository's source code and commit history.
 
-The separately attributed red-team contributions are documented in [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md) and [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md). The consolidated findings and dispositions remain in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+The separately attributed contributions are documented in [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md) and [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md). The consolidated findings and dispositions remain in [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
 
 ## Frontend development and testing
 

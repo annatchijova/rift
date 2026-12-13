@@ -23,6 +23,7 @@ Fui responsable de dirigir el proyecto, definir su alcance, introducir escenario
 | **ChatGPT** | Formación técnica, exploración conceptual, desarrollo colaborativo de la idea original, discusiones arquitectónicas y evaluación crítica de posibles mejoras. |
 | **ChatGPT Work** | Identidad visual, diseño del logo, diapositivas de presentación y elaboración de 64 preguntas adversariales que cuestionan los supuestos técnicos, operativos y comerciales del proyecto. |
 | **Gemini** | Evaluación adicional del proyecto, sugerencias útiles y perspectivas alternativas. |
+| **Junie** | Ideas nuevas, evaluación del proyecto y orientación para dirigir el frontend hacia una presentación sobria, institucional y centrada en la evidencia. |
 | **Claude** | Investigación del modelo de negocio, antecedentes del mundo real, análisis de mercado respaldado por fuentes, evaluación de hipótesis comerciales y localización del frontend al español. |
 | **Claude Code** | Implementación de una parte sustancial del código, desarrollo del frontend, mejoras iterativas, pruebas y documentación bajo mi supervisión. |
 | **Codex** | Implementación de una parte sustancial del código, revisión técnica, pruebas, documentación y traducción al español de documentos del repositorio bajo mi supervisión. |
@@ -65,7 +66,7 @@ Esta funcionalidad tuvo como antecedente conceptual [MUSTER](https://github.com/
 
 La implementación específica de RIFT, sus decisiones de diseño y su historial de desarrollo pueden evaluarse mediante el código fuente y el historial de commits del propio repositorio.
 
-Las contribuciones de red teaming atribuidas por separado están documentadas en [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md) y [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md). Los hallazgos y disposiciones consolidados siguen publicados en [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
+Las contribuciones atribuidas por separado están documentadas en [`docs/RED_TEAM_CODEX.md`](docs/RED_TEAM_CODEX.md), [`docs/RED_TEAM_CLAUDE_CODE.md`](docs/RED_TEAM_CLAUDE_CODE.md) y [`docs/RED_TEAM_JUNIE.md`](docs/RED_TEAM_JUNIE.md). Los hallazgos y disposiciones consolidados siguen publicados en [`docs/RED_TEAM_ROUNDS.md`](docs/RED_TEAM_ROUNDS.md).
 
 ## Desarrollo y pruebas del frontend
 

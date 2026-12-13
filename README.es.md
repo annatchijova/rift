@@ -338,6 +338,7 @@ transparencia sobre la asistencia de IA y la metodología de desarrollo, o
 [`AUTHORS.md`](AUTHORS.md) para la versión en inglés. También están disponibles
 la [contribución de red teaming de Codex](docs/RED_TEAM_CODEX.md) y la
 [contribución de red teaming de Claude Code](docs/RED_TEAM_CLAUDE_CODE.md).
+También está documentada la [contribución de Junie](docs/RED_TEAM_JUNIE.md).
 
 Construido con [cardano-init](https://github.com/input-output-hk/cardano-init)
 (Apache-2.0) y el chequeo de firmas Smart Wallet/Multisig de
