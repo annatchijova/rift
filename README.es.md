@@ -33,7 +33,7 @@ En preprod, el primer retiro liberó el depósito. Cuando la casa pasó a `IMPAI
 
 ## Frontend anterior (histórico)
 
-El sitio alojado de arriba es el frontend actual. Estas ocho capturas son de
+El sitio alojado de arriba es el frontend actual. Estas once capturas son de
 la interfaz anterior, sin estilo y basada en formularios, usada para las
 primeras corridas en preprod el 11-12-2026 -- quedan acá como contexto de
 antes/después mientras se terminan de capturar corridas reales con el
@@ -53,6 +53,12 @@ confirmaciones de Lace) es dato real de preprod, ya público on-chain.
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Popup de confirmación de transacción de Lace"><p align="center">Confirmación Lace</p></td>
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace mostrando el CBOR crudo de la transacción sin firmar"><p align="center">CBOR en Lace</p></td>
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transacción firmada con éxito"><p align="center">Firmada en Lace</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Frontend anterior: operación financiera enviada"><p align="center">Operación financiera</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Frontend anterior: depósito de escrow del credit gate enviado"><p align="center">Depósito credit gate</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Frontend anterior: estado UnderReview con cuenta regresiva de la ventana de disputa"><p align="center">Cuenta regresiva</p></td>
+<td width="25%"></td>
 </tr>
 </table>
 

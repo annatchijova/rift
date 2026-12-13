@@ -29,7 +29,7 @@ On preprod, the first withdrawal released the deposit. Once the house reached `I
 
 ## Old frontend (historical)
 
-The hosted site above is the current frontend. These eight screenshots are
+The hosted site above is the current frontend. These eleven screenshots are
 from the earlier, unstyled form-based UI used for the first preprod runs on
 2026-12-11 -- kept here for before/after context while fresh screenshots of
 real runs on the current frontend are still being captured. Blockfrost/Demeter
@@ -48,6 +48,12 @@ confirmations) is real preprod data, already public on-chain.
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/06-rift-lace-confirm-redacted.png" alt="Lace transaction confirmation popup"><p align="center">Lace confirm</p></td>
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/07-rift-lace-cbor-redacted.png" alt="Lace showing raw unsigned transaction CBOR"><p align="center">Lace CBOR</p></td>
 <td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/08-rift-lace-signed-redacted.png" alt="Lace: transaction signed successfully"><p align="center">Lace signed</p></td>
+</tr>
+<tr>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/09-rift-financial-operation-redacted.png" alt="Old frontend: financial operation submitted"><p align="center">Financial operation</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/10-rift-credit-gate-redacted.png" alt="Old frontend: credit gate deposit escrow submitted"><p align="center">Credit gate deposit</p></td>
+<td width="25%"><img src="https://rift-beta-lac.vercel.app/old-frontend/11-rift-status-countdown-redacted.png" alt="Old frontend: UnderReview state with challenge-window countdown"><p align="center">Challenge countdown</p></td>
+<td width="25%"></td>
 </tr>
 </table>
 
