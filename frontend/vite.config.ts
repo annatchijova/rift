@@ -33,6 +33,7 @@ export default defineConfig({
         app: resolveHere("app.html"),
         verify: resolveHere("verify.html"),
         faq: resolveHere("faq.html"),
+        gallery: resolveHere("gallery.html"),
         // Spanish mirror under /es/. Separate static pages rather than a
         // runtime language switch: index.html carries no script tag, and
         // the evidence it presents has to stand without one.
